@@ -92,3 +92,4 @@ ui_upload_map,Uploading coordinates...,Передаю координаты...
 ui_upload_boxes,Uploading black boxes: %d of %d,Передаю чёрные ящики: %d из %d
 ui_return_pocket,Back to the last safe place,Вернуться в последнее безопасное место
 ui_ending_sent,Black boxes sent to Mars: %d of %d. Photos: %d of %d.,Чёрных ящиков ушло на Марс: %d из %d. Снимков: %d из %d.
+ui_arm_blocked,Can't get close. Come around from another side,Не подойти. Зайди с другой стороны

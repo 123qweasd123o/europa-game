@@ -5,13 +5,14 @@ extends Node3D
 
 signal took(id: String) ## чёрный ящик у нас
 signal sparked
+signal blocked ## лодка не смогла подойти к ящику
 signal unsealed ## крышка срезана
 
-const NEAR := 3.5
-const FAR := 13.0
+const NEAR := 7.9 ## вылет сложенной и вытянутой стрелы, по модели
+const FAR := 12.5
 const GRIP := 1.7 ## с какого расстояния клешня достаёт
 const CALL := 34.0 ## как далеко от ящика можно начать работу
-const STAND := 15.5 ## на таком расстоянии от ящика встаёт лодка
+const STAND := 19.0 ## на таком расстоянии от ящика встаёт лодка
 
 @export var boat: Boat
 
@@ -23,14 +24,20 @@ var _reach := NEAR
 var _tip := Vector3.ZERO ## клешня в координатах мира
 var _held: BlackBox
 var _busy := 0.0
-var _model: Node3D
-var _claws: Array[Node3D] = []
-var _length := 1.0 ## длина модели при масштабе 1
+var _late := 0.0 ## сколько секунд лодка не может встать на место
+var _slide: Node3D ## выдвижная часть стрелы
+var _claw_a: Node3D
+var _claw_b: Node3D
 var _work_light := OmniLight3D.new()
 
 
 func _ready() -> void:
-	_build()
+	var model: Node3D = load("res://models/manipulator.glb").instantiate()
+	model.rotation.y = -PI / 2 # модель вытянута в -X, а look_at смотрит в -Z
+	add_child(model)
+	_slide = model.find_child("reach")
+	_claw_a = model.find_child("claw_a")
+	_claw_b = model.find_child("claw_b")
 	_work_light.light_color = Color(0.9, 0.95, 1.0)
 	_work_light.light_energy = 2.5
 	_work_light.omni_range = 11.0
@@ -55,14 +62,49 @@ func start(box: BlackBox) -> void:
 	working = true
 	visible = true
 	_reach = NEAR
+	_late = 0.0
 	boat.look_from(0)
 	boat.cruise = false
-	var way := boat.global_position - box.global_position
-	way.y = 0.0
-	boat.dock = box.global_position + way.normalized() * STAND
-	boat.dock.y = maxf(box.global_position.y + 3.2, Map.floor_at(boat.dock.x, boat.dock.z) + 3.0)
+	boat.dock = _best_stand(box)
 	boat.dock_at = box.global_position
 	_tip = _root() - boat.basis.z * NEAR
+
+
+## Место для лодки, откуда ящик ничем не закрыт. Из всех годных берём ближнее.
+func _best_stand(box: BlackBox) -> Vector3:
+	var free := stands(box)
+	if free.is_empty():
+		free = [boat.global_position]
+	var best := free[0]
+	for spot in free:
+		if spot.distance_to(boat.global_position) + (0.0 if _clear(boat.global_position, spot) else 100.0) \
+				< best.distance_to(boat.global_position) + (0.0 if _clear(boat.global_position, best) else 100.0):
+			best = spot
+	return best
+
+
+func stands(box: BlackBox) -> Array[Vector3]:
+	var free: Array[Vector3] = []
+	var lid := box.global_position + Vector3.UP * 1.2
+	for i in 24:
+		var way := Vector3.FORWARD.rotated(Vector3.UP, TAU * i / 24.0)
+		for lift: float in [3.2, 7.0]:
+			var spot := box.global_position + way * STAND
+			spot.y = maxf(box.global_position.y + lift, Map.floor_at(spot.x, spot.z) + 3.0)
+			var nose := spot - way * 9.0 # камера на носу, она ближе к ящику
+			var tail := spot + way * 8.0
+			if nose.y < Map.floor_at(nose.x, nose.z) + 2.0 or tail.y < Map.floor_at(tail.x, tail.z) + 2.0:
+				continue
+			if nose.distance_to(lid) < FAR - 0.5 and _clear(nose, lid) and _clear(tail, nose):
+				free.append(spot)
+				break
+	return free
+
+
+func _clear(from: Vector3, to: Vector3) -> bool:
+	var ray := PhysicsRayQueryParameters3D.create(from, to)
+	ray.exclude = [boat.get_rid()]
+	return boat.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 
 func stop() -> void:
@@ -78,7 +120,7 @@ func stop() -> void:
 ## Прервать работу в любой момент: ящик возвращается на дно.
 func abort() -> void:
 	if _held:
-		_held.position = Map.on_floor(Map.place(_held.id).box, 0.9)
+		_held.position = Map.on_floor(Map.place(_held.id).box, 0.1)
 		_held.add_to_group("boxes")
 		_held = null
 	stop()
@@ -90,6 +132,11 @@ func _process(delta: float) -> void:
 	_busy = maxf(_busy - delta, 0.0)
 	if _held:
 		_bring_home(delta)
+		return
+	_late = _late + delta if boat.position.distance_to(boat.dock) > 3.0 else 0.0
+	if _late > 14.0:
+		stop()
+		blocked.emit()
 		return
 	var eye := boat.camera.global_position
 	var ray := -boat.camera.global_basis.z
@@ -113,19 +160,19 @@ func _process(delta: float) -> void:
 		else:
 			_held = target
 			_held.remove_from_group("boxes")
-	_pose(0.15 if Input.is_action_pressed("photo") else 0.7)
+	_pose(0.1 if Input.is_action_pressed("photo") else 0.6)
 
 
 func gap_to_box() -> float:
-	return _tip.distance_to(target.global_position + Vector3.UP * (0.3 + target.seals * 0.25)) if target else INF
+	return _tip.distance_to(target.global_position + Vector3.UP * 0.6) if target else INF
 
 
 ## Клешня с ящиком возвращается к шлюзу под носом.
 func _bring_home(delta: float) -> void:
-	_tip = _tip.move_toward(_root() - boat.basis.z * 2.0, delta * 5.0)
-	_held.global_position = _tip
+	_tip = _tip.move_toward(_root() - boat.basis.z * NEAR + boat.basis.y, delta * 4.0)
+	_held.global_position = _tip - Vector3.UP * 0.4
 	_pose(0.15)
-	if _tip.distance_to(_root()) < 2.6:
+	if _tip.distance_to(_root()) < NEAR + 0.6:
 		var id := _held.id
 		_held.queue_free()
 		_held = null
@@ -134,7 +181,7 @@ func _bring_home(delta: float) -> void:
 
 
 func _root() -> Vector3:
-	return boat.to_global(Vector3(1.5, -1.4, -7.5))
+	return boat.to_global(Vector3(1.1, -1.65, -8.4))
 
 
 func _pose(open: float) -> void:
@@ -142,40 +189,7 @@ func _pose(open: float) -> void:
 	global_position = root
 	if root.distance_to(_tip) > 0.2:
 		look_at(_tip)
-	_model.scale.z = root.distance_to(_tip) / _length
-	for i in _claws.size():
-		_claws[i].global_position = _tip
-		_claws[i].rotation = Vector3(0, 0, i * TAU / 3.0)
-		_claws[i].get_child(0).rotation.x = -open
+	_slide.position.x = clampf(6.88 - root.distance_to(_tip), -5.6, -1.0)
+	_claw_a.rotation.z = open
+	_claw_b.rotation.z = -open
 	_work_light.global_position = _tip + Vector3.UP * 1.5
-
-
-func _build() -> void:
-	_model = Node3D.new()
-	add_child(_model)
-	var steel := StandardMaterial3D.new()
-	steel.albedo_texture = load("res://textures/rust.png")
-	steel.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	steel.metallic = 0.3
-	# Три трубы одна в другой: чем дальше, тем тоньше.
-	for i in 3:
-		var tube := MeshInstance3D.new()
-		var shape := BoxMesh.new()
-		shape.size = Vector3(0.34 - i * 0.08, 0.34 - i * 0.08, 0.36)
-		tube.mesh = shape
-		tube.material_override = steel
-		tube.position.z = -0.17 - i * 0.33
-		_model.add_child(tube)
-	for i in 3:
-		var root := Node3D.new()
-		var finger := Node3D.new()
-		var bone := MeshInstance3D.new()
-		var shape := BoxMesh.new()
-		shape.size = Vector3(0.14, 0.14, 0.95)
-		bone.mesh = shape
-		bone.material_override = steel
-		bone.position = Vector3(0, 0.12, -0.45)
-		finger.add_child(bone)
-		root.add_child(finger)
-		add_child(root)
-		_claws.append(root)

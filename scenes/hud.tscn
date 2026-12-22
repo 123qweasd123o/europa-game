@@ -73,6 +73,38 @@ mouse_filter = 2
 anchor_right = 1.0
 anchor_bottom = 1.0
 
+[node name="Signal" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+color = Color(0, 0.015, 0.012, 0.86)
+mouse_filter = 2
+theme = SubResource("look")
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="SignalText" type="Label" parent="Signal"]
+unique_name_in_owner = true
+anchor_top = 0.3
+anchor_right = 1.0
+anchor_bottom = 0.5
+horizontal_alignment = 1
+vertical_alignment = 1
+modulate = Color(0.5, 1, 0.75, 1)
+theme_override_font_sizes/font_size = 30
+
+[node name="SignalBar" type="ProgressBar" parent="Signal"]
+unique_name_in_owner = true
+anchor_left = 0.5
+anchor_top = 0.54
+anchor_right = 0.5
+anchor_bottom = 0.54
+offset_left = -260.0
+offset_right = 260.0
+offset_bottom = 18.0
+max_value = 1.0
+step = 0.001
+show_percentage = false
+
 [node name="Overlay" type="Control" parent="."]
 unique_name_in_owner = true
 mouse_filter = 2
@@ -225,38 +257,6 @@ offset_top = -48.0
 offset_right = -40.0
 offset_bottom = -18.0
 horizontal_alignment = 2
-
-[node name="Signal" type="ColorRect" parent="."]
-unique_name_in_owner = true
-visible = false
-color = Color(0, 0.015, 0.012, 0.86)
-mouse_filter = 2
-theme = SubResource("look")
-anchor_right = 1.0
-anchor_bottom = 1.0
-
-[node name="SignalText" type="Label" parent="Signal"]
-unique_name_in_owner = true
-anchor_top = 0.3
-anchor_right = 1.0
-anchor_bottom = 0.5
-horizontal_alignment = 1
-vertical_alignment = 1
-modulate = Color(0.5, 1, 0.75, 1)
-theme_override_font_sizes/font_size = 30
-
-[node name="SignalBar" type="ProgressBar" parent="Signal"]
-unique_name_in_owner = true
-anchor_left = 0.5
-anchor_top = 0.54
-anchor_right = 0.5
-anchor_bottom = 0.54
-offset_left = -260.0
-offset_right = 260.0
-offset_bottom = 18.0
-max_value = 1.0
-step = 0.001
-show_percentage = false
 
 [node name="Pages" type="Control" parent="."]
 unique_name_in_owner = true

@@ -8,6 +8,7 @@ signal patched
 
 const PATCH_TIME := 2.2 ## сколько держать E, чтобы заделать пробоину
 const CABIN_END := -3.0 ## z переборки между рубкой и остальной лодкой
+const HATCH_OPEN := 2.95
 const LEAK_DAMAGE := 0.45 ## % корпуса в секунду от каждой
 ## Где может пробить корпус: точка на стене и отсек.
 const HOLES: Array[Dictionary] = [
@@ -27,43 +28,46 @@ var patching := 0.0
 var _leaks := {} # номер дыры -> струя
 var _blackout := 0.0
 
-@onready var pilot: Node3D = %Pilot
-@onready var archive: Node3D = %Archive
-@onready var lever: Node3D = %Lever
+@onready var pilot: Node3D = %Cabin.find_child("pilot")
+@onready var hatch: Node3D = %Cabin.find_child("hatch")
+@onready var screen: Node3D = %Cabin.find_child("screen")
+@onready var archive: Node3D = %Engineering.find_child("archive")
+@onready var stick: Node3D = %ReactorRoom.find_child("stick")
+@onready var lever: Node3D = %ReactorRoom.find_child("lever")
 @onready var captain: Node3D = %Captain
 @onready var mechanic: Node3D = %Mechanic
 
 
 func _ready() -> void:
-	for part: Node3D in [%Salon, pilot]:
-		for mesh: MeshInstance3D in part.find_children("*", "MeshInstance3D"):
+	for part: Node3D in [%Cabin, %Engineering, %ReactorRoom]:
+		for mesh: MeshInstance3D in part.find_children("*", "MeshInstance3D", true, false):
 			mesh.create_trimesh_collision()
-	(archive as MeshInstance3D).create_convex_collision()
+	hatch.rotation.y = HATCH_OPEN
 	for person: Node3D in [captain, mechanic]:
 		var anim: AnimationPlayer = person.find_child("AnimationPlayer")
 		anim.play("idle")
 		anim.seek(randf())
-	var screen: MeshInstance3D = pilot.get_node("Screen")
-	var paper := screen.material_override.duplicate() as StandardMaterial3D
+	var paper := StandardMaterial3D.new()
+	paper.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	paper.albedo_texture = boat.picture()
-	screen.material_override = paper
+	for mesh: MeshInstance3D in screen.find_children("*", "MeshInstance3D", true, false):
+		mesh.material_override = paper
 
 
 func _process(delta: float) -> void:
-	var near := _flat(pilot) < 3.0 and boat.battery > 0.0
-	pilot.get_node("Screen").visible = near
-	pilot.get_node("Glow").visible = near
-	var tilt := lerpf(0.7, -0.7, boat.reactor / 3.0)
-	lever.rotation.x = lerpf(lever.rotation.x, tilt, minf(delta * 8.0, 1.0))
+	screen.visible = boat.battery > 0.0
+	%Glow.visible = screen.visible
+	var tilt := lerpf(0.6, -0.6, boat.reactor / 3.0)
+	stick.rotation.z = lerpf(stick.rotation.z, tilt, minf(delta * 8.0, 1.0))
 	var t := Time.get_ticks_msec() * 0.001
 	%ReactorLight.light_energy = 0.0 if boat.adrift else 0.3 + boat.heat * 0.6 + sin(t * 4.0) * 0.1 + sin(t * 11.0) * 0.05
 	_blackout = maxf(_blackout - delta, 0.0)
 	for lamp: Light3D in %Lamps.get_children():
-		var light := 0.9 if boat.battery > 15.0 else 0.35
+		var light := 1.5 if boat.battery > 15.0 else 0.6
 		if boat.battery == 0.0:
 			light = 0.06
 		elif boat.adrift:
-			light = 0.16
+			light = 0.45
 		if _blackout > 0.0:
 			light *= randf_range(0.0, 0.8)
 		lamp.light_energy = lerpf(lamp.light_energy, light, minf(delta * 20.0, 1.0))
@@ -131,13 +135,18 @@ func offer() -> String:
 	if _near_leak() >= 0:
 		return "leak"
 	var best := ""
-	var closest := 1.6
+	var closest := INF
 	var things := { pilot = pilot, cole = captain }
 	if not boat.adrift:
 		things.merge({ lever = lever, archive = archive, brooks = mechanic })
 	for id: String in things:
-		if _flat(things[id]) < closest:
-			closest = _flat(things[id])
+		var gap := _flat(things[id])
+		if gap > 1.9:
+			continue
+		var way: Vector3 = (things[id].global_position - player.global_position) * Vector3(1, 0, 1)
+		gap -= way.normalized().dot(-player.global_basis.z) # важнее то, на что смотрим
+		if gap < closest:
+			closest = gap
 			best = id
 	return best
 
@@ -148,17 +157,17 @@ func in_cabin() -> bool:
 
 ## Люк рубки закрывается навсегда: за ним больше нет лодки.
 func close_hatch(now := false) -> void:
-	var hatch: Node3D = %Hatch
-	hatch.visible = true
-	hatch.get_node("Shape").set_deferred("disabled", false)
-	if not now:
-		hatch.position.x = 3.0
-		create_tween().tween_property(hatch, "position:x", 0.0, 0.7).set_trans(Tween.TRANS_BOUNCE)
+	if now:
+		hatch.rotation.y = 0.0
+	else:
+		create_tween().tween_property(hatch, "rotation:y", 0.0, 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 
 func lose_modules() -> void:
 	seal_all()
 	mechanic.visible = false
+	%Engineering.visible = false
+	%ReactorRoom.visible = false
 
 
 func talk(person: Node3D) -> void:

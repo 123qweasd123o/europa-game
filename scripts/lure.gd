@@ -12,22 +12,9 @@ var _light := OmniLight3D.new()
 
 func _ready() -> void:
 	add_to_group("lures")
-	if ResourceLoader.exists("res://models/lure.glb"):
-		add_child((load("res://models/lure.glb") as PackedScene).instantiate())
-	else:
-		var body := MeshInstance3D.new()
-		var shape := CylinderMesh.new()
-		shape.top_radius = 0.35
-		shape.bottom_radius = 0.35
-		shape.height = 1.4
-		shape.radial_segments = 8
-		body.mesh = shape
-		var hot := StandardMaterial3D.new()
-		hot.emission_enabled = true
-		hot.emission = Color(1.0, 0.35, 0.08)
-		hot.emission_energy_multiplier = 3.0
-		body.material_override = hot
-		add_child(body)
+	var model: Node3D = load("res://models/lure.glb").instantiate()
+	model.scale = Vector3.ONE * 1.6
+	add_child(model)
 	_light.light_color = Color(1.0, 0.45, 0.15)
 	_light.omni_range = 34.0
 	add_child(_light)

@@ -21,7 +21,7 @@ void fragment() {
 	float silt = smoothstep(0.35, 0.8, texture(cracks, world_pos.xz / 90.0).r);
 	ALBEDO = mix(stone, stone * vec3(0.55, 0.75, 0.72), silt);
 	float vein = texture(cracks, world_pos.xz / 38.0).r;
-	float hot = smoothstep(heart_x - 260.0, heart_x + 60.0, world_pos.x) * (1.0 - smoothstep(0.0, 0.05, abs(vein - 0.5)));
+	float hot = smoothstep(heart_x - 260.0, heart_x + 60.0, world_pos.x) * (1.0 - smoothstep(2380.0, 2430.0, world_pos.x)) * (1.0 - smoothstep(0.0, 0.05, abs(vein - 0.5)));
 	EMISSION = vec3(1.0, 0.28, 0.04) * hot * (1.3 + 0.5 * sin(TIME * 0.9 + world_pos.z * 0.05));
 	NORMAL = normalize((VIEW_MATRIX * vec4(face, 0.0)).xyz);
 	ROUGHNESS = 1.0;

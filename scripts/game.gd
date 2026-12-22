@@ -52,6 +52,7 @@ func _ready() -> void:
 	arm.sparked.connect(func() -> void:
 		sound.play("stone", 0.4)
 		boat.trauma = maxf(boat.trauma, 0.25))
+	arm.blocked.connect(func() -> void: hud.note("ui_arm_blocked"))
 	hud.installed.connect(_install)
 	boat.lured.connect(func(done: bool) -> void:
 		if not done:
@@ -139,7 +140,6 @@ func _unhandled_input(event: InputEvent) -> void:
 ## G за пультом: достать ящик манипулятором или, уже в Кармане, запустить буй.
 func _use_grip() -> void:
 	if Map.data.goals[goal].kind == "buoy":
-		_sit(false)
 		finale.launch_buoy()
 	elif not boat.adrift and arm.nearest():
 		arm.start(arm.nearest())
@@ -156,10 +156,9 @@ func _title() -> void:
 
 
 func begin(fresh: bool) -> void:
+	fresh = fresh or not _load()
 	if fresh:
 		DirAccess.remove_absolute(SAVE)
-	else:
-		_load()
 	_playing = true
 	player.frozen = false
 	hud.feed.visible = false
@@ -213,10 +212,11 @@ func save() -> void:
 	}))
 
 
-func _load() -> void:
+## Возвращает false, если сохранения нет или оно от прежнего сюжета.
+func _load() -> bool:
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
-	if not data is Dictionary or data.get("story") != 2: # сохранение от прежнего сюжета
-		return
+	if not data is Dictionary or data.get("story") != 2:
+		return false
 	archive.found = data.boxes
 	archive.installed = data.upgrades
 	_use_archive()
@@ -232,6 +232,7 @@ func _load() -> void:
 	shots = data.shots
 	boat.transform = Transform3D(Basis(Vector3.UP, data.turn), Vector3(data.at[0], data.at[1], data.at[2]))
 	_safe = boat.transform
+	return true
 
 
 func _place_start() -> void:
@@ -268,6 +269,8 @@ func _controls(delta: float) -> void:
 
 func _hint(offer: String) -> String:
 	if _seated:
+		if finale.holds_boat():
+			return ""
 		if arm.working:
 			var gap := arm.gap_to_box()
 			if gap > Arm.GRIP:
@@ -578,7 +581,7 @@ func _clear_air(delta: float) -> void:
 	RenderingServer.global_shader_parameter_set("air", _air)
 	var sea: Environment = (%Water as WorldEnvironment).environment
 	sea.fog_density = lerpf(0.034, 0.006, _air)
-	sea.ambient_light_energy = lerpf(0.1, 0.45, _air)
+	sea.ambient_light_energy = lerpf(0.1, 1.5, _air)
 
 
 # --- события ---

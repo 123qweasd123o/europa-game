@@ -1,7 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/boat.gd" id="1"]
-[ext_resource type="PackedScene" path="res://models/lodka.glb" id="2"]
+[ext_resource type="PackedScene" path="res://models/module_1.glb" id="2"]
+[ext_resource type="PackedScene" path="res://models/module_2.glb" id="5"]
+[ext_resource type="PackedScene" path="res://models/module_3.glb" id="6"]
 [ext_resource type="Shader" path="res://shaders/beam.gdshader" id="3"]
 [ext_resource type="Texture2D" path="res://textures/noise.tres" id="4"]
 
@@ -118,8 +120,17 @@ script = ExtResource("1")
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
 shape = SubResource("hull")
 
-[node name="Lodka" parent="." instance=ExtResource("2")]
-transform = Transform3D(0, 0, -1.7, 0, 1.7, 0, 1.7, 0, 0, 0, 0, 0)
+[node name="Bow" parent="." instance=ExtResource("2")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, 0)
+
+[node name="Rear" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="Module2" parent="Rear" instance=ExtResource("5")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, 0)
+
+[node name="Module3" parent="Rear" instance=ExtResource("6")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, 0)
 
 [node name="Head" type="Node3D" parent="."]
 unique_name_in_owner = true

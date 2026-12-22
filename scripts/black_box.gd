@@ -15,17 +15,16 @@ var _light := OmniLight3D.new()
 func setup(place: Dictionary) -> void:
 	id = place.id
 	seals = int(place.box.get("seals", 0))
-	position = Map.on_floor(place.box, 0.9)
-	if ResourceLoader.exists("res://models/black_box.glb"):
-		add_child((load("res://models/black_box.glb") as PackedScene).instantiate())
-	else:
-		add_child(_block(Vector3(1.5, 0.9, 1.0), Color(0.95, 0.36, 0.08), "rust"))
-	for i in seals:
-		var plate := _block(Vector3(2.4 - i * 0.2, 0.12, 1.9 - i * 0.2), Color(0.5, 0.55, 0.55), "metal")
-		plate.position = Vector3(0, 0.75 + i * 0.22, 0)
-		plate.rotation = Vector3(0.05 * i, 0.5 * i, 0.06)
-		add_child(plate)
-		_plates.append(plate)
+	position = Map.on_floor(place.box, 0.1)
+	var model: Node3D = load("res://models/black_box.glb").instantiate()
+	model.scale = Vector3.ONE * 2.0
+	add_child(model)
+	for i in range(1, 4):
+		var plate: Node3D = model.find_child("seal_%d" % i)
+		if i > seals:
+			plate.queue_free()
+		else:
+			_plates.append(plate)
 	_light.light_color = Color(1.0, 0.45, 0.1)
 	_light.omni_range = 13.0
 	_light.position.y = 1.4
@@ -49,16 +48,3 @@ func cut(delta: float) -> float:
 	tween.tween_property(plate, "rotation", Vector3(0.4, 1.0, 2.6), 1.2)
 	return 1.0
 
-
-func _block(size: Vector3, colour: Color, paper: String) -> MeshInstance3D:
-	var block := MeshInstance3D.new()
-	var shape := BoxMesh.new()
-	shape.size = size
-	block.mesh = shape
-	var look := StandardMaterial3D.new()
-	look.albedo_color = colour
-	if ResourceLoader.exists("res://textures/%s.png" % paper):
-		look.albedo_texture = load("res://textures/%s.png" % paper)
-	look.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	block.material_override = look
-	return block

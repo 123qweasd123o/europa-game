@@ -53,6 +53,7 @@ var _turn := 0.0
 var _flicker := 0.0
 var _lamp_power: float
 
+@onready var rear: Node3D = %Rear ## второй и третий модули, их мы потеряем
 @onready var head: Node3D = %Head
 @onready var lamp: SpotLight3D = %Lamp
 @onready var arc: OmniLight3D = %Arc
@@ -61,8 +62,9 @@ var _lamp_power: float
 
 func _ready() -> void:
 	# Свою лодку наружная камера не видит: корпус лежит на втором слое.
-	for mesh: MeshInstance3D in $Lodka.find_children("*", "MeshInstance3D"):
-		mesh.layers = 2
+	for part: Node3D in [$Bow, rear]:
+		for mesh: MeshInstance3D in part.find_children("*", "MeshInstance3D", true, false):
+			mesh.layers = 2
 	_lamp_power = lamp.light_energy
 	look_from(0)
 
@@ -225,6 +227,7 @@ func lose_modules() -> void:
 	cruise = false
 	netted = false
 	lamp.visible = false
+	rear.visible = false
 
 
 ## Переключает наружную камеру вместе с фарой: 0 нос, 1 брюхо, 2 корма.
@@ -284,7 +287,3 @@ func _look_by(angle: Vector2) -> void:
 	look.x = clampf(look.x - angle.x, -1.3, 1.3)
 	look.y = clampf(look.y - angle.y, -0.9, 0.9)
 
-
-## Модели снаружи: рубка (true) или два модуля, которые мы теряем (false).
-func modules(cabin: bool) -> Node3D:
-	return $Lodka if not cabin else null

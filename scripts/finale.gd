@@ -18,6 +18,7 @@ var _game: Node
 var _steps := {} ## шаги из data/finale.json по их id
 var _reactor: Node3D
 var _brooder: Beast
+var _pit := Vector3.ZERO ## куда падает реактор: в расщелину за кормой
 var _marks := {}
 
 
@@ -33,7 +34,8 @@ func task() -> String:
 	match step:
 		"lever": return tr("ui_goal_lever")
 		"run": return tr("ui_goal_run") % ceili(left)
-		"melt", "upload": return tr("ui_goal_upload")
+		"melt": return tr("ui_upload_melt")
+		"upload": return tr("ui_goal_upload")
 	return ""
 
 
@@ -62,6 +64,24 @@ func launch_buoy() -> void:
 	_game.sound.play("boom", 0.1)
 	_game.boat.trauma = 0.7
 	say("buoy")
+	var boat: Boat = _game.boat
+	boat.piloted = false
+	boat.look_from(0)
+	var buoy: Node3D = load("res://models/buoy.glb").instantiate()
+	var fire := OmniLight3D.new()
+	fire.light_color = Color(1.0, 0.5, 0.2)
+	fire.light_energy = 8.0
+	fire.omni_range = 40.0
+	fire.position.y = -1.5
+	buoy.add_child(fire)
+	buoy.scale = Vector3.ONE * 2.0
+	_game.add_child(buoy)
+	buoy.global_position = boat.to_global(Vector3(3, -1, -26))
+	var roof := Map.ice_at(buoy.position.x, buoy.position.z)
+	var way := create_tween().set_parallel()
+	way.tween_property(buoy, "position:y", roof, 9.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	way.tween_property(buoy, "rotation:y", 40.0, 9.0)
+	way.tween_property(boat, "look", Vector2(-0.1, 0.75), 6.0).set_trans(Tween.TRANS_SINE)
 
 
 ## Возврат к сохранению.
@@ -121,7 +141,6 @@ func _process(delta: float) -> void:
 		"drift":
 			_drift(delta)
 		"melt":
-			_game.hud.show_signal(tr("ui_upload_melt"), 0.0)
 			if not _game.hud.busy():
 				step = "upload"
 				left = UPLOAD
@@ -159,6 +178,8 @@ func _drop() -> void:
 	_game.inside.lose_modules()
 	boat.lose_modules()
 	boat.battery = START_CHARGE
+	var far := boat.position + boat.basis.z * 60.0
+	_pit = Vector3(far.x, minf(Map.floor_at(far.x, far.z), boat.position.y - 14.0), far.z)
 	_reactor = Node3D.new()
 	_game.add_child(_reactor)
 	var hot := OmniLight3D.new()
@@ -166,31 +187,35 @@ func _drop() -> void:
 	hot.omni_range = 70.0
 	hot.light_energy = 16.0
 	_reactor.add_child(hot)
-	var hull := boat.modules(false)
-	if hull:
-		var copy := hull.duplicate() as Node3D
-		copy.visible = true
-		_reactor.add_child(copy)
-		for mesh: MeshInstance3D in copy.find_children("*", "MeshInstance3D", true, false):
-			mesh.layers = 1
+	for side: float in [-1.0, 1.0]: # отсвет на обшивке, иначе в темноте модулей не видно
+		var rim := OmniLight3D.new()
+		rim.light_color = Color(1.0, 0.55, 0.25)
+		rim.omni_range = 26.0
+		rim.light_energy = 9.0
+		rim.position = Vector3(side * 9.0, 4.0, -8.0)
+		_reactor.add_child(rim)
+	var copy := boat.rear.duplicate() as Node3D
+	copy.visible = true
+	_reactor.add_child(copy)
+	for mesh: MeshInstance3D in copy.find_children("*", "MeshInstance3D", true, false):
+		mesh.layers = 1
 	_reactor.global_transform = boat.global_transform
+	_reactor.global_position += boat.basis.z * 13.0 # из кормовой камеры видно оба модуля
 	boat.velocity = -boat.basis.z * 6.0
 	boat.look_from(2)
+	_game.hud.feed.visible = true # падение видно на главном экране
 	for beast: Beast in get_tree().get_nodes_in_group("beasts"):
 		if beast.id == "kochegar":
 			_brooder = beast
-			beast.chase_away(_pit())
+			beast.position = _pit + boat.basis.z * 130.0 + Vector3.UP * 45.0 # выходит из темноты навстречу
+			beast.chase_away(_pit + boat.basis.z * 25.0 + Vector3.UP * 20.0)
 	_game.sound.play("roar", 0.02)
 	lost_modules.emit()
 
 
-func _pit() -> Vector3:
-	return Map.on_floor(Map.data.rift, -6.0)
-
-
 func _sink(delta: float) -> void:
 	if is_instance_valid(_reactor):
-		_reactor.global_position = _reactor.global_position.move_toward(_pit(), delta * (3.0 + (FALL - left)))
+		_reactor.global_position = _reactor.global_position.move_toward(_pit, delta * (1.5 + (FALL - left) * 0.8))
 		_reactor.rotate_x(delta * 0.25)
 	if left > 0.0:
 		return
@@ -204,6 +229,7 @@ func _sink(delta: float) -> void:
 		_brooder.queue_free()
 	step = "drift"
 	left = COLD
+	_game.hud.feed.visible = false
 	_game.boat.look_from(0)
 
 

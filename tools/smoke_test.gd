@@ -36,9 +36,8 @@ func _test_walk() -> void:
 	await _tap("use")
 	_check("рычаг переключает реактор", boat.reactor == 2)
 	await _walk(Vector2(0.1, 0.2))
-	await _walk(Vector2(0, -6.1))
-	await _walk(Vector2(-0.4, -6.1))
-	_check("у пульта горит экран", game.inside.pilot.get_node("Screen").visible)
+	await _walk(Vector2(0, -5.3))
+	_check("у пульта горит экран", game.inside.screen.visible)
 	await _tap("use")
 	_check("игрок сел за пульт", boat.piloted and game.goal == 1)
 
@@ -57,12 +56,12 @@ func _test_walk() -> void:
 	Input.action_release("use")
 	_check("пробоина заделывается", game.inside._leaks.is_empty())
 
-	await _walk(Vector2(0.3, 6.9))
+	await _walk(Vector2(0.1, 0.4))
 	await _tap("use")
 	_check("Брукс разговаривает", game.hud.talking())
 	await _answer_all()
 	_check("разговор заканчивается", not game.hud.talking() and not game.player.frozen)
-	await _walk(Vector2(0, 5.0))
+	await _walk(Vector2(0, -5.0))
 	game._sit(true)
 
 	var petlya: Node3D

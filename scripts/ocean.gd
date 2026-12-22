@@ -163,13 +163,26 @@ func _dress_lake() -> void:
 	top.material_override = water
 	top.position = middle
 	add_child(top)
-	_glow(self, middle + Vector3(48, 14, -8), Color(1.0, 0.72, 0.42), 14.0, 110.0)
-	_glow(self, middle + Vector3(10, 34, 30), Color(0.45, 0.85, 1.0), 6.0, 90.0)
-	for id: String in ["rubicon", "lake_dome"]:
-		if ResourceLoader.exists("res://models/%s.glb" % id):
-			var dressing := _model(id)
-			dressing.position = Vector3(Map.GATE.x, Map.floor_at(Map.GATE.x, Map.GATE.y), Map.GATE.y) if id == "rubicon" else middle
-			add_child(dressing)
+	_glow(self, middle + Vector3(30, 16, -14), Color(1.0, 0.72, 0.42), 45.0, 130.0)
+	_glow(self, middle + Vector3(40, 6, 16), Color(1.0, 0.55, 0.3), 12.0, 45.0)
+	_glow(self, middle + Vector3(-6, -14, 0), Color(0.15, 0.9, 0.8), 14.0, 60.0) # вода светится изнутри
+	_glow(self, middle + Vector3(10, 34, 30), Color(0.45, 0.85, 1.0), 12.0, 100.0)
+	_stand("rubicon_gate", Map.on_floor({ x = Map.GATE.x, z = Map.GATE.y }))
+	for i in 9:
+		var x := Map.GATE.x + 30.0 + i * 28.0
+		var rib := _stand("rubicon_rib", Map.on_floor({ x = x, z = Map.lane(x) }), 1.1)
+		rib.rotation.y = -atan2(Map.lane(x + 4.0) - Map.lane(x - 4.0), 8.0)
+		var side := 11.0 if i % 2 else -11.0
+		_stand("rubicon_eggs", Map.on_floor({ x = x + 14.0, z = Map.lane(x + 14.0) + side }), 0.9)
+	_stand("lake_shore", middle + Vector3(34, 0, 0))
+	_stand("lake_spring", middle + Vector3(46, 3.0, -30), 1.4)
+	for i in 5:
+		var angle := 1.0 + i * 1.1
+		_stand("lake_hydrate", Map.on_floor({ x = middle.x - 10.0 + cos(angle) * 30.0, z = middle.z + sin(angle) * 34.0 }, 1.0), 1.6)
+	for i in 9:
+		var spot := Vector2.from_angle(i * 2.4) * (12.0 + i * 5.5)
+		var roof := Map.ice_at(middle.x + spot.x, middle.z + spot.y)
+		_stand("lake_ice", Vector3(middle.x + spot.x, roof - 1.0, middle.z + spot.y), 1.4)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 20
 	for i in 46: # берег зарос тем, что у нас только в глубине
@@ -183,6 +196,14 @@ func _dress_lake() -> void:
 		_plant(self, "organ" if i % 3 else "zvonar", Map.on_floor({ x = x, z = Map.lane(x) + side }), rng.randf() * TAU, 0.8)
 		if i % 3 == 0:
 			_glow(self, Map.on_floor({ x = x, z = Map.lane(x) + side }, 2.5), Color(0.2, 0.9, 0.8), 1.6, 15.0)
+
+
+func _stand(id: String, at: Vector3, size := 1.0) -> Node3D:
+	var model := _model(id)
+	model.position = at
+	model.scale = Vector3.ONE * size
+	add_child(model)
+	return model
 
 
 func _plant(patch: Node3D, id: String, point: Vector3, turn: float, grow: float) -> void:
@@ -240,6 +261,9 @@ func _place_wreck(wreck: Dictionary) -> void:
 	model.scale = Vector3.ONE * size
 	model.rotation = Vector3(0.06, wreck.get("turn", 0.0), 0.1)
 	model.position = Map.on_floor(wreck, -(box.position.y + box.size.y * 0.12) * size)
+	if wreck.model.begins_with("wreck_"): # погибшие лодки уже в метрах, центр на оси корпуса
+		model.scale = Vector3.ONE
+		model.position = Map.on_floor(wreck, 2.6)
 	add_child(model)
 	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D"):
 		if mesh.name.contains("hull") or mesh.name.contains("rust"):
