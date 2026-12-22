@@ -1,0 +1,92 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/game.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/seabed.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/ocean.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/player.gd" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/boat.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/interior.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="7"]
+[ext_resource type="Shader" path="res://shaders/seabed.gdshader" id="8"]
+[ext_resource type="Texture2D" path="res://textures/rock.png" id="9"]
+[ext_resource type="Texture2D" path="res://textures/strata.png" id="10"]
+[ext_resource type="Script" path="res://scripts/sound.gd" id="11"]
+
+[sub_resource type="Environment" id="water"]
+background_mode = 1
+background_color = Color(0.004, 0.012, 0.016, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.3, 0.55, 0.65, 1)
+ambient_light_energy = 0.3
+glow_enabled = true
+glow_intensity = 0.6
+fog_enabled = true
+fog_light_color = Color(0.004, 0.012, 0.016, 1)
+fog_density = 0.011
+
+[sub_resource type="Environment" id="air"]
+background_mode = 1
+background_color = Color(0, 0, 0, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.6, 0.65, 1)
+ambient_light_energy = 0.18
+glow_enabled = true
+glow_intensity = 0.4
+
+[sub_resource type="ShaderMaterial" id="ground"]
+shader = ExtResource("8")
+shader_parameter/ground = ExtResource("9")
+shader_parameter/cliff = ExtResource("10")
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 0.22
+height = 1.1
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Water" type="WorldEnvironment" parent="."]
+environment = SubResource("water")
+
+[node name="Seabed" type="Node3D" parent="."]
+script = ExtResource("2")
+material = SubResource("ground")
+
+[node name="Boat" parent="." instance=ExtResource("5")]
+unique_name_in_owner = true
+
+[node name="Ocean" type="Node3D" parent="." node_paths=PackedStringArray("boat")]
+unique_name_in_owner = true
+script = ExtResource("3")
+boat = NodePath("../Boat")
+
+[node name="Interior" parent="." node_paths=PackedStringArray("boat", "player") instance=ExtResource("6")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1000, 0)
+boat = NodePath("../Boat")
+player = NodePath("../Player")
+
+[node name="Player" type="CharacterBody3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1000, -3.8)
+motion_mode = 1
+script = ExtResource("4")
+
+[node name="Shape" type="CollisionShape3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+shape = SubResource("body")
+
+[node name="Eyes" type="Camera3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, 0)
+environment = SubResource("air")
+current = true
+near = 0.05
+far = 40.0
+
+[node name="HUD" parent="." instance=ExtResource("7")]
+unique_name_in_owner = true
+
+[node name="Sound" type="Node" parent="." node_paths=PackedStringArray("boat")]
+unique_name_in_owner = true
+script = ExtResource("11")
+boat = NodePath("../Boat")

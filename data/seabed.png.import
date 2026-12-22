@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dm8rx3bs0iwb7"
+path="res://.godot/imported/seabed.png-52fb6280f1634321bfcd7d4e69d50c66.image"
+
+[deps]
+
+source_file="res://data/seabed.png"
+dest_files=["res://.godot/imported/seabed.png-52fb6280f1634321bfcd7d4e69d50c66.image"]
+
+[params]
+
