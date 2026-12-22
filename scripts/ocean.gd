@@ -6,6 +6,8 @@ const CHUNK := 60.0
 const SIGHT := 170.0
 
 @export var boat: Boat
+@export var ice: Material
+@export var smoke: Material
 
 var pockets: Array[Dictionary] = []
 var _growth := {} # клетка карты -> узел с кораллами
@@ -20,6 +22,11 @@ func _ready() -> void:
 		var cave := _model("karman")
 		cave.position = Map.on_floor(pocket, 12.0)
 		add_child(cave)
+		var glow := OmniLight3D.new() # тёплый огонёк, чтобы карман было видно издалека
+		glow.light_color = Color(1.0, 0.72, 0.4)
+		glow.light_energy = 3.0
+		glow.omni_range = 28.0
+		cave.add_child(glow)
 		pockets.append({ id = pocket.id, name = pocket.name, position = cave.position })
 	var nest := _model("kladka")
 	nest.position = Map.on_floor(Map.data.nest, 3.0)
@@ -28,6 +35,7 @@ func _ready() -> void:
 	vent.scale = Vector3.ONE * 3.0
 	vent.position = Map.on_floor(Map.data.vent, 4.0)
 	add_child(vent)
+	_smoke(self, vent.position + Vector3.UP * 30.0, 60.0)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 13
 	for group: Dictionary in Map.data.life:
@@ -66,6 +74,7 @@ func _grow(cell: Vector2i) -> void:
 	add_child(patch)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(cell)
+	_hang(patch, cell, rng)
 	for attempt in 7:
 		var x := (cell.x + rng.randf()) * CHUNK
 		var z := (cell.y + rng.randf()) * CHUNK
@@ -81,6 +90,54 @@ func _grow(cell: Vector2i) -> void:
 				break
 
 
+## Сосульки и ледяной сад на потолке.
+func _hang(patch: Node3D, cell: Vector2i, rng: RandomNumberGenerator) -> void:
+	for attempt in 5:
+		var x := (cell.x + rng.randf()) * CHUNK
+		var z := (cell.y + rng.randf()) * CHUNK
+		var long := rng.randf_range(4.0, 15.0)
+		var roll := rng.randf()
+		if x < 0 or z < 0 or x > Map.data.width or z > Map.data.depth or _taken(x, z):
+			continue
+		var top := Map.ice_at(x, z)
+		if roll < 0.22:
+			var garden := _model("sad")
+			garden.scale = Vector3.ONE * rng.randf_range(1.2, 2.2)
+			garden.rotation.y = rng.randf() * TAU
+			garden.position = Vector3(x, top - 1.5 * garden.scale.x, z)
+			patch.add_child(garden)
+		else:
+			long = minf(long, (top - Map.floor_at(x, z)) * 0.4)
+			var cone := CylinderMesh.new()
+			cone.top_radius = long * 0.22
+			cone.bottom_radius = 0.0
+			cone.height = long
+			cone.radial_segments = 6
+			cone.rings = 2
+			var spike := MeshInstance3D.new()
+			spike.mesh = cone
+			spike.material_override = ice
+			spike.position = Vector3(x, top - long * 0.42, z)
+			spike.rotation = Vector3(rng.randf_range(-0.12, 0.12), rng.randf() * TAU, 0)
+			patch.add_child(spike)
+
+
+## Столб чёрного дыма над курильщиком.
+func _smoke(parent: Node3D, point: Vector3, height: float) -> void:
+	var sheet := QuadMesh.new()
+	sheet.size = Vector2(height * 0.35, height)
+	sheet.subdivide_depth = 12
+	sheet.subdivide_width = 2
+	for turn in 2:
+		var plume := MeshInstance3D.new()
+		plume.mesh = sheet
+		plume.material_override = smoke
+		plume.position = point + Vector3.UP * height * 0.48
+		plume.rotation.y = turn * PI / 2
+		plume.visibility_range_end = 200.0
+		parent.add_child(plume)
+
+
 func _plant(patch: Node3D, id: String, point: Vector3, turn: float, grow: float) -> void:
 	var path: String = id if ResourceLoader.exists("res://models/%s.glb" % id) else "k_" + id
 	var model := _model(path)
@@ -92,6 +149,14 @@ func _plant(patch: Node3D, id: String, point: Vector3, turn: float, grow: float)
 	model.rotation.y = turn
 	model.position = point - Vector3.UP * (box.position.y + box.size.y * 0.06) * size
 	patch.add_child(model)
+	if id == "kuril":
+		_smoke(patch, point + Vector3.UP * box.size.y * size * 0.85, 26.0)
+		var heat := OmniLight3D.new()
+		heat.light_color = Color(1.0, 0.4, 0.12)
+		heat.light_energy = 4.0
+		heat.omni_range = 18.0
+		heat.position = point + Vector3.UP * box.size.y * size
+		patch.add_child(heat)
 	if id == "skala" or id == "kuril":
 		var body := StaticBody3D.new()
 		var shape := CollisionShape3D.new()

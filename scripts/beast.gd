@@ -16,6 +16,8 @@ var _home: Vector3
 var _target: Vector3
 var _height: float
 var _foot := 0.0
+var _top := 1.0 ## сколько тела выше и ниже середины, чтобы не лезть в лёд и дно
+var _belly := 1.0
 var _rest := 0.0 ## сколько секунд ещё не нападает
 var _stick_at: Vector3
 var _hunting := false
@@ -34,8 +36,11 @@ func setup(kind: String, stats: Dictionary, group: Dictionary, boat: Boat, rng: 
 		if mode == "school":
 			model.position = Vector3(rng.randfn(), rng.randfn() * 0.6, rng.randfn()) * 1.6
 		add_child(model)
-		if i == 0 and _height == 0.0:
-			_foot = -Map.bounds(model).position.y
+		if i == 0:
+			var box := Map.bounds(model)
+			_top = box.end.y
+			_belly = -box.position.y
+			_foot = _belly
 		_players.append_array(model.find_children("*", "AnimationPlayer", true, false))
 	var angle := rng.randf() * TAU
 	var far: float = sqrt(rng.randf()) * group.spread
@@ -74,6 +79,15 @@ func _physics_process(delta: float) -> void:
 		"hunt": _hunt(delta, gap)
 		"ambush", "net": _wait(delta, gap)
 		_: _wander(delta, gap)
+
+
+## Может ли это животное навредить лодке.
+func dangerous() -> bool:
+	return mode in ["hunt", "ambush", "net"]
+
+
+func hunting() -> bool:
+	return _hunting
 
 
 ## Удар током: отпускает лодку и на время уходит.
@@ -156,13 +170,17 @@ func _swim(to: Vector3, speed: float, delta: float) -> void:
 	if _height == 0.0:
 		position.y = ground + _foot
 	else:
-		position.y = maxf(position.y, ground + 3.0)
+		position.y = maxf(minf(position.y, Map.ice_at(position.x, position.z) - _top), ground + minf(3.0, _belly))
 
 
 func _settle(point: Vector3) -> Vector3:
 	point.x = clampf(point.x, 5.0, Map.data.width - 5.0)
 	point.z = clampf(point.z, 5.0, Map.data.depth - 5.0)
-	point.y = Map.floor_at(point.x, point.z) + (_foot if _height == 0.0 else _height)
+	var ground := Map.floor_at(point.x, point.z)
+	if _height == 0.0:
+		point.y = ground + _foot
+	else:
+		point.y = maxf(minf(ground + _height, Map.ice_at(point.x, point.z) - _top), ground + _belly * 0.6)
 	return point
 
 

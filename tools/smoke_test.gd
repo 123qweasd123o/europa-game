@@ -1,6 +1,7 @@
 extends SceneTree
 ## Быстрая проверка, что игра проходится: ходит по лодке, садится за экран,
-## доплывает до лодки 12, проверяет ток, гибель и оба финала.
+## доплывает до лодки 12, чинит пробоину, говорит с Саввой, снимает животное,
+## проверяет ток, сохранение, гибель и оба финала. Стирает сохранение игры!
 ## godot --headless --fixed-fps 60 -s res://tools/smoke_test.gd
 ## Можно запустить одну часть, добавив в конце:  -- walk  или  -- story
 
@@ -46,6 +47,27 @@ func _test_walk() -> void:
 	_check("лодка сама доплыла до лодки 12", game.goal == 2)
 	print("    корпус %d%% -> %d%%, батарея %d%%" % [lost, boat.hull, boat.battery])
 
+	game.inside.open_leak()
+	game._sit(false)
+	var hole: Vector3 = game.inside._leaks.values()[0].position
+	await _walk(Vector2(0, hole.z))
+	Input.action_press("use")
+	await _wait(3.0)
+	Input.action_release("use")
+	_check("пробоина заделывается", game.inside._leaks.is_empty())
+
+	await _walk(Vector2(0.3, 6.9))
+	await _tap("use")
+	_check("Савва разговаривает", game.hud.talking())
+	for i in 40:
+		if not game.hud.talking():
+			break
+		await _tap("answer_1")
+		await _tap("use")
+	_check("разговор заканчивается", not game.hud.talking() and not game.player.frozen)
+	await _walk(Vector2(0, 5.0))
+	game._sit(true)
+
 	var petlya: Node3D
 	for beast: Node3D in get_nodes_in_group("beasts"):
 		if beast.id == "petlya":
@@ -57,11 +79,23 @@ func _test_walk() -> void:
 	_check("петля чует тепло и присасывается", petlya.stuck)
 	await _tap("shock")
 	_check("ток сбрасывает петлю", not petlya.stuck)
+	boat.position = petlya.position + Vector3(0, 1, 35)
+	await _wait(0.3)
+	boat.look_at(petlya.position)
+	boat.look_from(0)
+	await _wait(0.05)
+	await _tap("photo")
+	_check("снимок засчитан", not game.shots.is_empty())
+	boat.position = map.on_floor(map.data.pockets[0], 12.0)
+	await _wait(0.5)
+	_check("в кармане игра сохраняется", FileAccess.file_exists("user://save.json"))
 
 	boat.hurt(1000.0, "bite")
 	await _wait(0.2)
 	_check("гибель показывает финал", game._over == "dead")
-	await _tap("use")
+	await _wait(2.0)
+	game.hud.picked.emit("ending")
+	await _wait(0.2)
 	_check("после гибели игра продолжается", game._over == "" and boat.hull > 90.0)
 
 
@@ -91,7 +125,9 @@ func _start() -> void:
 		game.free()
 	game = load("res://scenes/main.tscn").instantiate()
 	root.add_child(game)
-	await _wait(0.5)
+	await _wait(0.3)
+	game.begin(true)
+	await _wait(0.3)
 
 
 func _walk(to: Vector2) -> void:

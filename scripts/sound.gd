@@ -7,65 +7,118 @@ const RATE := 22050
 const HEARING := 160.0 ## с какого расстояния слышны щелчки хищника
 
 @export var boat: Boat
+@export var echo: Echo
 
 var _hum: AudioStreamPlayer
 var _water: AudioStreamPlayer
-var _click: AudioStreamPlayer
+var _hiss: AudioStreamPlayer
+var _dread: AudioStreamPlayer
 var _once := {}
-var _next_click := 0.0
+var _next_click := 1.0
+var _next_creak := 12.0
+var _next_beat := 0.0
 
 
 func _ready() -> void:
 	_hum = _player(_loop(2.0, func(t: float) -> float:
 		return 0.5 * sin(TAU * 41 * t) + 0.3 * sin(TAU * 62 * t) + 0.15 * sin(TAU * 123 * t)), -16.0)
-	_water = _player(_loop(4.0, _murmur()), -14.0)
-	_hum.play()
-	_water.play()
-	_click = _player(_shot(0.05, func(t: float) -> float:
-		return sin(TAU * 1900 * t) * exp(-t * 110)), -12.0)
-	_once = {
-		bite = _player(_shot(1.3, func(t: float) -> float:
-			return (randf_range(-0.5, 0.5) + sin(TAU * (90 - 45 * t) * t)) * exp(-t * 3.5)), -2.0),
-		stone = _player(_shot(0.7, func(t: float) -> float:
-			return (randf_range(-0.4, 0.4) + sin(TAU * 52 * t)) * exp(-t * 6)), -4.0),
-		shock = _player(_shot(0.5, func(t: float) -> float:
-			return randf_range(-1, 1) * signf(sin(TAU * 60 * t)) * exp(-t * 7)), -8.0),
-		lever = _player(_shot(0.3, func(t: float) -> float:
-			return (randf_range(-0.6, 0.6) + sin(TAU * 85 * t)) * exp(-t * 18)), -8.0),
-	}
+	_water = _player(_loop(4.0, _murmur(90, 700, 14.0)), -14.0)
+	_hiss = _player(_loop(1.0, _murmur(1500, 6000, 500.0)), -60.0)
+	_dread = _player(_loop(4.0, func(t: float) -> float:
+		return (sin(TAU * 27.5 * t) + 0.7 * sin(TAU * 29.0 * t) + 0.3 * sin(TAU * 58.25 * t)) * 0.45), -60.0)
+	for loop: AudioStreamPlayer in [_hum, _water, _hiss, _dread]:
+		loop.play()
+	_add("click", 0.05, -12.0, func(t: float) -> float: return sin(TAU * 1900 * t) * exp(-t * 110))
+	_add("bite", 1.3, -2.0, func(t: float) -> float:
+		return (randf_range(-0.5, 0.5) + sin(TAU * (90 - 45 * t) * t)) * exp(-t * 3.5))
+	_add("stone", 0.7, -4.0, func(t: float) -> float:
+		return (randf_range(-0.4, 0.4) + sin(TAU * 52 * t)) * exp(-t * 6))
+	_add("shock", 0.5, -8.0, func(t: float) -> float:
+		return randf_range(-1, 1) * signf(sin(TAU * 60 * t)) * exp(-t * 7))
+	_add("lever", 0.3, -8.0, func(t: float) -> float:
+		return (randf_range(-0.6, 0.6) + sin(TAU * 85 * t)) * exp(-t * 18))
+	_add("pulse", 1.8, -8.0, func(t: float) -> float:
+		return sin(TAU * (1180 - 25 * t) * t) * exp(-t * 2.6) * minf(t * 80, 1.0))
+	_add("photo", 0.18, -8.0, func(t: float) -> float:
+		return randf_range(-1, 1) * (exp(-t * 90) + (exp(-(t - 0.09) * 90) if t > 0.09 else 0.0)))
+	_add("found", 0.9, -12.0, func(t: float) -> float:
+		return (sin(TAU * 520 * t) + (sin(TAU * 780 * t) if t > 0.14 else 0.0)) * 0.5 * exp(-t * 5))
+	_add("step", 0.12, -20.0, func(t: float) -> float:
+		return (randf_range(-0.5, 0.5) + sin(TAU * 95 * t)) * exp(-t * 45))
+	_add("letter", 0.03, -26.0, func(t: float) -> float: return signf(sin(TAU * 190 * t)) * 0.6 * exp(-t * 70))
+	_add("screen", 0.6, -18.0, func(t: float) -> float:
+		return (randf_range(-0.4, 0.4) * exp(-t * 14) + 0.3 * sin(TAU * (200 + 2400 * t) * t)) * exp(-t * 6))
+	_add("beat", 0.4, -8.0, func(t: float) -> float:
+		return sin(TAU * 48 * t) * (exp(-t * 26) + (0.7 * exp(-(t - 0.18) * 26) if t > 0.18 else 0.0)))
+	_add("creak", 2.4, -12.0, func(t: float) -> float:
+		return sin(TAU * (70 + 14 * sin(t * 5.0)) * t + 3.0 * sin(TAU * 7 * t)) * sin(PI * t / 2.4) * 0.7)
+	_add("roar", 4.0, -4.0, func(t: float) -> float:
+		return (sin(TAU * (38 - 3 * t) * t + 2.0 * sin(TAU * 5.5 * t)) + randf_range(-0.15, 0.15)) * sin(PI * t / 4.0))
+	_add("boom", 4.0, 0.0, func(t: float) -> float:
+		return clampf((randf_range(-0.8, 0.8) + 1.6 * sin(TAU * (44 - 5 * t) * t)) * exp(-t * 1.1), -1, 1))
 	boat.damaged.connect(func(_amount: float, kind: String) -> void: play(kind))
 	boat.shocked.connect(play.bind("shock"))
+	boat.pulsed.connect(play.bind("pulse"))
+	boat.noticed.connect(func(beast: String) -> void:
+		if beast == "kochegar":
+			play("roar", 0.02))
 
 
-func play(id: String) -> void:
+func play(id: String, spread := 0.1) -> void:
 	if _once.has(id):
-		_once[id].pitch_scale = randf_range(0.9, 1.1)
+		_once[id].pitch_scale = randf_range(1.0 - spread, 1.0 + spread)
 		_once[id].play()
 
 
 func _process(delta: float) -> void:
 	_hum.pitch_scale = 0.8 + boat.heat * 0.2 + boat.velocity.length() * 0.02
 	_hum.volume_db = -30.0 if boat.battery == 0.0 else -18.0 + boat.heat * 2.0
+	_water.volume_db = -17.0 + boat.velocity.length() * 0.7
+	_hiss.volume_db = -60.0 if boat.leaks == 0 else -22.0 + boat.leaks * 3.0
+	var closest: Beast = null
+	var gap := HEARING
+	var chased := false
+	for beast: Beast in get_tree().get_nodes_in_group("beasts"):
+		if beast.mode == "hunt":
+			var far := beast.global_position.distance_to(boat.global_position)
+			chased = chased or beast.hunting()
+			if far < gap:
+				gap = far
+				closest = beast
+	_dread.volume_db = move_toward(_dread.volume_db, -10.0 if chased else -60.0, delta * (30.0 if chased else 8.0))
+	_clicks(delta, closest, 1.0 - gap / HEARING)
+	_next_creak -= delta
+	if _next_creak < 0.0:
+		_next_creak = randf_range(14.0, 40.0)
+		play("creak", 0.35)
+	_next_beat -= delta
+	if _next_beat < 0.0 and boat.hull < 35.0 and boat.hull > 0.0:
+		_next_beat = lerpf(0.55, 1.0, boat.hull / 35.0)
+		play("beat", 0.02)
+
+
+## Хищники щёлкают: чем ближе, тем чаще, громче и тем лучше видно на эхо-экране.
+func _clicks(delta: float, beast: Beast, near: float) -> void:
 	_next_click -= delta
 	if _next_click > 0.0:
 		return
-	# Хищники щёлкают: чем ближе, тем чаще и громче.
-	var closest := HEARING
-	for beast: Beast in get_tree().get_nodes_in_group("beasts"):
-		if beast.mode == "hunt":
-			closest = minf(closest, beast.global_position.distance_to(boat.global_position))
-	var near := 1.0 - closest / HEARING
 	_next_click = 0.3
-	if near > 0.0:
-		_click.volume_db = lerpf(-34.0, -8.0, near)
-		_click.play()
+	if beast:
+		_once.click.volume_db = lerpf(-34.0, -8.0, near)
+		play("click", 0.03)
+		echo.wave(beast.global_position, 0.25 + near * 0.6)
 		_next_click = lerpf(1.8, 0.1, near)
+
+
+func _add(id: String, length: float, volume: float, wave: Callable) -> void:
+	_once[id] = _player(_shot(length, wave), volume)
 
 
 func _player(stream: AudioStream, volume: float) -> AudioStreamPlayer:
 	var player := AudioStreamPlayer.new()
 	player.stream = stream
 	player.volume_db = volume
+	player.max_polyphony = 3
 	add_child(player)
 	return player
 
@@ -90,13 +143,13 @@ func _shot(length: float, wave: Callable) -> AudioStreamWAV:
 	return stream
 
 
-## Глухой шум воды: сумма медленных волн, которая без щелчка сходится за 4 секунды.
-func _murmur() -> Callable:
+## Шум из суммы волн с целым числом колебаний на круг, поэтому он зацикливается без щелчка.
+func _murmur(low: int, high: int, weight: float) -> Callable:
 	var waves: Array[Vector2] = []
 	for i in 24:
-		waves.append(Vector2(randi_range(90, 700) / 4.0, randf() * TAU))
+		waves.append(Vector2(randi_range(low, high) / 4 if low < 1000 else randi_range(low, high), randf() * TAU))
 	return func(t: float) -> float:
 		var sum := 0.0
 		for w in waves:
-			sum += sin(TAU * w.x * t + w.y) * 14.0 / w.x
+			sum += sin(TAU * w.x * t + w.y) * weight / w.x
 		return sum * 0.35

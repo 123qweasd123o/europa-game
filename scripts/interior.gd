@@ -1,9 +1,29 @@
 class_name Interior
 extends Node3D
-## Лодка изнутри: три камеры с экранами, рычаг реактора, капитан и механик.
+## Лодка изнутри: камеры с экранами, рычаг реактора, экипаж и пробоины.
+
+signal leaked(place: String)
+signal patched
+
+const PATCH_TIME := 2.2 ## сколько держать E, чтобы заделать пробоину
+const LEAK_DAMAGE := 0.45 ## % корпуса в секунду от каждой
+## Где может пробить корпус: точка на стене и отсек.
+const HOLES: Array[Dictionary] = [
+	{ at = Vector3(1.75, 1.5, -5.4), place = "нос" },
+	{ at = Vector3(-1.75, 1.6, -4.3), place = "нос" },
+	{ at = Vector3(-1.75, 1.75, 1.5), place = "жилой отсек" },
+	{ at = Vector3(1.75, 1.4, 1.5), place = "жилой отсек" },
+	{ at = Vector3(-1.75, 1.5, 4.6), place = "машинный отсек" },
+	{ at = Vector3(1.75, 1.6, 4.7), place = "машинный отсек" },
+]
 
 @export var boat: Boat
 @export var player: Player
+
+var patching := 0.0
+
+var _leaks := {} # номер дыры -> струя
+var _blackout := 0.0
 
 @onready var booths: Array[Node3D] = [%Booth1, %Booth2, %Booth3]
 @onready var lever: Node3D = %Lever
@@ -12,15 +32,16 @@ extends Node3D
 
 
 func _ready() -> void:
-	for booth in booths:
-		booth.get_node("Screen").visible = false
 	for part: Node3D in [%Salon] + booths:
 		for mesh: MeshInstance3D in part.find_children("*", "MeshInstance3D"):
 			mesh.create_trimesh_collision()
 	for person: Node3D in [captain, mechanic]:
-		person.find_child("AnimationPlayer").play("idle")
+		var anim: AnimationPlayer = person.find_child("AnimationPlayer")
+		anim.play("idle")
+		anim.seek(randf())
 	for booth in booths:
 		var screen: MeshInstance3D = booth.get_node("Screen")
+		screen.visible = false
 		var paper := screen.material_override.duplicate() as StandardMaterial3D
 		paper.albedo_texture = boat.picture()
 		screen.material_override = paper
@@ -36,13 +57,77 @@ func _process(delta: float) -> void:
 		booth.get_node("Glow").visible = near
 	var tilt := lerpf(0.7, -0.7, boat.reactor / 3.0)
 	lever.rotation.x = lerpf(lever.rotation.x, tilt, minf(delta * 8.0, 1.0))
-	%ReactorLight.light_energy = 0.3 + boat.heat * 0.6 + sin(Time.get_ticks_msec() * 0.004) * 0.1
+	var t := Time.get_ticks_msec() * 0.001
+	%ReactorLight.light_energy = 0.3 + boat.heat * 0.6 + sin(t * 4.0) * 0.1 + sin(t * 11.0) * 0.05
+	_blackout = maxf(_blackout - delta, 0.0)
 	for lamp: Light3D in %Lamps.get_children():
-		lamp.light_energy = 0.9 if boat.battery > 0.0 else 0.08
+		var light := 0.9 if boat.battery > 15.0 else 0.35
+		if boat.battery == 0.0:
+			light = 0.06
+		if _blackout > 0.0:
+			light *= randf_range(0.0, 0.8)
+		lamp.light_energy = lerpf(lamp.light_energy, light, minf(delta * 20.0, 1.0))
+	%Alarm.light_energy = (0.5 + 0.5 * sin(t * 4.0)) * 1.6 if boat.hull < 35.0 or not _leaks.is_empty() else 0.0
+	boat.leaks = _leaks.size()
+	boat.hurt(_leaks.size() * LEAK_DAMAGE * delta, "")
 
 
-## Что сейчас можно сделать клавишей E: booth, lever, captain, mechanic или ничего.
+## Удар: гаснет свет, трясёт, сильный может пробить корпус.
+func jolt(amount: float, kind: String) -> void:
+	_blackout = 0.3 + amount * 0.04
+	player.trauma = minf(player.trauma + 0.3 + amount * 0.02, 1.0)
+	%Sparks.restart()
+	if kind == "bite" and amount >= 8.0 and randf() < 0.65:
+		open_leak()
+
+
+func open_leak() -> void:
+	var free := range(HOLES.size()).filter(func(i: int) -> bool: return not _leaks.has(i))
+	if free.is_empty() or _leaks.size() >= 3:
+		return
+	var i: int = free.pick_random()
+	var jet: Node3D = %Leak.duplicate()
+	add_child(jet)
+	jet.position = HOLES[i].at
+	jet.rotation.y = PI / 2 if HOLES[i].at.x > 0.0 else -PI / 2 # струя бьёт внутрь
+	jet.visible = true
+	jet.emitting = true
+	_leaks[i] = jet
+	leaked.emit(HOLES[i].place)
+
+
+func leak_places() -> String:
+	var places := {}
+	for i: int in _leaks:
+		places[HOLES[i].place] = true
+	return ", ".join(PackedStringArray(places.keys()))
+
+
+func seal_all() -> void:
+	for i: int in _leaks:
+		_leaks[i].queue_free()
+	_leaks.clear()
+
+
+## Держим E у пробоины. Возвращает долю готовности.
+func patch(delta: float, holding: bool) -> float:
+	var hole := _near_leak()
+	if hole < 0 or not holding:
+		patching = 0.0
+		return 0.0
+	patching += delta
+	if patching >= PATCH_TIME:
+		_leaks[hole].queue_free()
+		_leaks.erase(hole)
+		patching = 0.0
+		patched.emit()
+	return patching / PATCH_TIME
+
+
+## Что сейчас можно сделать клавишей E: leak, booth, lever, captain, mechanic или ничего.
 func offer() -> String:
+	if _near_leak() >= 0:
+		return "leak"
 	var best := ""
 	var closest := 1.6
 	var things := { lever = lever, captain = captain, mechanic = mechanic }
@@ -61,6 +146,15 @@ func talk(person: Node3D) -> void:
 	var anim: AnimationPlayer = person.find_child("AnimationPlayer")
 	anim.play("attack", 0.3) # у людей этот клип — жест при разговоре
 	anim.queue("idle")
+	var way := player.global_position - person.global_position
+	create_tween().tween_property(person, "rotation:y", person.rotation.y + angle_difference(person.rotation.y, atan2(way.x, way.z)), 0.5)
+
+
+func _near_leak() -> int:
+	for i: int in _leaks:
+		if _flat(_leaks[i]) < 1.9:
+			return i
+	return -1
 
 
 func _flat(node: Node3D) -> float:

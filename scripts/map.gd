@@ -4,7 +4,15 @@ extends Node
 
 const HEIGHT := 119.7 ## метров от самой низкой точки дна до самой высокой
 
+const COARSE := 60.0 ## шаг грубой сетки, по которой считается лёд
+## Сколько метров воды между дном и льдом в каждой зоне, от Полюса до Сердца.
+const WATER: Array[float] = [34.0, 42.0, 60.0, 46.0, 48.0, 120.0]
+
 var data: Dictionary
+var _ice: PackedFloat32Array
+var _columns: int
+var _rows: int
+var _rough := FastNoiseLite.new()
 var _bytes: PackedByteArray
 var _w: int
 var _h: int
@@ -17,6 +25,7 @@ func _enter_tree() -> void:
 	_bytes = image.get_data()
 	_w = image.get_width()
 	_h = image.get_height()
+	_freeze()
 
 
 ## Высота дна в метрах в точке мира.
@@ -30,6 +39,17 @@ func floor_at(x: float, z: float) -> float:
 	return lerpf(lerpf(_raw(i, j), _raw(i + 1, j), fu), lerpf(_raw(i, j + 1), _raw(i + 1, j + 1), fu), fv)
 
 
+## Высота льда над головой. Лёд идёт над дном и опускается вместе с ним.
+func ice_at(x: float, z: float) -> float:
+	var u := clampf(x / COARSE, 0.0, _columns - 1.001)
+	var v := clampf(z / COARSE, 0.0, _rows - 1.001)
+	var i := int(u)
+	var j := int(v)
+	var k := j * _columns + i
+	var smooth := lerpf(lerpf(_ice[k], _ice[k + 1], u - i), lerpf(_ice[k + _columns], _ice[k + _columns + 1], u - i), v - j)
+	return maxf(smooth + _rough.get_noise_2d(x, z) * 9.0, floor_at(x, z) + 22.0)
+
+
 func on_floor(spot: Dictionary, above := 0.0) -> Vector3:
 	return Vector3(spot.x, floor_at(spot.x, spot.z) + above, spot.z)
 
@@ -39,6 +59,35 @@ func zone_at(x: float) -> Dictionary:
 		if x < zone.to:
 			return zone
 	return data.zones[-1]
+
+
+func _freeze() -> void:
+	_rough.frequency = 0.03
+	_columns = int(data.width / COARSE) + 2
+	_rows = int(data.depth / COARSE) + 2
+	var tops := PackedFloat32Array()
+	for j in _rows:
+		for i in _columns:
+			var top := 0.0
+			for a in 5:
+				for b in 5:
+					top += floor_at((i + a / 4.0 - 0.5) * COARSE, (j + b / 4.0 - 0.5) * COARSE)
+			tops.append(top / 25.0)
+	for j in _rows:
+		for i in _columns:
+			var sum := 0.0
+			for a in range(-1, 2):
+				for b in range(-1, 2):
+					sum += tops[clampi(j + a, 0, _rows - 1) * _columns + clampi(i + b, 0, _columns - 1)]
+			_ice.append(sum / 9.0 + _water(i * COARSE))
+
+
+## Плавный переход высоты воды между зонами.
+func _water(x: float) -> float:
+	var depth := WATER[0]
+	for i in range(1, data.zones.size()):
+		depth = lerpf(depth, WATER[i], smoothstep(-70.0, 70.0, x - data.zones[i - 1].to))
+	return depth
 
 
 func _raw(i: int, j: int) -> float:
