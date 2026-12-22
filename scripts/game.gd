@@ -1,34 +1,36 @@
 extends Node3D
-## Ход игры: меню, задания по порядку, ящики, реплики, фото, гибель и сохранение.
-## Последний акт лежит отдельно, в finale.gd.
+## Ход игры: что делает каждая кнопка в лодке, задания по порядку, ящики и кассеты,
+## гибель и сохранение. Последний акт лежит отдельно, в finale.gd.
 
 const SAVE := "user://save.json"
+const STORY := 3 ## номер сюжета в сохранении, старые не подходят
 const SHOTS := "user://photos/"
-const SHOT_RANGE := 75.0 ## с какого расстояния снимок засчитывается
-const ORDER_TIME := 2.5 ## через сколько Брукс выполняет приказ по реактору
+const SHOT_RANGE := 55.0 ## с какого расстояния снимок животного засчитывается
+const LEVER_PULL := 0.011 ## сколько рычаг проходит за точку движения мыши
+const FUSE_TIME := [420.0, 760.0] ## раз во сколько секунд само выбивает предохранитель
 
 var goal := 0
 var archive := Archive.new()
 var shots := {} ## животное -> файл снимка
 
 var _playing := false ## false, пока открыто главное меню
-var _seated := false
 var _over := ""
-var _safe := Transform3D.IDENTITY ## последний тихий карман
+var _safe := Transform3D.IDENTITY ## откуда продолжим после гибели
 var _safe_goal := 0
-var _seen := {} ## где уже были: имена обломков и буквы карманов
-var _heard := {} ## сколько записей уже прослушано в каждом месте
-var _boxes: Array ## что записано на чёрных ящиках
-var _tapes: Array ## записи доктора Вэнс в карманах
-var _adrift_saved := false ## сохранение уже из рубки без лодки
-var _talks := Talks.new()
+var _seen := {} ## где уже были: id обломков и карманов
+var _boxes := {} ## номер ящика -> что на нём записано
+var _tapes := {} ## карман -> запись доктора Вэнс
+var _cassettes := {} ## номер ящика -> кассета Коула и Брукса, лежавшая внутри
+var _notes := {} ## лист -> автор, заголовок и строки
+var _tape := 0 ## какая кассета вставлена: номер ящика
+var _tape_new := false
+var _adrift_saved := false ## сохранение уже после взрыва
+var _held := "" ## что игрок держит нажатым
 var _quiet := {} ## реплика -> когда её можно повторить
-var _chat := 0
-var _order := -1
-var _order_wait := 0.0
 var _back := "" ## куда вернуться из настроек и альбома
 var _was_hidden := false
 var _air := 0.0
+var _fuse_left := 600.0
 
 @onready var boat: Boat = %Boat
 @onready var ocean: Node3D = %Ocean
@@ -38,409 +40,394 @@ var _air := 0.0
 @onready var arm: Arm = %Arm
 @onready var finale: Finale = %Finale
 @onready var sound: Sound = %Sound
+@onready var title: Node3D = %Title
 
 
 func _ready() -> void:
-	var writings: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/boxes.json"))
-	_boxes = writings.boxes
-	_tapes = writings.tapes
+	_read_writings()
 	finale.setup(self)
-	finale.lost_modules.connect(_on_lost_modules)
-	finale.signal_sent.connect(_finish.bind("signal"))
+	inside.setup(offer)
+	inside.gauge.attach(boat)
+	inside.echo.attach(boat)
+	hud.feed.texture = boat.picture()
+	hud.picked.connect(_on_menu)
 	arm.took.connect(_on_took)
 	arm.unsealed.connect(_say_once.bind("seal", 20.0))
+	arm.blocked.connect(func() -> void:
+		hud.note("ui_arm_blocked")
+		_leave_arm())
 	arm.sparked.connect(func() -> void:
 		sound.play("stone", 0.4)
 		boat.trauma = maxf(boat.trauma, 0.25))
-	arm.blocked.connect(func() -> void: hud.note("ui_arm_blocked"))
-	hud.installed.connect(_install)
 	boat.lured.connect(func(done: bool) -> void:
-		if not done:
-			_say_once("decoy_none", 10.0)
-			return
-		sound.play("bite", 0.3)
-		_say_once("decoy", 60.0)
-		hud.note(tr("ui_lure_away") % boat.lures))
-	hud.feed.texture = boat.picture()
-	hud.echo.attach(boat)
-	hud.picked.connect(_on_menu)
-	hud.typed.connect(sound.play.bind("letter"))
-	hud.talk_ended.connect(func() -> void: player.frozen = false)
+		if done:
+			sound.play("bite", 0.3)
+		_say_once("decoy" if done else "decoy_none", 6.0))
 	player.stepped.connect(sound.play.bind("step"))
-	boat.noticed.connect(_on_noticed)
-	boat.grabbed.connect(_on_grabbed)
+	boat.noticed.connect(func(beast: String) -> void: _say_once("brood" if beast == "kochegar" else "hunt", 25.0))
+	boat.grabbed.connect(func(beast: String) -> void: _say_once("sachok" if beast == "sachok" else "petlya", 15.0))
 	boat.damaged.connect(_on_damaged)
-	boat.shocked.connect(_on_shocked)
-	boat.sunk.connect(func() -> void: _finish("dead"))
-	inside.leaked.connect(func(place: String) -> void:
-		hud.note(tr("ui_leak_at") % tr(place))
-		_say_once("leak", 5.0))
+	boat.shocked.connect(func() -> void: hud.flash(Color(0.55, 0.85, 1.0), 0.3))
+	boat.sunk.connect(finish.bind("dead"))
+	inside.leaked.connect(_say_once.bind("leak", 5.0))
 	inside.patched.connect(func() -> void:
 		sound.play("lever")
 		_say_once("patched", 5.0))
 	_place_start()
-	_title()
+	_open_title()
+
+
+func _read_writings() -> void:
+	var box_file: Dictionary = _json("res://data/boxes.json")
+	for box: Dictionary in box_file.boxes:
+		_boxes[int(box.n)] = box.lines
+	for tape: Dictionary in box_file.tapes:
+		_tapes[tape.pocket] = tape.lines
+	for tape: Dictionary in box_file.cassettes:
+		_cassettes[int(tape.after)] = tape.lines
+	for sheet: Dictionary in _json("res://data/notes.json"):
+		_notes[sheet.id] = sheet
+
+
+func _json(path: String) -> Variant:
+	return JSON.parse_string(FileAccess.get_file_as_string(path))
 
 
 func _process(delta: float) -> void:
-	_draw_screen(delta)
+	hud.set_cabin("hit", player.trauma * player.trauma)
+	hud.set_cabin("alarm", 0.6 if boat.hull < 25.0 else 0.0)
 	if not _playing or _over:
 		return
 	var pocket: Dictionary = ocean.pocket_at(boat.position)
-	var resting := not pocket.is_empty() and not boat.adrift
-	boat.hidden = resting or finale.holds_boat()
-	if resting:
-		boat.hull = minf(boat.hull + delta * 4.0, 100.0)
-		boat.battery = minf(boat.battery + delta * 2.0, 100.0)
+	boat.hidden = not pocket.is_empty() and not boat.adrift
+	if boat.hidden:
+		boat.hull = minf(boat.hull + delta * 1.5, 100.0)
+		boat.battery = minf(boat.battery + delta * 1.0, 100.0)
 		if archive.installed.has("decoy"):
 			boat.lures = Boat.LURES
+	_hold(delta)
 	_check_places(pocket)
 	_check_goal(pocket)
 	if _over:
 		return
 	_clear_air(delta)
-	if boat.battery < 20.0 and not boat.adrift:
-		_say_once("dark" if boat.battery == 0.0 else "cold", 60.0)
-	if _order >= 0:
-		_order_wait -= delta
-		if _order_wait <= 0.0:
-			boat.reactor = _order
-			_order = -1
-			sound.play("lever")
-	_controls(delta)
-	_draw_gauges(pocket)
+	_watch_boat(delta)
+	hud.name_thing(tr(offer(inside.hover)) if inside.hover and not hud.reading() else "")
+	var spot := goal_spot()
+	var target := Map.on_floor(spot) if spot else Vector3.INF
+	inside.gauge.target = target
+	inside.echo.goal = target
 
+
+# --- руки игрока ---
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause") and _playing and not _over and not hud.talking():
-		_pause(true)
-	elif event.is_action_pressed("archive") and _playing and not _over and not hud.talking():
-		_pause(true)
-		_back = ""
-		_open_archive()
-	elif event is InputEventMouseButton and event.pressed and _playing and not hud.talking():
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	if not _seated or hud.talking():
+	if not _playing or _over:
 		return
-	if arm.working:
-		if event.is_action_pressed("grip"):
-			arm.stop()
-	elif event.is_action_pressed("grip"):
-		_use_grip()
-	elif event.is_action_pressed("photo"):
-		take_photo()
-	elif boat.adrift:
+	if event.is_action_pressed("pause"):
+		_pause(true)
+	elif hud.reading():
+		if event.is_action_pressed("press") or event.is_action_pressed("use") or event.is_action_pressed("leave"):
+			hud.put_away()
+			player.frozen = false
+			sound.play("paper")
+	elif event.is_action_pressed("leave") and player.seated:
+		_leave_arm()
+	elif event.is_action_pressed("press") or event.is_action_pressed("use"):
+		if not player.seated:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		if inside.hover:
+			press(inside.hover)
+	elif event.is_action_released("press") or event.is_action_released("use"):
+		release()
+	elif event is InputEventMouseMotion and _held == "lever_depth":
+		inside.lever = clampf(inside.lever - event.relative.y * LEVER_PULL, -1.0, 1.0)
+
+
+## Что будет, если нажать эту вещь сейчас. Ключ надписи или пусто, если нажать нельзя.
+func offer(id: String) -> String:
+	if inside.carrying:
+		return "ui_do_place" if id.begins_with("slot_") else ""
+	if id.begins_with("leak_"):
+		return "ui_do_patch"
+	if id.begins_with("slot_"):
+		return "ui_do_replay" if archive.found.has(_wreck_of(int(id.trim_prefix("slot_")))) else ""
+	if id.begins_with("note_"):
+		return "ui_do_read"
+	match id:
+		"tray_door": return "ui_do_tray" if inside.tray else ""
+		"tape_player": return "ui_do_tape" if _tape > 0 else ""
+		"chart": return "ui_do_chart"
+		"fuse": return "" if inside.fused else "ui_do_fuse"
+		"lever_power": return "" if boat.adrift else "ui_do_power"
+		"pull_buoy": return "ui_do_buoy" if goal_kind() == "buoy" and finale.step == "drift" else ""
+	if not inside.powered():
+		return ""
+	if id == "btn_arm":
+		return "" if boat.adrift else ("ui_do_arm_off" if player.seated else "ui_do_arm")
+	if id.begins_with("arm_"):
+		return "ui_do_" + id if arm.working else ""
+	if boat.adrift and id in ["btn_shock", "btn_decoy"]:
+		return ""
+	if id == "btn_decoy" and not archive.installed.has("decoy"):
+		return "ui_do_no_decoy"
+	return "ui_do_" + id
+
+
+func press(id: String) -> void:
+	_held = id
+	sound.play("button")
+	if id.begins_with("slot_"):
+		_use_slot(int(id.trim_prefix("slot_")))
 		return
-	elif event.is_action_pressed("reactor_up"):
-		_tell_brooks(1)
-	elif event.is_action_pressed("reactor_down"):
-		_tell_brooks(-1)
-
-
-## G за пультом: достать ящик манипулятором или, уже в Кармане, запустить буй.
-func _use_grip() -> void:
-	if Map.data.goals[goal].kind == "buoy":
-		finale.launch_buoy()
-	elif not boat.adrift and arm.nearest():
-		arm.start(arm.nearest())
-		_say_once("arm", 120.0)
-
-
-# --- меню и сохранение ---
-
-func _title() -> void:
-	_playing = false
-	player.frozen = true
-	hud.feed.visible = true
-	hud.show_title(FileAccess.file_exists(SAVE))
-
-
-func begin(fresh: bool) -> void:
-	fresh = fresh or not _load()
-	if fresh:
-		DirAccess.remove_absolute(SAVE)
-	_playing = true
-	player.frozen = false
-	hud.feed.visible = false
-	hud.open("")
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	if fresh:
-		hud.say(Map.data.intro)
-
-
-func _pause(on: bool) -> void:
-	get_tree().paused = on
-	hud.open("Pause" if on else "")
-	if not on:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-
-
-func _on_menu(action: String) -> void:
-	match action:
-		"new": begin(true)
-		"continue": begin(false)
-		"resume": _pause(false)
-		"options":
-			_back = "Pause" if _playing else "Title"
-			hud.open("Options")
-		"album":
-			_back = "Pause"
-			hud.show_album(shots)
-		"archive":
-			_back = "Pause"
-			_open_archive()
-		"back":
-			if _back:
-				hud.open(_back)
+	if id.begins_with("note_"):
+		_read(id)
+		return
+	match id:
+		"btn_fwd": boat.drive = 0.0 if boat.drive > 0.0 else 1.0
+		"btn_back": boat.drive = 0.0 if boat.drive < 0.0 else -1.0
+		"lever_depth": player.steady = true
+		"btn_camera": take_photo()
+		"btn_lamp":
+			inside.press(id, true)
+			boat.lamp.visible = not boat.lamp.visible
+		"btn_ping":
+			inside.press(id, true)
+			boat.pulse()
+		"btn_shock": _shock()
+		"btn_decoy":
+			inside.press(id, true)
+			if archive.installed.has("decoy"):
+				boat.drop_lure()
+		"btn_arm":
+			if player.seated:
+				_leave_arm()
 			else:
-				_pause(false)
-		"title":
-			RenderingServer.global_shader_parameter_set("air", 0.0)
-			get_tree().paused = false
-			get_tree().reload_current_scene()
-		"ending": _after_ending()
-		"quit": get_tree().quit()
+				_use_arm()
+		"lever_power":
+			boat.reactor = boat.reactor % 3 + 1
+			sound.play("lever")
+			if boat.reactor == 1:
+				_say_once("cooling", 60.0)
+		"fuse":
+			inside.fused = true
+			sound.play("lever")
+			log_line("fuse_ok")
+		"tray_door":
+			sound.play("lever")
+			inside.take_box()
+			_say_once("slot", 60.0)
+		"tape_player":
+			_tape_new = false
+			sound.play("tape")
+			hud.say(_cassettes[_tape], true)
+		"chart": _open_chart()
+		"pull_buoy":
+			inside.pull_buoy()
+			finale.launch_buoy()
 
 
-func save() -> void:
-	var place := _safe.origin
-	var file := FileAccess.open(SAVE, FileAccess.WRITE)
-	file.store_string(JSON.stringify({
-		goal = _safe_goal, at = [place.x, place.y, place.z], turn = _safe.basis.get_euler().y,
-		seen = _seen, heard = _heard, talks = _talks.seen, shots = shots,
-		boxes = archive.found, upgrades = archive.installed, adrift = _adrift_saved, story = 2,
-	}))
+func release() -> void:
+	if _held:
+		inside.press(_held, false)
+	_held = ""
+	player.steady = false
+	boat.steer = 0.0
+	arm.move = Vector3.ZERO
+	arm.squeeze = false
 
 
-## Возвращает false, если сохранения нет или оно от прежнего сюжета.
-func _load() -> bool:
-	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
-	if not data is Dictionary or data.get("story") != 2:
-		return false
-	archive.found = data.boxes
-	archive.installed = data.upgrades
-	_use_archive()
-	for id: String in archive.found:
-		ocean.take_box(id)
-	_adrift_saved = data.adrift
-	finale.reset(_adrift_saved)
-	goal = int(data.goal)
-	_safe_goal = goal
-	_seen = data.seen
-	_heard = data.heard
-	_talks.seen = data.talks
-	shots = data.shots
-	boat.transform = Transform3D(Basis(Vector3.UP, data.turn), Vector3(data.at[0], data.at[1], data.at[2]))
-	_safe = boat.transform
-	return true
-
-
-func _place_start() -> void:
-	var start := { x = Map.data.width * 0.045, z = Map.data.depth * 0.48 }
-	boat.position = Map.on_floor(start, 12.0)
-	var to := Map.place("boat19")
-	boat.look_at(Vector3(to.x, boat.position.y, to.z))
-	_safe = boat.transform
-
-
-# --- управление ---
-
-func _controls(delta: float) -> void:
-	if hud.talking():
-		return
-	var offer := "" if _seated else inside.offer()
-	hud.patch_bar.value = inside.patch(delta, offer == "leak" and Input.is_action_pressed("use"))
-	hud.patch_bar.visible = hud.patch_bar.value > 0.0
-	if Input.is_action_just_pressed("use"):
-		match offer:
-			"pilot": _sit(true)
-			"archive":
-				_pause(true)
-				_back = ""
-				_open_archive()
-			"lever" when finale.step == "lever": finale.pull_lever()
-			"lever" when finale.step == "":
-				boat.reactor = (boat.reactor + 1) % 4
-				sound.play("lever")
-			"cole", "brooks": _talk(offer)
-			"" when _seated: _sit(false)
-	hud.hint.text = _hint(offer)
-
-
-func _hint(offer: String) -> String:
-	if _seated:
-		if finale.holds_boat():
-			return ""
-		if arm.working:
-			var gap := arm.gap_to_box()
-			if gap > Arm.GRIP:
-				return tr("ui_hint_arm") % gap
-			return tr("ui_hint_cut") if arm.target.seals > 0 else tr("ui_hint_grab")
-		if boat.adrift:
-			return tr("ui_hint_buoy") if Map.data.goals[goal].kind == "buoy" else tr("ui_hint_drift")
-		if finale.step == "lever":
-			return tr("ui_hint_stand")
-		var keys := tr("ui_hint_pilot")
-		if arm.nearest():
-			keys = tr("ui_hint_box") + "\n" + keys
-		return keys
-	match offer:
-		"leak": return tr("ui_hint_leak")
-		"pilot": return "" if finale.holds_boat() else tr("ui_hint_seat")
-		"archive": return tr("ui_hint_archive") + ("  " + tr("ui_hint_new") if archive.waiting() else "")
-		"lever":
-			return tr("ui_hint_overheat") if finale.step == "lever" else tr("ui_hint_lever") % boat.reactor
-		"cole", "brooks":
-			return tr("ui_hint_talk") + ("  " + tr("ui_hint_new") if _next_talk(offer) else "")
-	return ""
-
-func _sit(down: bool) -> void:
-	if down == _seated or (down and finale.holds_boat()):
-		return
-	if not down:
-		arm.stop()
-		if arm.working:
-			return # клешня несёт ящик, бросать нельзя
-	_seated = down
-	player.frozen = down
-	boat.piloted = down
-	hud.feed.visible = down
-	if down:
-		hud.set_shader("power", 0.0)
-		sound.play("screen")
-		if Map.data.goals[goal].kind == "booth":
-			goal += 1
+## То, что работает, пока кнопку держат.
+func _hold(delta: float) -> void:
+	if _held and inside.hover != _held and _held != "lever_depth" and not _held.begins_with("leak_"):
+		release() # палец соскользнул
+	var on := inside.powered()
+	if not on:
+		boat.drive = 0.0
+	inside.press("btn_fwd", boat.drive > 0.0)
+	inside.press("btn_back", boat.drive < 0.0)
+	inside.press("btn_arm", arm.working)
+	for id: String in ["btn_left", "btn_right", "btn_camera", "btn_shock", "arm_left", "arm_right", "arm_up", "arm_down", "arm_out", "arm_in", "arm_grip"]:
+		inside.press(id, _held == id)
+	boat.steer = float(_held == "btn_left") - float(_held == "btn_right") if on else 0.0
+	arm.move = Vector3(float(_held == "arm_right") - float(_held == "arm_left"),
+		float(_held == "arm_up") - float(_held == "arm_down"), float(_held == "arm_out") - float(_held == "arm_in"))
+	arm.squeeze = _held == "arm_grip"
+	if _held == "lever_depth":
+		inside.lever = clampf(inside.lever - Settings.stick_look(delta).y * 1.5, -1.0, 1.0)
 	else:
-		boat.look = Vector2.ZERO
+		inside.lever = move_toward(inside.lever, 0.0, delta * 3.0) # пружина
+	boat.lift = inside.lever if absf(inside.lever) > 0.08 and on else 0.0
+	var done := inside.patch(delta, _held.begins_with("leak_"))
+	if arm.working:
+		done = arm.cutting
+		inside.show_reach(_reach_text())
+	hud.patch_bar.value = done
+	hud.patch_bar.visible = done > 0.0
 
 
-func _tell_brooks(step: int) -> void:
-	var now := _order if _order >= 0 else boat.reactor
-	var want := clampi(now + step, 0, 3)
-	if want == now:
-		return
-	_order = want
-	_order_wait = ORDER_TIME
-	hud.note(tr("ui_reactor_order") % want)
-
-
-func _next_talk(who: String) -> Dictionary:
-	var task: Dictionary = Map.data.goals[goal]
-	return _talks.next(who, goal, _seen, task.target if task.kind == "talk" else "")
-
-
-func _talk(who: String) -> void:
-	if finale.holds_boat():
-		return
-	var person := inside.captain if who == "cole" else inside.mechanic
-	var talk := _next_talk(who)
-	inside.talk(person)
-	if talk.is_empty():
-		if not hud.busy():
-			var lines: Array = Map.data.jokes if who == "cole" else Map.data.grumble
-			hud.say([lines[_chat % lines.size()]])
-			_chat += 1
-		return
-	_talks.seen[talk.id] = true
-	player.face(person)
-	player.frozen = true
-	hud.start_talk(talk)
-
-
-## Снимок наружной камерой. Засчитывается животное, которое попало в кадр и не слишком далеко.
+## Красная кнопка: один снимок носовой камерой. Животное в кадре попадает в альбом.
 func take_photo() -> void:
 	sound.play("photo")
-	hud.flash(Color.WHITE, 0.6)
+	boat.spend(0.3)
+	boat.shoot()
+	inside.develop()
 	var best: Beast = null
 	var score := INF
 	for beast: Beast in get_tree().get_nodes_in_group("beasts"):
 		var gap := beast.global_position.distance_to(boat.camera.global_position)
-		var reach := SHOT_RANGE + (40.0 if beast.id in ["kochegar", "viselnik"] else 0.0)
+		var reach := SHOT_RANGE + (50.0 if beast.id in ["kochegar", "viselnik"] else 0.0)
 		if gap > reach or not boat.camera.is_position_in_frustum(beast.global_position):
 			continue
 		var rank := gap + (1000.0 if shots.has(beast.id) else 0.0) # новое животное важнее
 		if rank < score:
 			score = rank
 			best = beast
-	if best == null:
-		hud.note("ui_photo_empty")
-		return
-	var title := tr(Map.data.beasts[best.id].name)
-	if shots.has(best.id):
-		hud.note(tr("ui_photo_again") % title)
+	if best == null or shots.has(best.id):
 		return
 	DirAccess.make_dir_recursive_absolute(SHOTS)
 	var file := SHOTS + best.id + ".jpg"
-	if DisplayServer.get_name() != "headless":
-		boat.picture().get_image().save_jpg(file)
 	shots[best.id] = file
-	sound.play("found", 0.0)
-	hud.note(tr("ui_photo_new") % [title, shots.size(), Map.data.beasts.size()])
-	_say_once("photo", 90.0)
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		boat.picture().get_image().save_jpg(file)
+	await get_tree().create_timer(2.0).timeout
+	hud.note(tr("ui_photo_new") % [tr(Map.data.beasts[best.id].name), shots.size(), Map.data.beasts.size()])
+
+
+func _shock() -> void:
+	if not boat.shock():
+		_say_once("cold", 5.0)
+	elif goal_kind() == "bomb" and near(Map.place("boat19"), Finale.SPARK):
+		goal += 1
+		finale.light_bomb()
+
+
+func _use_arm() -> void:
+	if not arm.nearest():
+		hud.note("ui_arm_far")
+		return
+	boat.drive = 0.0
+	arm.start(arm.nearest())
+	player.sit(inside.part("eye_arm"))
+	sound.play("lever")
+	_say_once("arm", 120.0)
+
+
+func _leave_arm() -> void:
+	release()
+	arm.stop()
+	if arm.working:
+		return # клешня несёт ящик, бросать нельзя
+	inside.show_reach("")
+	player.stand()
+
+
+func _reach_text() -> String:
+	if not arm.ready_to_work():
+		return "ui_arm_wait"
+	var gap := arm.gap_to_box()
+	if gap > Arm.GRIP:
+		return tr("ui_arm_gap") % gap
+	return "ui_arm_cut" if arm.target.seals > 0 else "ui_arm_grab"
+
+
+# --- ящики, кассеты, листы, карта ---
+
+func _on_took(id: String) -> void:
+	inside.fill_tray(id)
+	inside.show_reach("")
+	player.stand()
+	release()
+	sound.play("stone")
+	log_line("tray")
+
+
+func _use_slot(n: int) -> void:
+	if not inside.carrying:
+		sound.play("tape")
+		hud.say(_boxes[n], true)
+		return
+	var id := inside.carrying
+	if n != int(Map.place(id).n):
+		log_line("slot_wrong")
+		return
+	inside.store_box(n)
+	sound.play("lever")
+	archive.found[id] = true
+	hud.say([Map.data.say.box] + _boxes[n], true)
+	if _cassettes.has(n):
+		_tape = n
+		_tape_new = true
+		hud.say([Map.data.say.cassette])
+	for fresh in archive.install():
+		hud.say([Map.data.say["up_" + fresh]])
+	_use_archive()
+
+
+## Включает всё, что уже собрано из ящиков.
+func _use_archive() -> void:
+	archive.apply(boat)
+	inside.echo.names = archive.installed.has("hydrophone")
+	inside.echo.blind = archive.installed.has("blindspots")
+	if archive.installed.has("decoy") and boat.lures == 0:
+		boat.lures = 1
+
+
+func _read(id: String) -> void:
+	var sheet: Dictionary = _notes[id]
+	var words := PackedStringArray()
+	for line: String in sheet.lines:
+		words.append(tr(line))
+	words.append("— " + tr(Map.data.who[sheet.who].name).get_slice(",", 0))
+	hud.show_sheet(tr(sheet.title), "\n\n".join(words))
+	_lift_paper()
+
+
+func _open_chart() -> void:
+	var known: Array = ocean.pockets.filter(func(pocket: Dictionary) -> bool: return not pocket.hidden or archive.installed.has("pockets"))
+	var marks: Array = Map.data.wrecks.filter(func(wreck: Dictionary) -> bool:
+		return _seen.has(wreck.id) or Map.data.goals[goal].get("target") == wreck.id or not wreck.id in ["boat19", "ark1"])
+	(%HUD.get_node("%Chart") as Chart).open(boat, goal_spot(), marks, known, _seen)
+	hud.show_map(goal_text(), tr("ui_map_text") % [archive.found.size(), archive.total(), tr(Map.zone_at(boat.position.x).name)])
+	_lift_paper()
+
+
+func _lift_paper() -> void:
+	sound.play("paper")
+	player.frozen = true
+	release()
+
+
+func _wreck_of(n: int) -> String:
+	for wreck: Dictionary in Map.data.wrecks:
+		if int(wreck.get("n", 0)) == n:
+			return wreck.id
+	return ""
 
 
 # --- места и задания ---
 
 func _check_places(pocket: Dictionary) -> void:
 	for wreck: Dictionary in Map.data.wrecks + [Map.data.probe]:
-		if not _near(wreck, wreck.radius):
-			continue
-		if not _seen.has(wreck.id):
+		if not _seen.has(wreck.id) and near(wreck, wreck.radius):
 			_seen[wreck.id] = true
 			hud.say(wreck.lines)
 			hud.note(wreck.name)
 	if pocket.is_empty():
 		_was_hidden = false
 		return
-	_safe = boat.transform
 	if not _seen.has(pocket.id):
 		_seen[pocket.id] = true
+		hud.note(pocket.name)
 		for place: Dictionary in Map.data.pockets:
 			if place.id == pocket.id:
 				hud.say(place.lines)
-		for tape: Dictionary in _tapes:
-			if tape.pocket == pocket.id:
-				hud.say(tape.lines)
-	if pocket.id == "b" and not archive.installed.has("decoy") and archive.count("eng") > 0:
-		archive.installed.decoy = true # первую приманку Брукс собирает сам
-		hud.say([Map.data.say.decoy_first])
-
-
-## Ящик на борту: проигрываем запись, а данные уходят в архив.
-func _on_took(id: String) -> void:
-	archive.found[id] = true
-	sound.play("found", 0.0)
-	var place := Map.place(id)
-	hud.note(tr("ui_box_taken") % [tr(place.name), tr("ui_kind_" + place.box.kind)])
-	for box: Dictionary in _boxes:
-		if box.wreck == id:
-			hud.say([Map.data.say.box] + box.lines, true)
-	var known := archive.waiting()
-	archive.add_maps()
-	_use_archive()
-	if known:
-		hud.say([Map.data.say.upgrade])
-
-
-## Включает всё, что уже собрано из данных архива.
-func _use_archive() -> void:
-	archive.apply(boat)
-	hud.echo.names = archive.installed.has("hydrophone")
-	hud.echo.blind = archive.installed.has("blindspots")
-
-
-func _open_archive() -> void:
-	var pocket: Dictionary = ocean.pocket_at(boat.position)
-	hud.show_archive(archive, _boxes, not pocket.is_empty() and not boat.adrift)
-
-
-func _install(id: String) -> void:
-	archive.installed[id] = true
-	_use_archive()
-	sound.play("lever")
-	_open_archive()
-	if not boat.adrift:
-		save()
+		if _tapes.has(pocket.id):
+			hud.say(_tapes[pocket.id])
+	if not _was_hidden and not boat.adrift and finale.step == "":
+		_was_hidden = true
+		_keep()
 
 
 func _check_goal(pocket: Dictionary) -> void:
@@ -456,12 +443,9 @@ func _check_goal(pocket: Dictionary) -> void:
 		"pocket":
 			if pocket.get("id") == task.target:
 				goal += 1
-		"talk":
-			if _talks.seen.has(task.target) and not hud.talking():
-				goal += 1
-		"rift":
-			if _near(Map.data.rift, 32.0):
-				finale.arrive()
+		"bomb":
+			if near(Map.place("boat19"), Finale.SPARK):
+				finale.say("bomb_ready")
 		"gate":
 			if boat.position.x > Map.GATE.x + 4.0:
 				goal += 1
@@ -469,35 +453,40 @@ func _check_goal(pocket: Dictionary) -> void:
 			if boat.surfaced():
 				goal += 1
 				finale.say("lake")
-	if goal != before:
-		sound.play("found", 0.0)
-		if Map.data.goals[goal].kind == "rift":
-			finale.say("plan")
-	if not pocket.is_empty() and (goal != _safe_goal or not _was_hidden) and not boat.adrift and finale.step == "":
-		_safe_goal = goal
-		_was_hidden = true
-		save()
+	if goal == before:
+		return
+	sound.play("found", 0.0)
+	hud.show_goal(goal_text())
+	if not boat.adrift and finale.step == "" and not inside.carrying:
+		_keep()
 
 
-## Лодки больше нет. Отсюда и начнём, если рубка не дотянет.
-func _on_lost_modules() -> void:
-	while Map.data.goals[goal].kind != "gate":
-		goal += 1
+## Запоминает это место: сюда вернёмся после гибели.
+func _keep() -> void:
+	for beast: Beast in get_tree().get_nodes_in_group("beasts"):
+		if beast.hunting() or beast.stuck:
+			return # не посреди погони
+	_safe = boat.transform
 	_safe_goal = goal
-	_adrift_saved = true
-	_safe = Transform3D(boat.basis, boat.position)
 	save()
 
 
-func _goal_spot() -> Dictionary:
+func goal_kind() -> String:
+	return Map.data.goals[goal].kind
+
+
+func goal_text() -> String:
+	return tr(Map.data.goals[goal].text)
+
+
+## Куда сейчас плыть. Пусто, если дело внутри лодки.
+func goal_spot() -> Dictionary:
 	var task: Dictionary = Map.data.goals[goal]
 	match task.kind:
-		"wreck", "pocket":
+		"wreck", "pocket", "bomb":
 			return Map.place(task.target)
 		"box":
-			return Map.place(task.target).box
-		"rift":
-			return Map.data.rift
+			return {} if inside.tray == task.target or inside.carrying == task.target else Map.place(task.target).box
 		"gate":
 			return { x = Map.GATE.x + 10.0, z = Map.GATE.y }
 		"lake":
@@ -506,73 +495,27 @@ func _goal_spot() -> Dictionary:
 	return {}
 
 
-# --- картинка ---
-
-func _draw_screen(delta: float) -> void:
-	var material := hud.feed.material as ShaderMaterial
-	var power: float = material.get_shader_parameter("power")
-	hud.set_shader("power", move_toward(power, 1.0, delta * 1.8))
-	hud.set_shader("hit", boat.trauma * boat.trauma)
-	hud.set_shader("zap", clampf(boat.arc.light_energy / 40.0, 0.0, 1.0))
-	hud.set_shader("damage", 1.0 - boat.hull / 100.0)
-	hud.set_cabin("hit", player.trauma * player.trauma)
-	hud.set_cabin("alarm", 1.0 if boat.hull < 25.0 else 0.0)
+func near(spot: Dictionary, distance: float) -> bool:
+	return Vector2(boat.position.x - spot.x, boat.position.z - spot.z).length() < distance
 
 
-func _draw_gauges(pocket: Dictionary) -> void:
-	hud.goal.text = finale.task() if not finale.step in ["", "drift"] else tr(Map.data.goals[goal].text)
-	var broken := inside.leak_places()
-	if broken:
-		hud.goal.text += "\n" + tr("ui_leak_at") % broken
-	hud.gauges.visible = _seated
-	hud.echo.visible = _seated
-	var spot := _goal_spot()
-	hud.echo.goal = Map.on_floor(spot) if spot else Vector3.INF
-	if not _seated:
-		return
-	var course := ""
-	if spot:
-		var way := boat.to_local(Vector3(spot.x, boat.position.y, spot.z))
-		var angle := roundi(rad_to_deg(atan2(way.x, -way.z)))
-		var side := tr("ui_ahead") if absi(angle) < 6 else tr("ui_to_right" if angle > 0 else "ui_to_left") % absi(angle)
-		course = tr("ui_gauge_goal") % [way.length(), side] + "\n"
-	var lines := PackedStringArray([
-		tr("ui_gauge_camera") % tr(Boat.EYES[boat.eye].name),
-		tr(pocket.get("name", Map.zone_at(boat.position.x).name)),
-		course + tr("ui_gauge_speed") % boat.get_real_velocity().length(),
-		tr("ui_gauge_floor") % (boat.position.y - Map.floor_at(boat.position.x, boat.position.z)),
-		tr("ui_gauge_ice") % (Map.ice_at(boat.position.x, boat.position.z) - boat.position.y),
-		tr("ui_gauge_hull") % ceili(boat.hull),
-		tr("ui_gauge_battery") % ceili(boat.battery)])
-	if not boat.adrift:
-		lines.append(tr("ui_gauge_reactor") % boat.reactor)
-		lines.append(tr("ui_gauge_heat") % roundi(boat.heat_radius()))
-	if archive.installed.has("decoy") and not boat.adrift:
-		lines.append(tr("ui_gauge_lures") % boat.lures)
-	if pocket.is_empty() and not boat.adrift:
-		lines.append(_pocket_course())
-	if boat.hidden:
-		lines.append(tr("ui_state_hidden"))
-	if boat.cruise:
-		lines.append(tr("ui_state_cruise"))
-	if boat.netted:
-		lines.append(tr("ui_state_held"))
-	if arm.working and arm.cutting > 0.0:
-		hud.patch_bar.visible = true
-		hud.patch_bar.value = arm.cutting
-	hud.gauges.text = "\n".join(lines)
+# --- состояние лодки ---
 
-
-## Ближайший тихий карман. Скрытые видно только после данных станции 4.
-func _pocket_course() -> String:
-	var best := {}
-	var closest := INF
-	for pocket: Dictionary in ocean.pockets:
-		var gap := boat.position.distance_to(pocket.position)
-		if gap < closest and (not pocket.hidden or archive.installed.has("pockets")):
-			closest = gap
-			best = pocket
-	return tr("ui_gauge_pocket") % [closest, tr(best.name)]
+func _watch_boat(delta: float) -> void:
+	if boat.battery < 20.0 and not boat.adrift:
+		_say_once("dark" if boat.battery == 0.0 else "cold", 60.0)
+	if boat.swelling > 0.0:
+		_say_once("rise_2" if boat.swelling > 8.0 else "rise_1", 9.0)
+		if _once_in("swell", 1.6):
+			sound.play("creak", 0.4)
+			player.trauma = maxf(player.trauma, 0.25 + boat.swelling * 0.02)
+	_fuse_left -= delta
+	if _fuse_left < 0.0:
+		_fuse_left = randf_range(FUSE_TIME[0], FUSE_TIME[1])
+		if finale.step == "" and not arm.working and not boat.hidden:
+			inside.blow_fuse()
+	if not inside.fused:
+		_say_once("fuse", 40.0)
 
 
 ## В Кармане камера всплывает: вода остаётся снизу, вокруг воздух.
@@ -584,16 +527,6 @@ func _clear_air(delta: float) -> void:
 	sea.ambient_light_energy = lerpf(0.1, 1.5, _air)
 
 
-# --- события ---
-
-func _on_noticed(beast: String) -> void:
-	_say_once("brood" if beast == "kochegar" else "hunt", 25.0)
-
-
-func _on_grabbed(beast: String) -> void:
-	_say_once("sachok" if beast == "sachok" else "petlya", 15.0)
-
-
 func _on_damaged(amount: float, kind: String) -> void:
 	inside.jolt(amount, kind)
 	if kind == "stone":
@@ -602,13 +535,14 @@ func _on_damaged(amount: float, kind: String) -> void:
 		_say_once("bite2" if boat.hull < 50.0 else "bite", 12.0)
 
 
-func _on_shocked() -> void:
-	hud.flash(Color(0.55, 0.85, 1.0), 0.35)
+## Строка самописца из world.json, раздел say.
+func log_line(id: String) -> void:
+	hud.say([Map.data.say[id]], not hud.busy())
 
 
 func _say_once(id: String, pause: float) -> void:
-	if not hud.talking() and _once_in(id, pause):
-		hud.say([Map.data.say[id]], true)
+	if _once_in(id, pause):
+		log_line(id)
 
 
 func _once_in(id: String, pause: float) -> bool:
@@ -619,32 +553,148 @@ func _once_in(id: String, pause: float) -> bool:
 	return true
 
 
-func _near(spot: Dictionary, distance: float) -> bool:
-	return Vector2(boat.position.x - spot.x, boat.position.z - spot.z).length() < distance
+# --- меню и сохранение ---
+
+func _open_title() -> void:
+	_playing = false
+	player.frozen = true
+	hud.feed.visible = true
+	title.start(boat, %Water)
+	hud.show_title(FileAccess.file_exists(SAVE))
 
 
-# --- финалы ---
+func begin(fresh: bool) -> void:
+	fresh = fresh or not _load()
+	if fresh:
+		DirAccess.remove_absolute(SAVE)
+	title.stop()
+	hud.feed.visible = false
+	hud.open("")
+	_playing = true
+	player.frozen = false
+	_fuse_left = randf_range(FUSE_TIME[0], FUSE_TIME[1])
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	boat.shoot()
+	hud.flash(Color.BLACK, 1.0)
+	if fresh:
+		hud.say(Map.data.intro)
+	hud.show_goal(goal_text())
 
-func _finish(ending: String) -> void:
+
+func _pause(on: bool) -> void:
+	get_tree().paused = on
+	release()
+	hud.open("Pause" if on else "")
+	if not on:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if player.seated else Input.MOUSE_MODE_CAPTURED
+
+
+func _on_menu(action: String) -> void:
+	match action:
+		"new": begin(true)
+		"continue": begin(false)
+		"resume": _pause(false)
+		"options":
+			_back = "Pause" if _playing else "Title"
+			hud.open("Options")
+		"album":
+			_back = "Pause"
+			hud.show_album(shots)
+		"back": hud.open(_back)
+		"title":
+			RenderingServer.global_shader_parameter_set("air", 0.0)
+			get_tree().paused = false
+			get_tree().reload_current_scene()
+		"ending": _after_ending()
+		"quit": get_tree().quit()
+
+
+func save() -> void:
+	var place := _safe.origin
+	var file := FileAccess.open(SAVE, FileAccess.WRITE)
+	file.store_string(JSON.stringify({
+		goal = _safe_goal, at = [place.x, place.y, place.z], turn = _safe.basis.get_euler().y,
+		seen = _seen, shots = shots, boxes = archive.found, upgrades = archive.installed,
+		tray = _loose_box(), tape = _tape, adrift = _adrift_saved, story = STORY,
+	}))
+
+
+## Ящик, который уже в лодке, но ещё не в гнезде.
+func _loose_box() -> String:
+	return inside.tray if inside.tray else inside.carrying
+
+
+## Возвращает false, если сохранения нет или оно от прежнего сюжета.
+func _load() -> bool:
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
+	if not data is Dictionary or data.get("story") != STORY:
+		return false
+	archive.found = data.boxes
+	archive.installed = data.upgrades
+	for id: String in archive.found:
+		ocean.take_box(id)
+		inside.fill_slot(int(Map.place(id).n))
+	if data.tray:
+		ocean.take_box(data.tray)
+	inside.reset_box(data.tray)
+	_use_archive()
+	_tape = int(data.tape)
+	_adrift_saved = data.adrift
+	finale.reset(_adrift_saved)
+	goal = int(data.goal)
+	_safe_goal = goal
+	_seen = data.seen
+	shots = data.shots
+	boat.transform = Transform3D(Basis(Vector3.UP, data.turn), Vector3(data.at[0], data.at[1], data.at[2]))
+	_safe = boat.transform
+	return true
+
+
+## Взрыв позади, реактора нет. Отсюда и начнём, если не дотянем.
+func keep_adrift() -> void:
+	while goal_kind() != "gate":
+		goal += 1
+	_adrift_saved = true
+	_safe = boat.transform
+	_safe_goal = goal
+	hud.show_goal(goal_text())
+	save()
+
+
+func _place_start() -> void:
+	var start := { x = Map.data.width * 0.045, z = Map.data.depth * 0.48 }
+	boat.position = Map.on_floor(start, 12.0)
+	var to := Map.place(Map.data.goals[0].target)
+	boat.look_at(Vector3(to.x, boat.position.y, to.z))
+	boat.rotate_y(0.35) # первый поворот игрок делает сам
+	_safe = boat.transform
+	player.position = inside.position + inside.part("stand_start").position
+
+
+# --- конец ---
+
+func finish(ending: String) -> void:
 	if _over:
 		return
 	_over = ending
+	release()
 	arm.abort()
-	_sit(false)
+	inside.show_reach("")
+	hud.put_away()
+	player.stand()
 	player.frozen = true
 	boat.set_physics_process(false)
 	if ending == "dead":
 		sound.play("boom", 0.0)
 		hud.flash(Color(0.4, 0.0, 0.0), 1.0)
 		player.trauma = 1.0
-	await get_tree().create_timer(1.4).timeout
+	await get_tree().create_timer(1.6).timeout
+	var words: Array = Map.data.endings[ending]
+	var text: String = "\n\n".join(words.slice(1).map(func(key: String) -> String: return tr(key)))
 	if ending == "dead":
-		var words: Array = Map.data.endings.dead
-		hud.show_ending(tr(words[0]), "\n\n".join(words.slice(1).map(func(key: String) -> String: return tr(key))), tr("ui_return_pocket"))
+		hud.show_ending(tr(words[0]), text, tr("ui_return_pocket"))
 		return
 	DirAccess.remove_absolute(SAVE)
-	var words: Array = Map.data.endings.signal
-	var text: String = "\n\n".join(words.slice(1).map(func(key: String) -> String: return tr(key)))
 	text += "\n\n" + tr("ui_ending_sent") % [archive.found.size(), archive.total(), shots.size(), Map.data.beasts.size()]
 	hud.show_ending(tr(words[0]), text, tr("ui_to_title"))
 
@@ -655,22 +705,23 @@ func _after_ending() -> void:
 		return
 	_over = ""
 	goal = _safe_goal
-	_order = -1
 	inside.seal_all()
+	inside.reset_box(_loose_box())
+	inside.fused = true
 	for beast: Beast in get_tree().get_nodes_in_group("beasts"):
 		beast.zap()
 	boat.transform = _safe
 	boat.velocity = Vector3.ZERO
+	boat.drive = 0.0
 	boat.hull = 100.0
 	boat.battery = 80.0
 	boat.reactor = 1
 	boat.heat = 1.0
 	boat.netted = false
-	boat.cruise = false
 	boat.lamp.visible = true
-	arm.abort()
 	finale.reset(_adrift_saved)
 	boat.set_physics_process(true)
 	player.frozen = false
 	hud.open("")
+	hud.show_goal(goal_text())
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

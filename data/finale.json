@@ -1,200 +1,71 @@
 [
  {
-  "id": "plan",
-  "when": "talk cole_plan is over",
+  "id": "bomb_ready",
+  "when": "box 19 has been heard, the boat is within 40 m of Boat 19",
   "lines": [
    {
-    "who": "cole",
-    "text": "fin_plan_1",
+    "who": "log",
+    "text": "fin_bomb_ready_1",
     "wait": 1
-   },
-   {
-    "who": "brooks",
-    "text": "fin_plan_2",
-    "wait": 0
-   },
-   {
-    "who": "cole",
-    "text": "fin_plan_3",
-    "wait": 0
    }
   ]
  },
  {
-  "id": "rift_arrive",
-  "when": "the boat is over the rift",
+  "id": "bomb_lit",
+  "when": "btn_shock near Boat 19",
   "lines": [
    {
-    "who": "cole",
-    "text": "fin_rift_arrive_1",
-    "wait": 1
-   },
-   {
-    "who": "brooks",
-    "text": "fin_rift_arrive_2",
-    "wait": 1
-   },
-   {
-    "who": "cole",
-    "text": "fin_rift_arrive_3",
-    "wait": 0
-   }
-  ]
- },
- {
-  "id": "overheat",
-  "when": "reactor pushed past step three",
-  "lines": [
-   {
-    "who": "brooks",
-    "text": "fin_overheat_1",
-    "wait": 1
+    "who": "log",
+    "text": "fin_bomb_lit_1",
+    "wait": 2
    },
    {
     "who": "log",
-    "text": "fin_overheat_2",
-    "wait": 2
-   },
-   {
-    "who": "cole",
-    "text": "fin_overheat_3",
-    "wait": 0
-   },
-   {
-    "who": "brooks",
-    "text": "fin_overheat_4",
+    "text": "fin_bomb_lit_2",
     "wait": 0
    }
   ]
  },
  {
-  "id": "jam",
-  "when": "two clamps fire, the third does not",
+  "id": "brooder_comes",
+  "when": "the Brooder has left the gap",
   "lines": [
    {
-    "who": "brooks",
-    "text": "fin_jam_1",
-    "wait": 0
+    "who": "log",
+    "text": "fin_brooder_comes_1",
+    "wait": 3
    },
    {
-    "who": "cole",
-    "text": "fin_jam_2",
-    "wait": 0
-   },
-   {
-    "who": "brooks",
-    "text": "fin_jam_3",
-    "wait": 1
-   },
-   {
-    "who": "cole",
-    "text": "fin_jam_4",
-    "wait": 0
-   },
-   {
-    "who": "brooks",
-    "text": "fin_jam_5",
+    "who": "log",
+    "text": "fin_brooder_comes_2",
     "wait": 2
-   }
-  ]
- },
- {
-  "id": "brooks",
-  "when": "the hatch between the bow and Module Two closes",
-  "lines": [
-   {
-    "who": "cole",
-    "text": "fin_brooks_1",
-    "wait": 1
-   },
-   {
-    "who": "brooks",
-    "text": "fin_brooks_2",
-    "wait": 1
-   },
-   {
-    "who": "cole",
-    "text": "fin_brooks_3",
-    "wait": 1
-   },
-   {
-    "who": "brooks",
-    "text": "fin_brooks_4",
-    "wait": 0
-   }
-  ],
-  "choice": {
-   "next": "brooks_answer",
-   "answers": [
-    {
-     "gesture": "do_54",
-     "reply": {
-      "who": "brooks",
-      "text": "fin_choice_1"
-     }
-    },
-    {
-     "gesture": "do_55",
-     "reply": {
-      "who": "brooks",
-      "text": "fin_choice_2"
-     }
-    },
-    {
-     "gesture": "do_56",
-     "reply": {
-      "who": "brooks",
-      "text": "fin_choice_3"
-     }
-    }
-   ]
-  }
- },
- {
-  "id": "brooks_answer",
-  "when": "after the gesture",
-  "lines": [
-   {
-    "who": "brooks",
-    "text": "fin_brooks_answer_1",
-    "wait": 1
-   },
-   {
-    "who": "brooks",
-    "text": "fin_brooks_answer_2",
-    "wait": 1
    }
   ]
  },
  {
   "id": "blast",
-  "when": "Modules Two and Three fall, the Brooder follows, the reactor goes",
+  "when": "Boat 19 explodes",
   "lines": [
    {
     "who": "log",
     "text": "fin_blast_1",
-    "wait": 3
-   },
-   {
-    "who": "brooks",
-    "text": "fin_blast_2",
-    "wait": 4
+    "wait": 5
    }
   ]
  },
  {
   "id": "silence",
-  "when": "after the blast, battery at 15 percent",
+  "when": "our reactor is off, battery 15 percent",
   "lines": [
    {
-    "who": "cole",
+    "who": "log",
     "text": "fin_silence_1",
-    "wait": 4
+    "wait": 3
    },
    {
-    "who": "cole",
+    "who": "log",
     "text": "fin_silence_2",
-    "wait": 2
+    "wait": 0
    }
   ]
  },
@@ -203,14 +74,9 @@
   "when": "at the mouth of the Rubicon",
   "lines": [
    {
-    "who": "cole",
+    "who": "log",
     "text": "fin_gate_1",
     "wait": 2
-   },
-   {
-    "who": "cole",
-    "text": "fin_gate_2",
-    "wait": 0
    }
   ]
  },
@@ -219,92 +85,77 @@
   "when": "halfway through the pass",
   "lines": [
    {
-    "who": "cole",
+    "who": "log",
     "text": "fin_rubicon_mid_1",
     "wait": 3
    },
    {
-    "who": "cole",
+    "who": "log",
     "text": "fin_rubicon_mid_2",
-    "wait": 3
-   },
-   {
-    "who": "cole",
-    "text": "fin_rubicon_mid_3",
     "wait": 0
    }
   ]
  },
  {
   "id": "lake",
-  "when": "the bow comes up into the lake",
+  "when": "the bow comes up into the Pocket",
   "lines": [
    {
-    "who": "cole",
+    "who": "log",
     "text": "fin_lake_1",
-    "wait": 2
+    "wait": 3
    },
    {
-    "who": "cole",
+    "who": "log",
     "text": "fin_lake_2",
-    "wait": 3
-   },
-   {
-    "who": "cole",
-    "text": "fin_lake_3",
-    "wait": 3
+    "wait": 4
    }
   ]
  },
  {
   "id": "buoy",
-  "when": "the buoy is ready in the tube",
+  "when": "the buoy handle is free",
   "lines": [
    {
-    "who": "cole",
+    "who": "brooks",
     "text": "fin_buoy_1",
-    "wait": 1
-   },
-   {
-    "who": "cole",
-    "text": "fin_buoy_2",
-    "wait": 0
+    "wait": 2
    }
   ]
  },
  {
   "id": "signal",
-  "when": "upload 0 to 100 percent, battery 3 to 0",
+  "when": "the buoy climbs the shaft, battery 3 to 0 percent",
   "lines": [
    {
     "who": "log",
     "text": "fin_signal_1",
-    "wait": 2
+    "wait": 4
    },
    {
     "who": "log",
     "text": "fin_signal_2",
-    "wait": 2
+    "wait": 5
    },
    {
-    "who": "cole",
+    "who": "log",
     "text": "fin_signal_3",
-    "wait": 2
+    "wait": 4
    },
    {
     "who": "log",
     "text": "fin_signal_4",
-    "wait": 4
+    "wait": 3
    },
    {
     "who": "cole",
     "text": "fin_signal_5",
-    "wait": 4
+    "wait": 2
    },
    {
     "who": "cole",
     "text": "fin_signal_6",
-    "wait": 3
+    "wait": 5
    }
   ]
  }

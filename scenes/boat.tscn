@@ -120,23 +120,24 @@ script = ExtResource("1")
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
 shape = SubResource("hull")
 
-[node name="Bow" parent="." instance=ExtResource("2")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, 0)
-
-[node name="Rear" type="Node3D" parent="."]
+[node name="Hull" type="Node3D" parent="."]
 unique_name_in_owner = true
 
-[node name="Module2" parent="Rear" instance=ExtResource("5")]
+[node name="Module1" parent="Hull" instance=ExtResource("2")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, 0)
 
-[node name="Module3" parent="Rear" instance=ExtResource("6")]
+[node name="Module2" parent="Hull" instance=ExtResource("5")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, 0)
+
+[node name="Module3" parent="Hull" instance=ExtResource("6")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, 0)
 
 [node name="Head" type="Node3D" parent="."]
 unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -9)
 
 [node name="CameraMount" type="RemoteTransform3D" parent="Head"]
-remote_path = NodePath("../../View/OutsideCamera")
+remote_path = NodePath("../../BowView/BowCamera")
 
 [node name="Lamp" type="SpotLight3D" parent="Head"]
 unique_name_in_owner = true
@@ -153,6 +154,13 @@ unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.9, 1.1, -21)
 cast_shadow = 0
 mesh = SubResource("cone")
+
+[node name="SideLight" type="OmniLight3D" parent="."]
+unique_name_in_owner = true
+light_color = Color(0.8, 0.95, 0.9, 1)
+light_energy = 3.0
+omni_range = 26.0
+omni_attenuation = 0.8
 
 [node name="Arc" type="OmniLight3D" parent="."]
 unique_name_in_owner = true
@@ -199,15 +207,41 @@ visibility_aabb = AABB(-20, -10, -20, 40, 30, 40)
 process_material = SubResource("wake")
 draw_pass_1 = SubResource("bubble")
 
-[node name="View" type="SubViewport" parent="."]
+[node name="BowView" type="SubViewport" parent="."]
 unique_name_in_owner = true
 size = Vector2i(640, 360)
-render_target_update_mode = 4
+render_target_update_mode = 0
 
-[node name="OutsideCamera" type="Camera3D" parent="View"]
+[node name="BowCamera" type="Camera3D" parent="BowView"]
 unique_name_in_owner = true
 cull_mask = 1048573
 current = true
 fov = 74.0
 near = 0.3
+far = 260.0
+
+[node name="ArmView" type="SubViewport" parent="."]
+unique_name_in_owner = true
+size = Vector2i(480, 300)
+render_target_update_mode = 0
+
+[node name="ArmCamera" type="Camera3D" parent="ArmView"]
+unique_name_in_owner = true
+cull_mask = 1048573
+current = true
+fov = 62.0
+near = 0.2
+far = 260.0
+
+[node name="WindowView" type="SubViewport" parent="."]
+unique_name_in_owner = true
+size = Vector2i(480, 270)
+render_target_update_mode = 0
+
+[node name="WindowCamera" type="Camera3D" parent="WindowView"]
+unique_name_in_owner = true
+cull_mask = 1048573
+current = true
+fov = 75.0
+near = 0.5
 far = 260.0

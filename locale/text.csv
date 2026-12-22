@@ -1,83 +1,61 @@
 keys,en,ru
-wreck_boat19,Boat 19,Лодка 19
-wreck_boat19_when,Half a year ago. Crew of 3,Полгода назад. Экипаж 3
-wreck_boat19_1,"Boat Nineteen. Same welds, same paint. Even the same scratch on the bow.","Лодка девятнадцать. Те же швы, та же краска. Даже царапина на носу та же."
-wreck_boat19_2,Where's her reactor? Somebody cut it out. No. Something pulled it out.,А реактор где? Кто-то его вырезал. Нет. Что-то его вырвало.
-wreck_boat19_3,Box is lying by the hull. Use the arm. Nobody's going out there for it.,Ящик лежит у корпуса. Бери манипулятором. Наружу за ним никто не выйдет.
 wreck_boat18,Boat 18,Лодка 18
 wreck_boat18_when,2 years ago. Crew of 3,2 года назад. Экипаж 3
-wreck_boat18_1,Hull's fine. Battery's fine. Nobody home.,Корпус цел. Батарея цела. А дома никого.
-wreck_boat18_2,They opened the hatch from the inside. Let's not discuss why.,Люк открыли изнутри. Давайте не обсуждать зачем.
+wreck_boat18_1,Hull intact. Hatch opened from the inside.,Корпус цел. Люк открыт изнутри.
 wreck_boat17,Boat 17,Лодка 17
 wreck_boat17_when,4 years ago. Crew of 3,4 года назад. Экипаж 3
-wreck_boat17_1,Insulation's gone. Chewed to bare copper. That's Latches.,Изоляции нет. Сгрызли до голой меди. Это петли.
-wreck_boat17_2,"And yet they made it further than most. Get the box, there's a smart engineer in it.","И всё-таки ушли дальше многих. Доставай ящик, там внутри умный механик."
+wreck_boat17_1,Insulation gone. Bare copper along the whole hull.,Изоляции нет. По всему корпусу голая медь.
 wreck_boat16,Boat 16,Лодка 16
 wreck_boat16_when,7 years ago. Crew of 3,7 лет назад. Экипаж 3
-wreck_boat16_1,Reactor lever's on three. They were cold. Poor devils were just cold.,Рычаг на третьей. Замёрзли. Бедолаги просто замёрзли.
-wreck_boat16_2,And everybody came to warm up with them.,А погреться к ним пришли все.
+wreck_boat16_1,Reactor lever on three. It has been there for seven years.,Рычаг реактора на третьей. Стоит там семь лет.
 wreck_boat15,Boat 15,Лодка 15
 wreck_boat15_when,9 years ago. Crew of 3,9 лет назад. Экипаж 3
-wreck_boat15_1,"Three modules, three pieces. The clamps let go on their own.","Три модуля, три куска. Замки открылись сами."
-wreck_boat15_2,"Owen, tell me ours are better.","Оуэн, скажи, что у нас замки лучше."
-wreck_boat15_3,Ours are newer. I didn't say better.,"У нас новее. Лучше, я не говорил."
+wreck_boat15_1,Hull in three parts. The welds let go by themselves.,Корпус в трёх частях. Швы разошлись сами.
 wreck_boat14,Boat 14,Лодка 14
 wreck_boat14_when,12 years ago. Crew of 3,12 лет назад. Экипаж 3
-wreck_boat14_1,"First of the cheap ones. Look at that, they still had a brass plate made.","Первая из дешёвых. Смотри-ка, им ещё табличку латунную сделали."
-wreck_boat14_2,Ours has a sticker.,У нас наклейка.
+wreck_boat14_1,First of the small boats. The brass plate is still on her.,Первая из малых лодок. Латунная табличка ещё на месте.
 wreck_ship13,Ship 13,Корабль 13
 wreck_ship13_when,17 years ago. Crew of 20,17 лет назад. Экипаж 20
-wreck_ship13_1,Last of the proper ships. After her the money ran out.,Последний настоящий корабль. После него кончились деньги.
-wreck_ship13_2,Money. Say what you mean. Steel ran out.,Деньги. Говори как есть. Сталь кончилась.
+wreck_ship13_1,Last of the large ships. After her there was no more steel.,Последний большой корабль. После него кончилась сталь.
 wreck_ship12,Ship 12,Корабль 12
 wreck_ship12_when,20 years ago. Crew of 24,20 лет назад. Экипаж 24
-wreck_ship12_1,Harpoon guns. Who brings harpoon guns to an ocean this size?,Гарпуны. Кто вообще берёт гарпуны в такой океан?
-wreck_ship12_2,Someone with a small ocean in his head.,"Тот, у кого океан в голове маленький."
+wreck_ship12_1,Four harpoon guns on deck. All four fired.,На палубе четыре гарпуна. Все четыре выпущены.
 wreck_ship11,Ship 11,Корабль 11
 wreck_ship11_when,22 years ago. Crew of 26,22 года назад. Экипаж 26
-wreck_ship11_1,Something's still ticking in there. Not a machine.,Там что-то до сих пор тикает. И не машина.
-wreck_ship11_2,Then let's take the box and not say goodbye.,Тогда берём ящик и уходим не прощаясь.
+wreck_ship11_1,Knocking inside the hull. The rhythm is not mechanical.,В корпусе стук. Ритм не машинный.
 wreck_ship10,Ship 10,Корабль 10
 wreck_ship10_when,25 years ago. Crew of 28,25 лет назад. Экипаж 28
-wreck_ship10_1,"Parked right under an overhang. It looked cosy, I suppose.","Встал прямо под сводом. Наверное, казалось уютно."
-wreck_ship10_2,Never stop under a roof. My father told me that about mines.,Под сводом не останавливайся. Мне это отец про шахты говорил.
+wreck_ship10_1,Anchored under an overhang. The anchor is still down.,Стоит на якоре под сводом. Якорь не поднят.
 wreck_ship9,Ship 9,Корабль 9
 wreck_ship9_when,27 years ago. Crew of 30,27 лет назад. Экипаж 30
-wreck_ship9_1,There's a village here. Domes. They tried to live on the open floor.,Тут посёлок. Купола. Они хотели жить прямо на дне.
-wreck_ship9_2,Tried is a good word. A brave word.,Хотели. Хорошее слово. Смелое.
+wreck_ship9_1,Three domes on the seabed next to the ship. Two are open.,Рядом с кораблём три купола на дне. Два вскрыты.
 wreck_ship8,Ship 8,Корабль 8
 wreck_ship8_when,30 years ago. Crew of 40,30 лет назад. Экипаж 40
-wreck_ship8_1,Ship Eight. This is his. This is Dad's.,Корабль восемь. Это его. Это отца.
-wreck_ship8_2,"Take your time, Owen. Pilot, hold her steady.","Не спеши, Оуэн. Пилот, держи ровно."
-wreck_ship8_3,Cages. The whole hold is cages. He never could say no to a repair job.,"Клетки. Полный трюм клеток. Он никогда не умел отказать, если надо что-то починить."
+wreck_ship8_1,The whole hold is cages. All the locks are intact.,Весь трюм в клетках. Все замки целы.
 wreck_ship7,Ship 7,Корабль 7
 wreck_ship7_when,37 years ago. Crew of 32,37 лет назад. Экипаж 32
-wreck_ship7_1,Rule one: no pets. This is where rule one comes from.,Правило первое: никаких питомцев. Вот отсюда оно и взялось.
+wreck_ship7_1,The hull is open from the inside.,Корпус вскрыт изнутри.
 wreck_ship6,Ship 6,Корабль 6
 wreck_ship6_when,43 years ago. Crew of 36,43 года назад. Экипаж 36
-wreck_ship6_1,She's hanging over the drop. And something is holding her by the stern.,Висит над обрывом. И кто-то держит его за корму.
-wreck_ship6_2,Don't light it up. Just don't.,Не свети туда. Просто не свети.
+wreck_ship6_1,Burrows in the rock wall. Something is holding the ship by the stern.,В скале норы. Кто-то держит корабль за корму.
 wreck_ship5,Ship 5,Корабль 5
 wreck_ship5_when,50 years ago. Crew of 40,50 лет назад. Экипаж 40
-wreck_ship5_1,This is the ship that taught them. Before her they didn't know what a reactor was.,"Вот корабль, который их научил. До него они не знали, что такое реактор."
-wreck_ship5_2,Fifty years of thank you.,Пятьдесят лет спасибо.
+wreck_ship5_1,A heater on a long cable. The cable has been bitten through.,Нагреватель на длинном тросе. Трос перекушен.
 wreck_station4,Station 4,Станция 4
 wreck_station4_when,60 years ago. 200 people,60 лет назад. 200 человек
-wreck_station4_1,Two hundred people. They had a barber. I read that somewhere.,Двести человек. У них был парикмахер. Я где-то читал.
-wreck_station4_2,Hull was opened along the seams. Neat. Like somebody knew how.,Обшивку вскрыли по швам. Аккуратно. Будто кто-то умел.
+wreck_station4_1,The hull was opened along the seams. All of them.,Обшивка вскрыта по швам. По всем.
 wreck_ark3,Ark 3,Ковчег 3
 wreck_ark3_when,"70 years ago. 1,000 people",70 лет назад. 1000 человек
-wreck_ark3_1,A thousand people. They burned a kilometre of coral to plant potatoes.,"Тысяча человек. Они выжгли километр кораллов, чтобы посадить картошку."
-wreck_ark3_2,And the coral grew back. Straight through the decks.,А кораллы выросли обратно. Прямо сквозь палубы.
+wreck_ark3_1,Coral has grown through all the decks. Burnt coral is under it.,Кораллы проросли через все палубы. Под ними горелые.
 wreck_ark2,Ark 2,Ковчег 2
 wreck_ark2_when,"70 years ago. 1,000 people",70 лет назад. 1000 человек
-wreck_ark2_1,They put lids on the vents. Lids! To keep the heat for themselves.,Они закрыли гейзеры крышками. Крышками! Чтобы всё тепло себе.
-wreck_ark2_2,So everything that lived on that heat came to ask for it back.,"И все, кто жил этим теплом, пришли за ним сами."
+wreck_ark2_1,Steel lids on every vent. The nearest forest is dead.,На каждом гейзере стальная крышка. Ближний лес мёртвый.
 wreck_ark1,Ark 1,Ковчег 1
 wreck_ark1_when,"78 years ago. 4,000 people",78 лет назад. 4000 человек
-wreck_ark1_1,There she is. The last good idea we ever had.,"Вот он. Последняя хорошая идея, которая у нас была."
-wreck_ark1_2,It's a city. There's a school. There's a bloody bandstand.,"Это же город. Вон школа. Вон, чтоб его, эстрада."
-wreck_ark1_3,"Get me that box, pilot. Slowly. Please.","Достань мне этот ящик, пилот. Медленно. Пожалуйста."
+wreck_ark1_1,A city. The street lights are still on their posts.,Город. Уличные фонари ещё на столбах.
+wreck_boat19,Boat 19,Лодка 19
+wreck_boat19_when,Half a year ago. Crew of 2,Полгода назад. Экипаж 2
+wreck_boat19_1,Boat Nineteen. Hull intact. Hatch shut from the inside.,Лодка девятнадцать. Корпус цел. Люк закрыт изнутри.
 zone_1,The Pole,Полюс
 zone_2,The Quiet Plain,Тихая равнина
 zone_3,The Rifts,Разломы
@@ -86,382 +64,311 @@ zone_5,The Belt of Life,Пояс жизни
 zone_6,The Heart,Сердце
 zone_7,The Pocket,Карман
 wreck_probe,First Probe,Первый зонд
-wreck_probe_1,Eighty years ago they wrote it down as an accident.,Восемьдесят лет назад это записали как аварию.
-wreck_probe_2,Sure. An accident. With teeth marks.,Ага. Авария. Со следами зубов.
-wreck_probe_3,"So they knew. Before the first Ark, before anybody. They knew something was down here.","Значит, знали. До первого ковчега, до всех. Знали, что тут кто-то есть."
+wreck_probe_1,First probe. Eighty years on the bottom. The report says: malfunction.,Первый зонд. Восемьдесят лет на дне. В отчёте написано: неисправность.
+wreck_probe_2,Tooth marks. One metre between them.,Следы зубов. Между ними метр.
 pocket_a,Ice Crack,Ледяная щель
-pocket_a_1,Quiet. Hear that? No clicking. Rock's warmer than we are.,Тихо. Слышишь? Не щёлкает. Камень теплее нас.
-pocket_a_2,"A quiet pocket. We rest, we patch, we pretend this was the plan.","Тихий карман. Отдыхаем, латаемся и делаем вид, что так и задумано."
-pocket_b,Seventeen's Grotto,Грот семнадцатой
-pocket_b_1,I can build that decoy here. Give me ten minutes and nobody talk to me.,"Приманку я соберу прямо тут. Дайте десять минут, и чтобы никто со мной не говорил."
-pocket_b_2,I'll talk to the pilot. The pilot is an excellent listener.,Я поговорю с пилотом. Пилот прекрасно слушает.
+pocket_a_1,The clicking has stopped. The rock here is warmer than the boat.,Щелчки прекратились. Камень здесь теплее лодки.
+pocket_b,Blind Grotto,Глухой грот
+pocket_b_1,Heavy brine. Echo does not return.,Тяжёлый рассол. Эхо не возвращается.
+pocket_k,Salt Bowl,Соляная чаша
+pocket_k_1,A salt lake on the bottom of the ocean. Nothing swims above it.,Соляное озеро на дне океана. Над ним никто не плавает.
 pocket_v,Buoy Shelf,Полка с буем
 pocket_v_1,"…Abara, Brooks, Hale, Ito, Moreau. Ship Eight. We are alive. Repeat…","…Абара, Брукс, Хейл, Ито, Моро. Корабль восемь. Мы живы. Повторяю…"
-pocket_v_2,Turn it back. Turn it back! The second name.,Верни. Верни назад! Вторая фамилия.
-pocket_v_3,"Brooks. Owen, that's…","Брукс. Оуэн, это же…"
-pocket_v_4,That's my father's voice.,Это голос моего отца.
-pocket_g,Station Ward,Отсек станции
-pocket_g_1,There's a lamp on. Sixty years. What kind of bulb is that?,Лампа горит. Шестьдесят лет. Что же это за лампочка такая?
-pocket_g_2,The kind they made when they still believed in it.,"Такая, какие делали, когда ещё верили."
-pocket_d,Ark Garden,Сад ковчега
-pocket_d_1,Tomatoes. I'm looking at tomatoes. Nobody wake me.,Помидоры. Я вижу помидоры. Никто меня не будите.
-pocket_d_2,"Don't cry on them, they've had enough salt.","Только не плачь на них, соли им и так хватает."
+pocket_v_2,A distress buoy. It has been repeating this for thirty years.,Аварийный буй. Повторяет это тридцать лет.
 pocket_zh,Dry Hall,Сухой зал
-pocket_zh_1,Listen to the echo. There's air up there. Real air under the roof.,Послушай эхо. Там воздух. Настоящий воздух под сводом.
-pocket_zh_2,"Not enough for a city. Enough for a cigarette, if I had one.","На город не хватит. На одну сигарету хватит, если бы она была."
+pocket_zh_1,There is a pocket of gas under the roof. Breathable for one hour.,Под сводом пузырь газа. Дышать можно один час.
+pocket_g,Station Ward,Отсек станции
+pocket_g_1,One lamp is on. It has been on for sixty years.,Горит одна лампа. Она горит шестьдесят лет.
+pocket_d,Ark Garden,Сад ковчега
+pocket_d_1,A garden under glass. It is still growing.,Сад под стеклом. Он всё ещё растёт.
 pocket_z,Warm Crack,Тёплая щель
-pocket_z_1,Shut the reactor off and it's still warm. I'm retiring here.,"Реактор заглушен, а всё равно тепло. Я тут выхожу на пенсию."
-pocket_e,Schoolroom,Школа
-pocket_e_1,A drawing on the wall. A child drew the Brooder. It's smiling.,Рисунок на стене. Ребёнок нарисовал Брудера. Он улыбается.
-pocket_e_2,Kids weren't scared of it.,Дети его не боялись.
-pocket_e_3,Nobody told them they should be.,"Им никто не сказал, что надо."
+pocket_z_1,Not on any chart. Somebody left two chairs here.,Ни на одной карте нет. Кто-то оставил здесь два стула.
 pocket_i,Far Grotto,Дальний грот
-pocket_i_1,Last pocket on the chart. After this it's all its water.,Последний карман на карте. Дальше уже его вода.
-goal_00,Take the pilot's seat,Сядь в кресло пилота
-goal_01,Find Boat 19,Найди лодку 19
-goal_02,Pick up the black box of Boat 19 with the arm (G),Достань чёрный ящик лодки 19 манипулятором (G)
-goal_03,"Hide in the quiet pocket, Ice Crack",Укройся в тихом кармане «Ледяная щель»
-goal_04,Cross the Quiet Plain to Boat 17,Пройди Тихую равнину до лодки 17
-goal_05,Recover the engineer's box from Boat 17,Достань ящик механика с лодки 17
-goal_06,Let Brooks build a decoy in Seventeen's Grotto,Дай Бруксу собрать приманку в гроте семнадцатой
-goal_07,Follow the old signal into the Rifts,Иди на старый сигнал в Разломы
-goal_08,Talk to Brooks,Поговори с Бруксом
-goal_09,Find Ship 8,Найди корабль 8
-goal_10,Recover the box of Ship 8,Достань ящик корабля 8
-goal_11,Go deeper. Find what is pinging in the caves,"Иди глубже. Узнай, что пищит в пещерах"
-goal_12,Reach Station 4,Доберись до станции 4
-goal_13,Cut the seals and take the station's box,Срежь крышки и возьми ящик станции
-goal_14,Rest in the Station Ward,Отдышись в отсеке станции
-goal_15,Search Ark 3 for the last bearing of Ark 1,Найди на ковчеге 3 последний пеленг первого ковчега
-goal_16,Find Ark 1,Найди первый ковчег
-goal_17,Take the black box of Ark 1,Достань чёрный ящик первого ковчега
-goal_18,Get out of the open. Hide in the Schoolroom,Уходи с открытого места. Укройся в школе
-goal_19,Talk to Cole,Поговори с Коулом
-goal_20,Hear Cole's plan,Выслушай план Коула
-goal_21,Take the boat to the rift,Веди лодку к расщелине
-goal_22,Crawl through the Rubicon,Проползи через Рубикон
-goal_23,Surface,Всплывай
-goal_24,Launch the buoy,Запусти буй
+pocket_i_1,One long beat every ten seconds. Far away.,Один долгий удар раз в десять секунд. Далеко.
+pocket_e,Schoolroom,Школа
+pocket_e_1,Drawings on the wall. In all of them it is smiling.,На стене рисунки. На всех оно улыбается.
+goal_01,Reach Boat 18,Дойди: Лодка 18
+goal_02,Bring the box from Boat 18 to the rack,Поставь в стойку ящик: Лодка 18
+goal_03,Rest in the Ice Crack,Отдохни: Ледяная щель
+goal_04,Reach Boat 17,Дойди: Лодка 17
+goal_05,Bring the box from Boat 17 to the rack,Поставь в стойку ящик: Лодка 17
+goal_06,Reach Boat 16,Дойди: Лодка 16
+goal_07,Bring the box from Boat 16 to the rack,Поставь в стойку ящик: Лодка 16
+goal_08,Rest in the Blind Grotto,Отдохни: Глухой грот
+goal_09,Reach Boat 15,Дойди: Лодка 15
+goal_10,Bring the box from Boat 15 to the rack,Поставь в стойку ящик: Лодка 15
+goal_11,Reach Boat 14,Дойди: Лодка 14
+goal_12,Bring the box from Boat 14 to the rack,Поставь в стойку ящик: Лодка 14
+goal_13,Reach Ship 13,Дойди: Корабль 13
+goal_14,Bring the box from Ship 13 to the rack,Поставь в стойку ящик: Корабль 13
+goal_15,Reach Ship 12,Дойди: Корабль 12
+goal_16,Bring the box from Ship 12 to the rack,Поставь в стойку ящик: Корабль 12
+goal_17,Rest in the Salt Bowl,Отдохни: Соляная чаша
+goal_18,Reach Ship 11,Дойди: Корабль 11
+goal_19,Bring the box from Ship 11 to the rack,Поставь в стойку ящик: Корабль 11
+goal_20,Reach Ship 10,Дойди: Корабль 10
+goal_21,Bring the box from Ship 10 to the rack,Поставь в стойку ящик: Корабль 10
+goal_22,Reach Ship 9,Дойди: Корабль 9
+goal_23,Bring the box from Ship 9 to the rack,Поставь в стойку ящик: Корабль 9
+goal_24,Rest in the Buoy Shelf,Отдохни: Полка с буем
+goal_25,Reach Ship 8,Дойди: Корабль 8
+goal_26,Bring the box from Ship 8 to the rack,Поставь в стойку ящик: Корабль 8
+goal_27,Reach Ship 7,Дойди: Корабль 7
+goal_28,Bring the box from Ship 7 to the rack,Поставь в стойку ящик: Корабль 7
+goal_29,Reach Ship 6,Дойди: Корабль 6
+goal_30,Bring the box from Ship 6 to the rack,Поставь в стойку ящик: Корабль 6
+goal_31,Reach Ship 5,Дойди: Корабль 5
+goal_32,Bring the box from Ship 5 to the rack,Поставь в стойку ящик: Корабль 5
+goal_33,Rest in the Dry Hall,Отдохни: Сухой зал
+goal_34,Reach Station 4,Дойди: Станция 4
+goal_35,Bring the box from Station 4 to the rack,Поставь в стойку ящик: Станция 4
+goal_36,Rest in the Station Ward,Отдохни: Отсек станции
+goal_37,Reach First Probe,Дойди: Первый зонд
+goal_38,Rest in the Ark Garden,Отдохни: Сад ковчега
+goal_39,Reach Ark 3,Дойди: Ковчег 3
+goal_40,Bring the box from Ark 3 to the rack,Поставь в стойку ящик: Ковчег 3
+goal_41,Reach Ark 2,Дойди: Ковчег 2
+goal_42,Bring the box from Ark 2 to the rack,Поставь в стойку ящик: Ковчег 2
+goal_43,Rest in the Far Grotto,Отдохни: Дальний грот
+goal_44,Reach Ark 1,Дойди: Ковчег 1
+goal_45,Bring the box from Ark 1 to the rack,Поставь в стойку ящик: Ковчег 1
+goal_46,Rest in the Schoolroom,Отдохни: Школа
+goal_47,Reach Boat 19,Дойди: Лодка 19
+goal_48,Bring the box from Boat 19 to the rack,Поставь в стойку ящик: Лодка 19
+goal_49,Give Boat 19 a jolt,Дай разряд по лодке 19
+goal_50,Get away from Boat 19,Уходи от лодки 19
+goal_51,Enter the Rubicon while it is empty,"Войди в Рубикон, пока он пуст"
+goal_52,Go through the gap. Slowly,Пройди щель. Медленно
+goal_53,Launch the buoy,Запусти буй
 beast_zev,Maw,Зев
-beast_zev_note,Follows heat and bites the hull. Shut down early or fire a decoy.,Идёт на тепло и кусает корпус. Глуши реактор заранее или бросай приманку.
+beast_zev_note,Comes to heat and bites the hull. Cool down early.,Идёт на тепло и кусает корпус. Остывай заранее.
 beast_petlya,Latch,Петля
-beast_petlya_note,Comes in packs and chews insulation. One jolt through the hull (Q) shakes them off.,"Приходит стаей и грызёт изоляцию. Один разряд по корпусу (Q), и они отпускают."
+beast_petlya_note,"Comes in packs, chews insulation. A jolt shakes them off.","Приходит стаей, грызёт изоляцию. Разряд их сбрасывает."
 beast_viselnik,Hanger,Висельник
-beast_viselnik_note,Drops from above. Cool down and never stop under an overhang.,Падает сверху. Сбавь тепло и не стой под сводом.
+beast_viselnik_note,Falls from above. Don't stop under an overhang.,Падает сверху. Не останавливайся под сводом.
 beast_zhilec,Lurker,Жилец
-beast_zhilec_note,Waits in burrows. Keep away from rift walls.,Ждёт в норах. Держись дальше от стен разломов.
+beast_zhilec_note,Waits in burrows. Keep away from the walls.,Ждёт в норах. Держись дальше от стен.
 beast_sachok,Snare,Сачок
-beast_sachok_note,A net that closes. One jolt (Q) opens it.,"Сеть, которая закрывается. Один разряд (Q) её открывает."
+beast_sachok_note,A net that closes. A jolt opens it.,"Сеть, которая закрывается. Разряд её открывает."
 beast_hodulya,Stilt,Ходуля
-beast_hodulya_note,Looks like pillars until one takes a step. Go around.,"Похожа на столбы, пока один из них не сделает шаг. Обойди."
+beast_hodulya_note,Looks like pillars. One of them will take a step.,Похожа на столбы. Один из них сделает шаг.
 beast_chistilshchik,Scavenger,Чистильщик
-beast_chistilshchik_note,Eats the dead. Leaves the living alone unless you lean on it.,"Ест мёртвых. Живых не трогает, если к нему не прижиматься."
+beast_chistilshchik_note,Eats the dead. Doesn't touch the living.,Ест мёртвых. Живых не трогает.
 beast_kochegar,The Brooder,Брудер
-beast_kochegar_note,Blind keeper of heat. You cannot beat it. You can only be colder than something else.,Слепой хранитель тепла. Его не победить. Можно только быть холоднее чего-то другого.
+beast_kochegar_note,Blind. Feels heat from three hundred metres. Sits on its eggs.,Слепой. Чует тепло за триста метров. Греет яйца.
 beast_skrebun,Scraper,Скребун
-beast_skrebun_note,Grazes on the ice and floor. Harmless and slow.,Скребёт лёд и дно. Безобидный и медленный.
+beast_skrebun_note,Grazes on the bottom. Harmless.,Скребёт дно. Безобидный.
 beast_hvat,Grabber,Хват
-beast_hvat_note,Throws an arm at small prey. We are not small prey.,Выбрасывает руку в мелочь. Мы не мелочь.
+beast_hvat_note,Throws out an arm at small prey.,Выбрасывает руку в мелочь.
 beast_plasch,Cloak,Плащ
-beast_plasch_note,"A wing the size of a house. Drifts, filters, minds its business.","Крыло размером с дом. Плывёт, цедит воду, никого не трогает."
+beast_plasch_note,A wing the size of a house. It only drinks the water.,Крыло размером с дом. Только цедит воду.
 beast_grebnevik,Comber,Гребневик
-beast_grebnevik_note,Rows of light along the body. It is only pretty.,Полосы света вдоль тела. Он просто красивый.
+beast_grebnevik_note,Rows of light along the body.,Полосы света вдоль тела.
 beast_kupol,Dome,Купол
-beast_kupol_note,Hangs over vents. Keep the propeller out of its threads.,Висит над гейзерами. Береги винт от его нитей.
+beast_kupol_note,Hangs over the vents. The threads get into the propeller.,Висит над гейзерами. Нити наматываются на винт.
 beast_fonariki,Lanterns,Фонарики
-beast_fonariki_note,They go dark all at once when something big is near.,"Гаснут все разом, когда рядом кто-то большой."
-beast_iney,Rime,Иней
-beast_iney_note,A chain of small animals that thinks it is one long animal.,"Цепь мелких животных, которая считает себя одним длинным."
+beast_fonariki_note,All go out at once when something big is near.,"Гаснут все разом, когда рядом кто-то большой."
+beast_iney,Frost,Иней
+beast_iney_note,Many small animals in one long line.,Много мелких животных одной длинной цепью.
 beast_pancirnik,Shellback,Панцирник
-beast_pancirnik_note,"If they all curl up, look behind you.","Если все разом свернулись, посмотри назад."
+beast_pancirnik_note,"If they have all curled up, look behind you.","Если все разом свернулись, посмотри назад."
 beast_ulitka,Iron Snail,Железная улитка
-beast_ulitka_note,Wears iron. Older than anything we ever built.,"Носит железо. Старше всего, что мы построили."
-beast_rachki,Krill,Рачки
-beast_rachki_note,"Food for everyone. Where they are thick, somebody is eating.","Еда для всех. Где их много, там кто-то обедает."
+beast_ulitka_note,Wears iron. Older than anything we have built.,"Носит железо. Старше всего, что мы построили."
+beast_rachki,Shrimp,Рачки
+beast_rachki_note,Food for everyone else.,Еда для всех остальных.
 up_decoy,Heat decoy,Тепловая приманка
-up_decoy_text,A hot float fired with R. Predators chase it for 15 to 20 seconds.,"Горячий буй, клавиша R. Хищники гонятся за ним 15–20 секунд."
-up_cooling,Flooded jacket,Водяная рубашка
-up_cooling_text,The boat cools down twice as fast after a shutdown.,После остановки реактора лодка остывает вдвое быстрее.
-up_battery,Double cells,Двойные банки
-up_battery_text,The battery holds twice as much.,Батарея держит вдвое больше.
+up_decoy_text,A hot float. They chase it for fifteen seconds.,Горячий поплавок. За ним гонятся пятнадцать секунд.
+up_cooling,Water jacket,Водяная рубашка
+up_cooling_text,The boat cools twice as fast.,Лодка остывает вдвое быстрее.
+up_battery,Second row of cells,Второй ряд банок
+up_battery_text,The battery holds twice the charge.,Батарея держит вдвое больше.
 up_hydrophone,Tuned hydrophone,Настроенный гидрофон
-up_hydrophone_text,The instruments name whoever is clicking.,"Приборы подписывают, кто именно щёлкает."
-up_blindspots,Blind sides,Слепые зоны
-up_blindspots_text,The screen shows where each predator cannot feel you.,"Экран показывает, откуда хищник тебя не чует."
+up_hydrophone_text,The left screen tells you who is clicking.,"Левый экран подписывает, кто щёлкает."
+up_blindspots,Blind sides,Слепые стороны
+up_blindspots_text,The screen shows where a hunter can't feel you.,"Экран показывает, откуда хищник тебя не чует."
 up_pockets,Station marks,Отметки станции
-up_pockets_text,Hidden quiet pockets appear on the chart.,На карте появляются скрытые тихие карманы.
+up_pockets_text,One more quiet place on the chart.,На карте ещё одно тихое место.
 up_route,Last bearing,Последний пеленг
-up_route_text,The way to the wreck of Ark 1.,Путь к остову первого ковчега.
-intro_1,Morning. We're on the bottom. Congratulations to everyone who believed in it.,"С добрым утром. Мы на дне. Поздравляю всех, кто в это верил."
-intro_2,Shaft's frozen shut above us. So that's that.,Шахту над нами затянуло. Так что всё.
-intro_3,"No windows, I'm afraid. We have cameras. Take the seat, pilot, and the ocean is yours.","Окон нет, увы. Есть камеры. Садись в кресло, пилот, и океан твой."
-intro_4,"Reactor's on one. More heat, more speed, more company.","Реактор на первой. Больше тепла, больше ход, больше гостей."
-joke_1,"Three modules, one weld, no windows. I've had worse apartments.","Три модуля, один шов, ни одного окна. У меня бывали квартиры и хуже."
-joke_2,"If you hear knocking from outside, don't open. Not that you could.","Если услышишь стук снаружи, не открывай. Хотя открывать и нечего."
-joke_3,You know the difference between us and Boat Nineteen? One digit. Let's keep it that way.,"Знаешь, чем мы отличаемся от девятнадцатой? Одной цифрой. Пусть так и будет."
-joke_4,"I'd tell you a joke about pressure, but nobody handles it well down here.","Рассказал бы анекдот про давление, но тут его плохо переносят."
-joke_5,"Owen says I talk when I'm scared. Lovely weather, isn't it?","Оуэн говорит, я болтаю, когда мне страшно. Чудесная погода, правда?"
-joke_6,You never answer. Best crew I ever had.,Ты никогда не отвечаешь. Лучший экипаж в моей жизни.
-joke_7,On Mars I had a plant. It lived eight days. I'm told that's a record for the tier.,"На Марсе у меня было растение. Прожило восемь дней. Говорят, рекорд яруса."
-grumble_1,"Don't touch anything. Oh, it's you. Especially don't touch anything.","Ничего не трогай. А, это ты. Тем более ничего не трогай."
-grumble_2,Hear that hum? No? That's what worries me.,"Слышишь, гудит? Нет? Вот это мне и не нравится."
-grumble_3,"Kill the reactor before you need to, not after. She holds heat like a grudge.","Глуши реактор заранее, а не когда поздно. Он тепло помнит, как обиду."
-grumble_4,"Three tubes, three modules, and one of me.","Три трубы, три модуля, а я один."
-grumble_5,Whoever welded this was paid by the metre.,"Кто это варил, тому платили за метр."
-grumble_6,"Battery's not a wish list. Light, echo, jolt, they all eat from the same plate.","Батарея не резиновая. Свет, эхо, разряд, все едят из одной тарелки."
-grumble_7,I checked the clamps. Then I checked them again. Don't ask.,Я проверил замки. Потом ещё раз проверил. Не спрашивай.
-say_petlya,"Latches! Jolt them, Q!","Петли! Бей разрядом, Q!"
-say_bite,Hull! Mind the hull!,Корпус! Береги корпус!
-say_bite2,"That hurt. Me, the boat, everyone.","Это было больно. Мне, лодке, всем."
-say_sachok,"We're in a net! Jolt it, Q!","Мы в сети! Разряд, Q!"
-say_cold,Battery's going. Bring the reactor up.,Батарея садится. Поднимай реактор.
-say_dark,"Dark. Dark and cold, but honest.","Темно. Темно и холодно, зато честно."
-say_hunt,We've got company. Go cold or go fast.,"За нами идут. Или гаси, или гони."
-say_brood,That's it. That's him. Shut it down. Shut it down now!,Это он. Глуши. Глуши сейчас же!
-say_stone,"That's a rock, not a pillow!","Это скала, а не подушка!"
-say_photo,"Good picture. We'll hang it on the fridge, when we have a fridge.",Хороший кадр. Повесим на холодильник. Когда будет холодильник.
-say_decoy,"Decoy's away! Twenty seconds, use them!","Приманка пошла! Двадцать секунд, не трать зря!"
-say_decoy_none,"No decoys left. I build them in the pockets, not out of air.","Приманок нет. Я их собираю в карманах, а не из воздуха."
-say_decoy_first,"There. It's ugly, it's hot, and they'll love it. Fire it with R.","Готово. Страшная, горячая, им понравится. Стреляй клавишей R."
-say_arm,Arm's out. Gently. It's older than you are.,Манипулятор вышел. Нежно. Он старше тебя.
-say_seal,One seal down.,Одна крышка есть.
-say_box,Got it. Into the archive with it.,Есть. В архив его.
-say_upgrade,Give me a minute with these drawings. I can use this.,Дай минуту с этими чертежами. Это пригодится.
-say_leak,Breach! Drop everything and seal it!,Пробоина! Бросай всё и заделывай!
-say_patched,It holds. For now it holds.,Держит. Пока держит.
-say_cooling,Reactor's down. She's still warm. Give her time.,Реактор заглушен. Лодка ещё тёплая. Дай ей остыть.
-say_crush,Nobody goes outside. Out there you'd be a stain before you were wet.,"Наружу никто не выходит. Там станешь пятном раньше, чем промокнешь."
-who_cole,Cole,Коул
-who_brooks,Brooks,Брукс
-who_vance,"Dr. Vance, tape","Доктор Вэнс, запись"
-who_log,Recording,Запись
-end_signal_0,SIGNAL RECEIVED. MARS RELAY CONFIRMED.,СИГНАЛ ПРИНЯТ. РЕТРАНСЛЯТОР МАРСА ПОДТВЕРДИЛ.
-end_signal_1,Three families go down to the ninth tier that night. A girl named Maya asks why the air there doesn't scratch.,"В ту ночь три семьи спускаются на девятый ярус. Девочка по имени Майя спрашивает, почему здесь воздух не царапает."
-end_signal_2,The twenty-first expedition does not need to look for anything. It has an address.,Двадцать первой экспедиции не надо ничего искать. У неё есть адрес.
-end_signal_3,"By a warm lake under the ice, a captain tells a joke in the dark. Nobody answers. Somebody is listening.",У тёплого озера подо льдом капитан рассказывает в темноте анекдот. Никто не отвечает. Кто-то слушает.
+up_route_text,The way to Ark 1.,Путь к ковчегу 1.
+intro_1,Boat 20. Crew: 1. A hundred kilometres of water above us. Then thirty kilometres of ice.,Лодка 20. Экипаж: 1. Над нами сто километров воды. Потом тридцать километров льда.
+intro_2,Drop complete. Return is not planned.,Сброс завершён. Возврат не предусмотрен.
+intro_3,The crew of Boat 19 left sheets by the instruments.,У приборов листы. Их оставил экипаж лодки 19.
+say_petlya,Latches on the hull.,На обшивке петли.
+say_bite,Hull hit.,Удар по корпусу.
+say_bite2,Second hit. Leak.,Второй удар. Течь.
+say_sachok,Caught in a net. A jolt will open it.,Лодка в сети. Разряд её откроет.
+say_cold,Battery low.,Батарея садится.
+say_dark,Battery empty. Lamp and echo off.,Батарея пуста. Фара и эхо отключены.
+say_hunt,Contact. Coming closer.,Контакт. Приближается.
+say_brood,Very large contact. Cool down.,Очень крупный контакт. Остывай.
+say_stone,Bow touched rock.,Нос коснулся скалы.
+say_decoy,Decoy away.,Приманка вышла.
+say_decoy_none,The tube is empty.,Труба пуста.
+say_decoy_first,Decoy tube loaded.,Труба заряжена.
+say_arm,Arm is awake.,Рука включена.
+say_seal,Seal cut.,Пломба срезана.
+say_grip,Got it.,Захват держит.
+say_tray,Box in the lock. Take it.,Ящик в шлюзе. Забери.
+say_slot,Put the box under its number.,Поставь ящик под его номер.
+say_slot_wrong,Wrong number.,Номер не тот.
+say_box,Box connected. Playing.,Ящик подключён. Воспроизведение.
+say_cassette,There is a tape inside the box.,В ящике лежит кассета.
+say_fuse,"Fuse out. Stern, left wall.","Выбило предохранитель. Корма, левая стена."
+say_fuse_ok,Power restored.,Питание восстановлено.
+say_leak,Leak.,Течь.
+say_patched,Leak sealed.,Течь заделана.
+say_cooling,Reactor low. Cooling.,Реактор на малом. Остывание.
+say_rise_1,Too high. Hull is swelling.,Слишком высоко. Корпус раздувает.
+say_rise_2,Seams are opening. Go down.,Швы расходятся. Вниз.
+say_pocket,Quiet. Safe to rest.,Тихо. Можно отдыхать.
+say_chart,Next mark is on the chart.,Следующая отметка на карте.
+say_up_decoy,Drawing from Boat 17 loaded. Heat decoy ready.,Чертёж лодки 17 загружен. Тепловая приманка готова.
+say_up_cooling,Data from Boat 16 loaded. Outer jacket now floods before shutdown.,Данные лодки 16 загружены. Рубашка заливается до остановки.
+say_up_battery,Data from Boat 15 loaded. Second row of cells connected.,Данные лодки 15 загружены. Второй ряд банок подключён.
+say_up_hydrophone,Notes from Ship 11 loaded. The hydrophone can tell them apart.,"Записи корабля 11 загружены. Гидрофон различает, кто щёлкает."
+say_up_blindspots,Notes from Ship 8 loaded. Blind sides are on the screen.,Записи корабля 8 загружены. Слепые стороны видны на экране.
+say_up_pockets,Marks from Station 4 loaded. The chart has changed.,Отметки станции 4 загружены. Карта изменилась.
+say_up_route,Bearing from Ark 3 loaded. Ark 1 is on the chart.,Пеленг ковчега 3 загружен. Ковчег 1 на карте.
+who_cole,"Cole, tape","Коул, кассета"
+who_brooks,"Brooks, tape","Брукс, кассета"
+who_vance,"Dr. Vance, recording","Доктор Вэнс, запись"
+who_log,Recorder,Самописец
+end_signal_0,SIGNAL RECEIVED,СИГНАЛ ПРИНЯТ
+end_signal_1,On Mars they open the ninth level. A girl named Maya asks why the air doesn't scratch here.,"На Марсе открывают девятый ярус. Девочка по имени Майя спрашивает, почему здесь воздух не царапает."
+end_signal_2,The report lists the crew of Boat 20: three people. Two of them died half a year before the launch.,В отчёте экипаж лодки 20: три человека. Двое погибли за полгода до старта.
+end_signal_3,Expedition 21 doesn't have to look for anything. It has an address.,Двадцать первой экспедиции не нужно ничего искать. У неё есть адрес.
 end_dead_0,Boat 20 does not answer,Лодка 20 не отвечает
-end_dead_1,Upstairs they will write it down as an accident. Then they will build the twenty-first.,Наверху запишут аварию. Потом построят двадцать первую.
-end_dead_2,You can go back to the last quiet pocket.,Можно вернуться в последний тихий карман.
-box_19_1,"This is Dr. Claire Vance, Boat Nineteen, biologist. If you hear this, you are Boat Twenty. I'm sorry.","Говорит доктор Клэр Вэнс, биолог, лодка девятнадцать. Если вы это слышите, вы двадцатые. Мне жаль."
-box_19_2,"They come to heat. Not to light, not to sound. Heat. Turn your reactor down before you need to.","Они идут на тепло. Не на свет и не на звук. На тепло. Глушите реактор раньше, чем понадобится."
-box_19_3,I left tapes in the quiet pockets on the way back. Follow them. They are the only places that let us sleep.,На обратном пути я оставляла записи в тихих карманах. Идите по ним. Только там нам давали поспать.
-box_18_1,"Battery log. Double cells under the bunks hold twice the charge. We slept on acid, but we slept with the light on.","Журнал батарей. Второй ряд банок под койками держит вдвое больше. Спали на кислоте, зато при свете."
-box_18_2,Day 40. The light is still on. We would like it to go off now.,"День сороковой. Свет всё ещё горит. Мы бы уже хотели, чтобы он погас."
-box_17_1,"Drawing 6. Take a heater, a float and a bad mood. Fire it out of the tube. They chase it for fifteen seconds, sometimes twenty.","Чертёж шесть. Берёшь нагреватель, поплавок и плохое настроение. Стреляешь из трубы. Гонятся секунд пятнадцать, иногда двадцать."
+end_dead_1,They will write it down as an accident. Then they will weld the twenty-first.,Наверху запишут аварию. Потом сварят двадцать первую.
+end_dead_2,You can go back to the last quiet place.,Можно вернуться в последнее тихое место.
+box_18_1,"Dr. Claire Vance, biologist, Boat Eighteen. We went all the way down and came back. Almost back.","Доктор Клэр Вэнс, биолог, лодка восемнадцать. Мы дошли до конца и вернулись. Почти вернулись."
+box_18_2,"They come to heat. Not to light, not to sound. Shut the reactor down before you need to.","Они идут на тепло. Не на свет и не на звук. Глушите реактор раньше, чем понадобится."
+box_18_3,I left recordings in the quiet places on the way. You can sleep there.,По дороге я оставила записи в тихих местах. Там можно спать.
+box_17_1,"Drawing six. A heater, a float, a charge. Fire it from the tube. They follow it for fifteen seconds, sometimes twenty.","Чертёж шесть. Нагреватель, поплавок, заряд. Стрелять из трубы. Они уходят за ним секунд на пятнадцать, иногда на двадцать."
 box_17_2,It works. We had three. We needed four.,Работает. У нас было три. Нужно было четыре.
-box_16_1,"Cooling test. If you flood the outer jacket before you shut down, she goes dark in half the time.","Проверка охлаждения. Если залить внешнюю рубашку до остановки, лодка гаснет вдвое быстрее."
-box_16_2,Captain says three hours of heat won't hurt. Captain says a lot of things.,"Капитан говорит, три часа тепла не повредят. Капитан много чего говорит."
-box_15_1,For the next crew: the pyro clamps between Two and Three are bad. They jam when hot. Check them. Check them again.,Следующим: пирозамки между вторым и третьим модулем плохие. Горячие они клинят. Проверьте. И ещё раз проверьте.
-box_15_2,The clamps on the bow are good. Pity you can only throw them from Module Two.,"На носу замки хорошие. Жаль, сбросить их можно только из второго модуля."
-box_14_1,They told us we fly light because we fly smart. There was a hole in the floor. I put my boot over it.,"Нам сказали, что мы летим налегке, потому что летим с умом. В полу была дырка. Я поставил на неё ботинок."
-box_14_2,Orders are to find what the Arks knew. Nobody up there remembers what the Arks knew.,"Приказ: узнать то, что знали ковчеги. Наверху никто уже не помнит, что они знали."
-box_13_1,"We stopped feeding them heat. They kept coming to the same spot, at the same hour, and waited. For two years.","Мы перестали их прикармливать теплом. А они всё приходили на то же место, в тот же час, и ждали. Два года."
+box_16_1,"If you flood the outer jacket before the shutdown, she goes cold twice as fast.","Если залить внешнюю рубашку до остановки, лодка остывает вдвое быстрее."
+box_16_2,The captain asked for one more hour of heat. We were very cold. Nobody argued.,Капитан попросил ещё час тепла. Мы очень замёрзли. Никто не спорил.
+box_15_1,Battery log. The second row of cells under the bunks holds twice the charge.,Журнал батарей. Второй ряд банок под койками держит вдвое больше.
+box_15_2,The seam behind the bunks is ticking. We have moved the bunks.,Шов за койками пощёлкивает. Койки мы передвинули.
+box_14_1,Orders: find out what the Arks knew. We asked what they knew. Nobody up there remembers.,"Приказ: узнать, что знали ковчеги. Мы спросили, что они знали. Наверху уже никто не помнит."
+box_14_2,They asked us to sign that we volunteered. The date was already filled in.,"Нас попросили подписать, что мы добровольцы. Дата уже стояла."
+box_13_1,"We stopped giving them heat. They still came to the same place, at the same hour, and waited. Two years.","Мы перестали давать им тепло. Они всё равно приходили на то же место, в тот же час, и ждали. Два года."
 box_13_2,They don't hate us. They remember us.,Они нас не ненавидят. Они нас помнят.
-box_12_1,"Killed one Maw today. Cheers on deck. Killed the second. By evening the Latches came, thousands. The Maws used to eat them.","Сегодня убили зева. На палубе ура. Убили второго. К вечеру пришли петли, тысячи. Раньше их ели зевы."
-box_11_1,"Hydrophone notes. Latch, quick and dry, like nails on tin. Maw, three slow and a pause. Hanger makes no sound until it's above you.","Заметки у гидрофона. Петля часто и сухо, как ногтями по жести. Зев три раза медленно и пауза. Висельник молчит, пока не окажется над вами."
-box_11_2,"If you hear one long beat every ten seconds, that is not a click. That is a heart.","Если слышите один долгий удар раз в десять секунд, это не щелчок. Это сердце."
-box_10_1,"It hung over us for six hours. When we drifted cold, it lost interest. When the cook lit the stove, it dropped.","Он висел над нами шесть часов. Пока мы дрейфовали холодными, ему было скучно. Потом кок зажёг плиту, и он упал."
-box_09_1,Dome Three is warm. Dome Three is full of children's drawings. Dome Three is where it came first.,В третьем куполе тепло. В третьем куполе детские рисунки. В третий купол оно пришло первым.
-box_08_1,"Walter Brooks, chief mechanic. The cages hold. The locks hold. The only things that don't hold are the people opening them.","Уолтер Брукс, старший механик. Клетки держат. Замки держат. Не держат только люди, которые их открывают."
-box_08_2,"If this gets home, tell my boy there was no cave-in. And I still have his number twelve wrench.","Если это дойдёт домой, скажите моему парню, что обвала не было. И что его ключ на двенадцать всё ещё у меня."
-box_07_1,They're tiny. Size of a palm. They sleep by the stove. The crew gave them names.,Совсем крошки. С ладонь. Спят у плиты. Команда дала им имена.
-box_07_2,The lights are gone. They are inside the walls. They are not the size of a palm.,Света нет. Они внутри стен. И они уже не с ладонь.
-box_06_1,The burrows in the wall are all the same size. We thought it was erosion. We moored to one.,"Норы в стене все одного размера. Мы решили, что их промыла вода. И встали у одной на якорь."
-box_05_1,"Trial one. We lower a heater. In forty minutes, two arrive.",Опыт первый. Опускаем нагреватель. Через сорок минут приходят двое.
-box_05_2,Trial nine. We did not lower the heater. They are already under the ship.,Опыт девятый. Нагреватель не опускали. Они уже ждут под кораблём.
-box_04_1,We found the first probe. It is not broken. It is bitten.,Мы нашли первый зонд. Он не сломан. Он перекушен.
-box_04_2,"Some hollows hide our heat. Warm rock, heavy brine, lots of noise. We marked every one. Marks are in this file.","Есть пустоты, которые прячут наше тепло. Тёплый камень, густая соль, много шума. Мы отметили все. Отметки в этом файле."
-box_04_3,Mars says help has launched. Mars has said that for four years.,"Марс говорит, помощь вылетела. Марс говорит это четвёртый год."
-box_03_1,"Ark One stopped answering today. Their last bearing was east of the Heart, under the thin ice. They sounded happy.","Первый ковчег сегодня замолчал. Последний пеленг восточнее Сердца, под тонким льдом. Голоса у них были счастливые."
-box_03_2,Why would they sound happy?,С чего бы им быть счастливыми?
-box_02_1,"Radio dies in the ice. Two kilometres, five, and then nothing. We have twenty above us.","Радио гаснет во льду. Два километра, пять, и всё. А над нами двадцать."
-box_02_2,"Up top, Jupiter cooks a transmitter in a day. The signal has to be shot through thin ice. We have the drill buoy. We have no thin ice.",Наверху Юпитер сжигает передатчик за сутки. Сигнал надо выстрелить сквозь тонкий лёд. Буй с буром у нас есть. Тонкого льда нет.
-box_01_1,"Year eleven. We found it. A pocket the size of a sea, warm water, and above the water, air. Children asked what wind was.","Год одиннадцатый. Мы его нашли. Карман размером с море, тёплая вода, а над водой воздух. Дети спросили, что такое ветер."
-box_01_2,"The ice above it is thin. The buoy will go through. There is one way in, a gap in the rock. I marked it Rubicon.","Лёд над ним тонкий. Буй пройдёт. Вход один, щель в скале. Я подписал её «Рубикон»."
-box_01_3,It was asleep in the gap. We are four thousand people and a very large reactor. It is not asleep now.,Оно спало в этой щели. Нас четыре тысячи и очень большой реактор. Больше оно не спит.
-box_01_4,Launcher gone. Taking water. If anyone comes after us: it's there. It's real. Come cold.,Пусковой нет. Набираем воду. Если кто-то придёт после нас: оно есть. Оно настоящее. Приходите холодными.
-tape_a_1,"Tape one. In here they cannot tell us from the rock. Warm brine, a lot of noise. Sleep in shifts anyway.","Запись первая. Здесь они не отличают нас от камня. Тёплый рассол, много шума. Но спите всё равно по очереди."
-tape_b_1,Tape two. A Latch does not want to hurt you. It wants to sit on something warm. We happen to be made of wire.,"Запись вторая. Петля не хочет вам зла. Она хочет сидеть на тёплом. А мы, к сожалению, сделаны из проводов."
-tape_v_1,Tape three. I listened to this buoy for an hour. Thirty years and it still works. Somebody loved it.,"Запись третья. Я слушала этот буй целый час. Тридцать лет, а он работает. Кто-то его очень любил."
-tape_g_1,Tape four. Six people outlived the station by nine years in this room. They heated nothing and hunted nothing.,Запись четвёртая. Шестеро прожили в этой комнате на девять лет дольше станции. Ничего не грели и никого не ловили.
-tape_g_2,They wrote to Mars about it nine times. I found all nine letters. Unsent.,Они писали об этом на Марс девять раз. Я нашла все девять писем. Неотправленных.
-tape_d_1,"Tape five. The blind side of a Maw is below and behind. Of a Hanger, straight ahead. Of the Brooder, nowhere. It has no eyes to be blind with.","Запись пятая. Зев не чует снизу и сзади. Висельник не чует прямо перед собой. У Брудера слепых сторон нет. Ему нечем быть слепым, у него нет глаз."
-tape_zh_1,Tape six. I took the mask off for one minute. It smelled like rain. I have never smelled rain. I just knew.,Запись шестая. Я сняла маску на одну минуту. Пахло дождём. Я никогда не нюхала дождь. Просто поняла.
-tape_z_1,Tape seven. My captain wants to go home and report. There is nothing to report with. The radio reaches two kilometres. He knows.,Запись седьмая. Мой капитан хочет вернуться и доложить. Докладывать нечем. Радио достаёт на два километра. Он это знает.
-tape_e_1,Tape eight. It sits in the gap because warm water runs out of it. It is not guarding the door from us. It is warming its eggs in the draught.,"Запись восьмая. Оно лежит в проходе, потому что оттуда идёт тёплая вода. Оно не дверь от нас охраняет. Оно греет яйца на сквозняке."
-tape_i_1,"Tape nine. The last one. It felt us from three hundred metres. We are turning back. If you find a bigger fire than yourself, light it far away from you.","Запись девятая, последняя. Он почуял нас за триста метров. Мы поворачиваем. Если найдёте огонь больше себя, зажгите его подальше от себя."
-cole_uniform_a,"Marcus Cole. Captain, in the sense that the coat fits.","Маркус Коул. Капитан, в том смысле, что китель подошёл."
-do_01,Salute,Отдать честь
-do_02,Point at the odd button,Показать на чужую пуговицу
-cole_uniform_b,At ease. Nobody has done that to me in years. I nearly looked behind me.,Вольно. Мне так сто лет никто не делал. Я чуть не оглянулся.
-do_03,Point at the screens,Показать на экраны
-do_04,Nod,Кивнуть
-cole_uniform_c,"You've got a good eye. Yes, it's from another coat. Another man's coat.","Глаз у тебя хороший. Да, она от другого кителя. От чужого."
-do_05,Ask whose,Показать: чьего?
-cole_uniform_d,"No, you fly her. I give the orders you were going to follow anyway.","Нет, ведёшь ты. А я отдаю приказы, которые ты и так выполнишь."
-cole_uniform_e,"Good. Crew of three: one talks, one complains, one works.","Хорошо. Нас трое: один болтает, один ворчит, один работает."
-cole_uniform_f,"Someone who went down before us. Later, all right? It's too early in the day.","Того, кто спустился до нас. Давай потом. Для такого ещё слишком рано."
-cole_nineteen_a,"So. Nineteen. You counted the plates too, I suppose.","Итак. Девятнадцать. Номер на борту ты тоже видишь, я полагаю."
-do_06,Hold up one finger: they said one,Показать один палец: нам говорили про одну
-do_07,Point at our own number,Показать на наш номер
-cole_nineteen_b,"They told all of us one. One before you, and she was unlucky. It fits on a form.","Всем говорят про одну. Была одна до вас, ей не повезло. Как раз помещается в бланк."
-do_08,Ask how many he knew about,Показать: а вы знали?
-do_09,Look away,Отвернуться
-cole_nineteen_c,"Twenty. Yes. It was under the paint, if you scratch it. I'd rather you didn't scratch it.","Двадцать. Да. Она под краской, если поскрести. Лучше не скреби."
-do_10,Scratch it,Поскрести
-cole_nineteen_d,Enough to be scared. Not enough to be useful. I'll tell you the rest when I find a funny way to say it.,"Достаточно, чтобы бояться. Мало, чтобы был толк. Остальное расскажу, когда придумаю, как это сказать смешно."
-cole_nineteen_e,"Fair. Be angry. Just be angry at the controls, please.","Справедливо. Злись. Только злись, пожалуйста, за штурвалом."
-cole_nineteen_f,…And there's a nineteen under the twenty. They reused the plate. Of course they did.,…А под двадцаткой девятнадцать. Взяли старую табличку. Ну конечно.
-cole_waved_a,"I had a desk on Mars, by the launch rail. My job was to shake hands. Did I mention that?",На Марсе у меня был стол у пусковой. Работа такая: жать руки. Я не говорил?
-do_11,Shake your head,Покачать головой
-do_12,Point at the borrowed button,Показать на чужую пуговицу
-cole_waved_b,"Boats Fourteen to Nineteen. Six boats, eighteen people. Eighteen handshakes. Cold hands, mostly.","С четырнадцатой по девятнадцатую. Шесть лодок, восемнадцать человек. Восемнадцать рукопожатий. Руки почти у всех холодные."
-do_13,Offer your hand,Протянуть руку
-do_14,Ask why he came,Показать: а почему вы здесь?
-cole_waved_c,Captain of Sixteen. It came off when I shook his hand. He laughed and told me to post it.,"Капитан шестнадцатой. Оторвалась, когда мы жали руки. Он засмеялся и велел выслать почтой."
-cole_waved_d,Warm. Well. That's a start.,Тёплая. Ну вот. Уже что-то.
-cole_waved_e,After the nineteenth I asked for a seat instead of a desk. They were short of captains by then.,После девятнадцатой я попросил вместо стола кресло. Капитаны у них к тому времени кончились.
-cole_fear_a,Have you noticed I'm joking more? It's an instrument. More accurate than the depth gauge.,"Замечаешь, я шучу чаще? Это прибор такой. Точнее глубиномера."
-do_15,Show that you are scared too,"Показать, что тоже страшно"
-do_16,Point at the hull: listen,Показать на корпус: слушайте
-cole_fear_b,Good. The brave ones went over to have a closer look. We pass their ships every day.,Вот и хорошо. Смелые заплывали посмотреть поближе. Мы каждый день проходим мимо их кораблей.
-do_17,Put a hand on his shoulder,Положить руку ему на плечо
-cole_fear_c,"Three slow, and a pause. That's a Maw. Owen says I talk so I don't have to count.","Три раза медленно и пауза. Это зев. Оуэн говорит, я болтаю, чтобы не считать."
-do_18,Count along with him,Посчитать вместе с ним
-cole_fear_d,…Thank you. Give me a minute. I'll have a joke ready in a minute.,…Спасибо. Дай минуту. Через минуту у меня будет шутка.
-cole_fear_e,Then we agree. Two cowards and a mechanic. That's how you get home.,Договорились. Два труса и механик. Так домой и возвращаются.
-cole_fear_f,Two… three. And it's moving off. See? You're better company than a joke.,"Два… три. И уходит. Видишь? С тобой лучше, чем с шуткой."
-cole_someone_a,Who do you have up there? There's a line for it in the contract.,Кто у тебя наверху? В договоре для этого есть строчка.
-do_19,Show the photograph,Показать фотографию
-do_20,Show an empty hand,Показать пустую ладонь
-cole_someone_b,"A good face. Keep it away from the reactor, pictures fade.","Хорошее лицо. Держи подальше от реактора, снимки выцветают."
-do_21,Ask about his line,Показать: а у вас?
-do_22,Put the photograph away,Убрать фотографию
-cole_someone_c,Then someone else gets your place downstairs. Some stranger will sleep well because of you. Not bad.,Тогда твоё место внизу достанется кому-то ещё. Чужой человек будет спать спокойно из-за тебя. Неплохо.
-do_23,Shrug,Пожать плечами
-cole_someone_d,I wrote down the families of Sixteen. All three. They let me. There was a lot of space on the form.,Я вписал семьи шестнадцатой. Все три. Мне разрешили. В бланке было много места.
-cole_someone_e,"Let's get them down there. Yours, mine, whoever's. Come on, back to the chair.","Давай уже перевезём их вниз. Твоих, моих, чьих угодно. Марш в кресло."
-cole_truth_a,"Now you've heard it too. They found the place. Seventy years ago, they found it, and couldn't phone home.",Теперь и ты это знаешь. Они его нашли. Почти семьдесят лет назад нашли и не смогли позвонить домой.
-do_24,Ask if he knew,Показать: вы знали?
-do_25,"Point up, to the families",Показать наверх: а семьи?
-cole_truth_b,"I knew there was a file on Ark One, and that it was empty, and that people went quiet when I asked why.","Я знал, что есть папка про первый ковчег. Что она пустая. И что все замолкают, когда спрашиваешь почему."
-do_26,"Point ahead, to the Rubicon","Показать вперёд, на Рубикон"
-cole_truth_c,The deal is real. That's the worst part. They move the families when a signal comes. Nobody ever sent one.,"Сделка настоящая. Это хуже всего. Семьи перевозят, когда приходит сигнал. Его ещё никто ни разу не послал."
-do_27,Hit the wall,Ударить по стене
-cole_truth_d,Yes. We have a drill buoy. They had the thin ice. All that's between us is one sleeping animal the size of a street.,Да. У нас есть буй с буром. У них был тонкий лёд. Между нами только один спящий зверь размером с улицу.
-cole_truth_e,"Go on. The wall's rated for it. I hit it on day one. That's my dent, there.",Давай. Стена рассчитана. Я её ударил в первый же день. Вон моя вмятина.
-cole_plan_a,"I have a plan. It's a terrible one. Owen already hates it, so it must be good.","У меня есть план. Ужасный. Оуэн его уже ненавидит, значит, план хороший."
-do_28,Point at the chart,Показать на карту
-do_29,Look at Brooks,Посмотреть на Брукса
-cole_plan_b,"It lies in the Rubicon. We can't pass it, not even cold. So we give it something warmer to love. Our reactor.","Он лежит в Рубиконе. Мимо не пройти, даже холодными. Значит, дадим ему полюбить что-то потеплее. Наш реактор."
-do_30,Show: and then how do we move?,Показать: а мы на чём поплывём?
-do_31,Point at the rift,Показать на расщелину
-cole_plan_c,He says the clamps will hold. He says it while not looking at me.,"Он говорит, замки сработают. Говорит и на меня не смотрит."
-cole_plan_d,"On the emergency battery. Fifteen percent. No light, no heat, no jokes. It's four hundred metres. People have crawled further.","На аварийной батарее. Пятнадцать процентов. Без света, без тепла, без шуток. Четыреста метров. Ползали и дальше."
-cole_plan_e,"We run it hot, cut Module Three loose over the rift, and it goes down burning. He goes after it. We go the other way.","Разгоняем его, отцепляем третий модуль над расщелиной, и он падает вниз, пылая. Зверь за ним. А мы в другую сторону."
-do_32,Look back at the hatch,Оглянуться на люк
-cole_plan_f,Then it's decided by a majority of people who can't say no out loud.,"Тогда решено. Большинством тех, кто не может сказать «нет» вслух."
-cole_plan_g,"I know. I look at it too. There is no other way out of here, there's only a way in.",Знаю. Я тоже на него смотрю. Выхода отсюда нет. Есть только вход.
-brooks_reactor_a,Owen Brooks. I fix what you hit. So don't hit anything.,"Оуэн Брукс. Я чиню то, что ты бьёшь. Так что не бей."
-do_33,Point at the lever,Показать на рычаг
-do_34,Point at the battery,Показать на батарею
-brooks_reactor_b,"Three steps. One, we crawl. Two, we go. Three, we go and everything alive knows it.","Три ступени. На первой ползём. На второй плывём. На третьей плывём, и всё живое об этом знает."
-do_35,Show: and off?,Показать: а если заглушить?
-brooks_reactor_c,"Reactor fills it. Light, echo and the jolt drain it. At zero you're a tin can with opinions.","Её заряжает реактор. Свет, эхо и разряд её едят. На нуле ты консервная банка с мнением."
-brooks_reactor_d,"Off, they lose us. But not at once. Steel stays warm. Shut down early, count to thirty, then be a rock.","Заглушишь, и нас потеряют. Но не сразу. Сталь держит тепло. Глуши заранее, считай до тридцати и будь камнем."
-brooks_reactor_e,Everybody nods. Then they push it to three and scream.,Все кивают. А потом ставят на третью и орут.
-brooks_maya_a,"You've been looking at that. Go on, look. That's Maya. Six years old.","Вижу, куда ты смотришь. Смотри, не жалко. Это Майя. Шесть лет."
-do_36,Point at the mask she wears,Показать на маску на лице
-do_37,Smile with your eyes,Улыбнуться глазами
-brooks_maya_b,"Upper tier. Everyone there has one. She coughs like a miner, and she draws rabbits. She's never seen a rabbit.",Верхний ярус. Там все в таких. Кашляет как шахтёр и рисует кроликов. Кроликов она никогда не видела.
-do_38,Ask about her parents,Показать: а родители?
-do_39,Point down: she will move,Показать вниз: её перевезут
-brooks_maya_c,She does that to people. You two would get on. You'd never tell her to be quiet.,Она на всех так действует. Вы бы с ней поладили: ты не попросишь её помолчать.
-brooks_maya_d,"The dust took my daughter. So it's me and Maya. So it's me here, and Maya there.","Дочку забрала пыль. Остались я и Майя. Вот я тут, а Майя там."
-brooks_maya_e,Ninth tier. Clean air. That's what I signed for. I'd have signed for less.,Девятый ярус. Чистый воздух. За это я и подписал. Подписал бы и за меньшее.
-brooks_father_a,"They said a cave-in. A quarry, half a year of work, then a cave-in. I was twenty-four.","Говорили, обвал. Карьер, вахта на полгода, потом обвал. Мне было двадцать четыре."
-do_40,Point at the buoy,Показать на буй
-do_41,Sit down next to him,Сесть рядом
-brooks_father_b,"He fixed that buoy himself. I know the way he twists wire. Thirty years, and it still holds.","Он сам чинил этот буй. Я знаю, как он скручивает провод. Тридцать лет, а держится."
-do_42,Find Ship 8 on the chart,Найти корабль 8 на карте
-brooks_father_c,I wrote to them every year. Thirty letters. The last one they answered. With this job.,Я писал им каждый год. Тридцать писем. На последнее ответили. Этой работой.
-do_43,Wait,Подождать
-brooks_father_d,"That's not on the way. Is it? …All right. All right, thank you. I'll see to the arm.","Это же не по пути. Или по пути? …Ладно. Ладно, спасибо. Пойду смажу манипулятор."
-brooks_father_e,Say something. No. Don't. It's good like this.,Скажи что-нибудь. Нет. Не надо. Так хорошо.
-brooks_wrench_a,Number twelve wrench. I turned the workshop upside down for it. I was so angry with him.,Ключ на двенадцать. Я тогда всю мастерскую перевернул. Так на него злился.
-do_44,Hand him a wrench,Подать ему ключ
-do_45,Point at the box,Показать на ящик
-brooks_wrench_b,…That's a fourteen. It'll do. Yeah. It'll do.,…Это на четырнадцать. Сойдёт. Да. Сойдёт.
-brooks_wrench_c,"He knew where he was. He knew nobody was coming. And he spent it fixing a radio, so someone would hear.","Он знал, где он. Знал, что никто не придёт. И потратил это время на починку радио, чтобы кто-нибудь услышал."
-do_46,Point at the drill buoy,Показать на наш буй
-brooks_wrench_d,Right. Enough. If I stop complaining you'll both worry.,"Всё. Хватит. Если я перестану ворчать, вы оба испугаетесь."
-brooks_wrench_e,Ours will be heard. I'll wire it myself. I know how it's done in our family.,Наш услышат. Я сам его соберу. В нашей семье это умеют.
-brooks_clamps_a,"See those? Pyro clamps. Pull the handle, bang, one module less. For when a module's on fire.","Видишь? Пирозамки. Дёрнул ручку, хлопок, одним модулем меньше. На случай пожара."
-do_47,Point at the clamps behind,Показать на задние замки
-do_48,Point at the clamps ahead,Показать на передние замки
-brooks_clamps_b,"Between us and the reactor. They get hot. Hot metal swells, swollen metal sticks. I file them every night.","Между нами и реактором. Они греются. Горячий металл пухнет, распухший клинит. Я их каждую ночь подпиливаю."
-brooks_clamps_c,Those are good. Cold and dry. But the handle's on this side. Somebody saved a metre of cable.,"Эти хорошие. Холодные, сухие. Только ручка с этой стороны. Кто-то сэкономил метр кабеля."
-do_49,Show: that is bad,Показать: это плохо
-brooks_clamps_b2,Those ones I don't trust. I file them every night and they grow back every day.,"А тем не верю. Каждую ночь подпиливаю, каждый день они опять распухают."
-brooks_clamps_d,It'll be fine. We're not going to need them. Write that on my grave.,Да обойдётся. Они нам не понадобятся. Так и напишите у меня на могиле.
-brooks_clamps_e,It's cheap. That's not the same as bad. It's worse.,Это дёшево. Дёшево не значит плохо. Это хуже.
-brooks_air_a,Six people lived in that ward for nine years. On a lamp and good manners.,Шесть человек девять лет жили в том отсеке. На одной лампе и хороших манерах.
-do_50,Show: we could too,Показать: мы бы тоже смогли
-do_51,Point at the animals outside,Показать на зверей за бортом
-brooks_air_b,I could. You could. Marcus would talk the lamp to death.,Я бы смог. Ты бы смог. Маркус бы лампу заговорил до смерти.
-do_52,Point at the picture of Maya,Показать на снимок Майи
-brooks_air_c,"Don't warm yourself on what's theirs, and they swim past. Four thousand people couldn't manage it. Six could.","Не грейся на чужом, и они проплывут мимо. Четыре тысячи так не смогли. Шестеро смогли."
-brooks_air_d,She'd draw them. All of them. She'd give the Maw a bow tie.,Она бы их нарисовала. Всех. Зеву бы повязала бантик.
-brooks_air_e,"If there is a next time, let it be people who can fix things and shut up. Present company included.","Если будет следующий раз, пусть летят те, кто умеет чинить и молчать. Присутствующих касается."
-brooks_ready_a,I've filed the clamps. I've oiled the clamps. I've had a word with the clamps.,Замки я подпилил. Смазал. И поговорил с ними по душам.
-do_53,Point at the front handle,Показать на переднюю ручку
-brooks_ready_b,I know where it is. Don't look at it. Look at the screen.,"Я знаю, где она. Не смотри на неё. Смотри на экран."
-brooks_ready_c,"Go on, get off. We'll shake hands on the other side.",Да ну тебя. На той стороне пожмём.
-brooks_ready_d,Fly her straight. That's all I ever wanted from a pilot.,Веди ровно. Больше мне от пилотов никогда ничего не надо было.
-fin_plan_1,"Owen, spin it up when I say. Pilot, the rift. Slow and dull, please.","Оуэн, разгоняй по моей команде. Пилот, к расщелине. Медленно и скучно, пожалуйста."
-fin_plan_2,"For the record, I hate this.",Для протокола: мне это не нравится.
-fin_plan_3,Noted. It's a very short record.,Записал. Протокол у нас короткий.
-fin_rift_arrive_1,"This is it. Look down. No, don't look down.","Здесь. Посмотри вниз. Нет, не смотри."
-fin_rift_arrive_2,No bottom on the echo. Good. Let it fall a long time.,Эхо дна не даёт. Хорошо. Пусть падает долго.
-fin_rift_arrive_3,"Lever to three. All the way, and past it.",Рычаг на третью. До упора и дальше.
-fin_overheat_1,Hundred and ten percent. Hundred and thirty. She's never been this warm in her life.,Сто десять процентов. Сто тридцать. Она в жизни такой горячей не была.
-fin_overheat_2,One beat. Ten seconds. One beat.,Один удар. Десять секунд. Один удар.
-fin_overheat_3,"He's awake. He's coming out. Oh, he's big. Owen, now!","Проснулся. Выходит. Ох, какой же он большой. Оуэн, давай!"
-fin_overheat_4,Firing Two-Three!,Отстреливаю второй-третий!
-fin_jam_1,Two went. The third's stuck. It's swollen solid.,Два сработали. Третий заклинило. Распух намертво.
-fin_jam_2,Hit it!,Ударь его!
-fin_jam_3,I am hitting it!,Я и бью!
-fin_jam_4,He's four hundred metres out. Three fifty.,До него четыреста метров. Триста пятьдесят.
-fin_jam_5,"It won't go, Marcus. Not from the back.","Не пойдёт, Маркус. Сзади не пойдёт."
-fin_brooks_1,Owen. Why did the hatch close?,Оуэн. Почему закрылся люк?
-fin_brooks_2,Because the good handle's on my side.,Потому что хорошая ручка с моей стороны.
-fin_brooks_3,"No. No, no. We'll think of something. I'm thinking of something.",Нет. Нет-нет. Что-нибудь придумаем. Я уже придумываю.
-fin_brooks_4,"You always do. It's all right. Quiet one, you there?","Ты всегда придумываешь. Всё нормально. Тихоня, ты там?"
-do_54,Put your hand on the hatch,Приложить ладонь к люку
-fin_choice_1,I can hear that. Good. Leave it there a second.,Слышу. Хорошо. Подержи так секунду.
-do_55,Knock three times,Постучать три раза
-fin_choice_2,That's the most you've said all trip.,За всю дорогу ты впервые столько говоришь.
-do_56,Try the hatch wheel,Крутить колесо люка
-fin_choice_3,Don't. I've got a wrench in it. A fourteen. Don't.,Не надо. Я его ключом заклинил. На четырнадцать. Не надо.
-fin_brooks_answer_1,"The buoy's wired. Twist it to the left, it sticks. Tell Maya there really was no cave-in.","Буй собран. Крути влево, он заедает. Скажите Майе, что обвала и правда не было."
-fin_brooks_answer_2,Fly her straight.,Веди ровно.
-fin_blast_1,Clamps One-Two: released.,Замки один-два: сброшены.
-fin_blast_2,It's warm in here. It's actually… it's warm.,А тут тепло. Правда же… тепло.
-fin_silence_1,…,…
-fin_silence_2,Battery fifteen. Light off. Please.,Батарея пятнадцать. Погаси свет. Пожалуйста.
-fin_gate_1,There's the gap. Four thousand people never got through it.,Вот проход. Четыре тысячи человек так сквозь него и не прошли.
-fin_gate_2,He'll be back when it cools. Go. Don't hurry.,"Он вернётся, когда там остынет. Иди. Не торопись."
-fin_rubicon_mid_1,Eggs. On both sides. Don't touch the walls.,Яйца. С обеих сторон. Не задень стены.
-fin_rubicon_mid_2,"I keep starting a joke, and there's nobody to tell me it's not funny.","Я всё начинаю шутку, а сказать, что не смешно, некому."
-fin_rubicon_mid_3,The water's warmer. Pilot. The water's getting warmer.,Вода теплее. Пилот. Вода становится теплее.
-fin_lake_1,Depth zero. That can't be right. Depth zero.,Глубина ноль. Не может быть. Глубина ноль.
-fin_lake_2,"That's a sky. It's made of ice, but that's a sky.","Это небо. Оно изо льда, но это небо."
-fin_lake_3,He'd have said the roof leaks.,"Он бы сказал, что крыша течёт."
-fin_buoy_1,"Drill buoy. Every box we found, and one number: where we are.","Буй с буром. Все ящики, что мы нашли, и одно число: где мы."
-fin_buoy_2,To the left. He said it sticks.,"Влево. Он говорил, заедает."
-fin_signal_1,UPLOAD: BLACK BOX ARCHIVE.,ПЕРЕДАЧА: АРХИВ ЧЁРНЫХ ЯЩИКОВ.
-fin_signal_2,UPLOAD: POCKET COORDINATES.,ПЕРЕДАЧА: КООРДИНАТЫ КАРМАНА.
-fin_signal_3,"Come on. Come on, you old… come on.","Давай. Давай, старушка… давай."
-fin_signal_4,SIGNAL RECEIVED. MARS RELAY CONFIRMED.,СИГНАЛ ПРИНЯТ. РЕТРАНСЛЯТОР МАРСА ПОДТВЕРДИЛ.
-fin_signal_5,"She'll draw rabbits on the ninth tier, Owen.","Она будет рисовать кроликов на девятом ярусе, Оуэн."
-fin_signal_6,So. A captain and a pilot walk into the last nice place in the world…,Ну что. Заходят как-то капитан и пилот в последнее хорошее место на свете…
+box_12_1,Killed a Maw today. Killed the second one after lunch.,Сегодня убили зева. После обеда убили второго.
+box_12_2,In the evening the Latches came. Thousands. The Maws used to eat them.,Вечером пришли петли. Тысячи. Раньше их ели зевы.
+box_11_1,"From the hydrophone. Latch: quick and dry. Maw: three slow ones, then a pause. Hanger: silence, until it is above you.","У гидрофона. Петля стучит часто и сухо. Зев три раза медленно, потом пауза. Висельник молчит, пока не окажется над вами."
+box_11_2,One long beat every ten seconds is not a click. That is a heart.,Один долгий удар раз в десять секунд это не щелчок. Это сердце.
+box_10_1,It hung over us for six hours. While we were cold it did nothing.,"Он висел над нами шесть часов. Пока мы были холодные, он ничего не делал."
+box_10_2,The cook lit the stove at seven.,В семь кок зажёг плиту.
+box_09_1,"Dome Three is the warm one, so the children sleep in Dome Three.","Третий купол самый тёплый, поэтому дети спят в третьем."
+box_09_2,It came to Dome Three first.,В третий купол оно пришло первым.
+box_08_1,"Walter Brooks, chief mechanic. The cages hold. The locks hold. People open them.","Уолтер Брукс, старший механик. Клетки держат. Замки держат. Люди их открывают."
+box_08_2,"If this gets home, tell my boy there was no cave-in. And that I still have his wrench.","Если это дойдёт домой, скажите моему парню, что обвала не было. И что его ключ у меня."
+box_07_1,They are the size of a palm. They sleep by the stove. The crew gave them names.,Они с ладонь. Спят у плиты. Команда дала им имена.
+box_07_2,The lights are out. They are in the walls. They are not the size of a palm.,Света нет. Они в стенах. Они уже не с ладонь.
+box_06_1,The burrows are all the same size. We decided that water made them.,"Норы все одного размера. Мы решили, что их промыла вода."
+box_06_2,We moored to one.,Мы пришвартовались к одной.
+box_05_1,Trial one. We lower a heater. Two arrive in forty minutes.,Опыт первый. Опускаем нагреватель. Через сорок минут приходят двое.
+box_05_2,Trial nine. We have not lowered the heater. They are already under the ship.,Опыт девятый. Нагреватель не опускали. Они уже под кораблём.
+box_04_1,We found the first probe. It did not break down. It was bitten.,Мы нашли первый зонд. Он не сломался. Его перекусили.
+box_04_2,We reported it. Mars asked us not to write about it again.,Мы доложили. Марс попросил больше об этом не писать.
+box_04_3,Mars says help is on the way. This is the fourth year it has been on the way.,"Марс говорит, что помощь в пути. Она в пути четвёртый год."
+box_03_1,We burned a kilometre of coral for the fields. It took two weeks. Nothing came to stop us. Not then.,Мы выжгли километр кораллов под поля. За две недели. Никто не пришёл нам мешать. Тогда не пришёл.
+box_03_2,"Ark One went silent today. The last bearing was east of the Heart, behind the rock wall. They sounded happy.","Первый ковчег сегодня замолчал. Последний пеленг восточнее Сердца, за каменной стеной. Голоса у них были счастливые."
+box_02_1,"Radio dies after two kilometres of water. There are a hundred above us, and then the ice.","Радио гаснет через два километра воды. А над нами их сто, и потом лёд."
+box_02_2,On the surface Jupiter burns a transmitter in a day. One day is enough. We have a buoy that can drill.,"На поверхности Юпитер сжигает передатчик за сутки. Суток хватит. Буй, который умеет бурить, у нас есть."
+box_02_3,We need one place where warm water has eaten the ice thin. We have not found it.,"Нужно одно место, где тёплая вода проела лёд почти насквозь. Мы его не нашли."
+box_01_1,"Year eleven. We found it. A cave the size of a sea, warm water, and above the water, air. The children asked what wind was.","Год одиннадцатый. Мы его нашли. Пещера размером с море, тёплая вода, а над водой воздух. Дети спросили, что такое ветер."
+box_01_2,"There is a shaft in the roof. The warm water goes up through it, all the way to the ice. A buoy would go the same way.",В своде шахта. Тёплая вода уходит по ней до самого льда. Буй уйдёт так же.
+box_01_3,"There is one way in, a gap in the rock. I marked it Rubicon. Something was asleep there.","Вход один, щель в скале. Я подписал её «Рубикон». Там кто-то спал."
+box_01_4,We are four thousand people and a very large reactor. It is not asleep now.,Нас четыре тысячи и очень большой реактор. Больше оно не спит.
+box_19_1,"Brooks. The reactor is a bomb now. Pumps cut, rods welded out. It needs one good spark from outside.","Брукс. Реактор теперь бомба. Насосы срезаны, стержни приварены. Нужна одна хорошая искра снаружи."
+box_19_2,"We had one battery left. It was either the spark, or two more hours of air.","У нас оставалась одна батарея. Либо искра, либо ещё два часа воздуха."
+box_19_3,I needed the two hours. To finish the weld.,Мне нужны были два часа. Доварить.
+box_19_4,"So it's finished. You have a battery. Come close, give her a jolt, and leave. Don't stay to watch.","Так что всё готово. Батарея есть у тебя. Подойди, дай разряд по корпусу и уходи. Не смотри."
+box_19_5,It will come to the heat. It always does. Then the way is open.,Оно придёт на тепло. Оно всегда приходит. И проход будет открыт.
+box_19_6,The rabbit by the door. Take it with you.,Кролик у двери. Возьми его с собой.
+box_19_7,"Owen's asleep. I'll sit here a while. It's quiet down here, did you notice? Good luck, Twenty.","Оуэн уснул. Я ещё посижу. А тут тихо, заметил? Удачи, двадцатая."
+tape_a_1,Recording one. In here they can't tell us from the rock. We slept for nine hours. I didn't know I still could.,"Запись первая. Здесь они не отличают нас от камня. Мы проспали девять часов. Я не знала, что ещё умею."
+tape_b_1,Recording two. A Latch doesn't want to hurt you. It wants to sit on something warm. It's not to blame that we are made of wire.,"Запись вторая. Петля не хочет нам зла. Она хочет сидеть на тёплом. Она не виновата, что мы из проводов."
+tape_k_1,"Recording three. The forest here grows on heat, the way ours used to grow on light. I have only seen ours in pictures.","Запись третья. Лес здесь растёт на тепле, как наш рос на свету. Наш я видела только на картинках."
+tape_v_1,Recording four. We listened to this buoy for an hour. Nobody wanted to be the one to turn it off.,Запись четвёртая. Мы слушали этот буй целый час. Никто не захотел его выключать.
+tape_zh_1,Recording five. I took the mask off for a minute. It smelled of stone after water. I think that is what rain smelled like.,"Запись пятая. Я сняла маску на минуту. Пахло мокрым камнем. Наверное, так пах дождь."
+tape_g_1,Recording six. Six people lived in this room for nine years after the station died. They heated nothing. Nobody came for them.,Запись шестая. Шестеро прожили в этой комнате ещё девять лет после станции. Ничего не грели. За ними никто не пришёл.
+tape_g_2,Nobody from Mars either.,С Марса тоже никто.
+tape_d_1,Recording seven. A Maw can't feel what is below and behind it. A Hanger can't feel what is straight ahead. The one at the end feels everything.,"Запись седьмая. Зев не чует снизу и сзади. Висельник не чует прямо перед собой. Тот, что в конце, чует всё."
+tape_z_1,Recording eight. My captain wants to turn back and report. I asked him to whom. We sat here for a while.,"Запись восьмая. Мой капитан хочет вернуться и доложить. Я спросила, кому. Мы тут немного посидели."
+tape_i_1,Recording nine. It sits in the gap because warm water runs out of there. It isn't guarding anything from us. It is keeping its eggs warm.,"Запись девятая. Оно лежит в проходе, потому что оттуда идёт тёплая вода. Оно ничего от нас не охраняет. Оно греет яйца."
+tape_e_1,"Recording ten, the last one. It felt us from three hundred metres with the reactor off. We are going back.","Запись десятая, последняя. Оно почуяло нас за триста метров с заглушенным реактором. Мы возвращаемся."
+tape_e_2,"If you ever have a fire bigger than yourself, light it far away from you.","Если у вас будет огонь больше вас самих, зажгите его подальше от себя."
+cass_18_1,"Marcus Cole, Boat Nineteen. There are two of us. Say hello, Owen.","Маркус Коул, лодка девятнадцать. Нас двое. Поздоровайся, Оуэн."
+cass_18_2,No.,Нет.
+cass_18_3,"We listen to the boxes and put them back. Owen built you a rack, so take them all. I'll leave you a tape where I can.","Мы слушаем ящики и кладём обратно. Тебе Оуэн сделал стойку, так что забирай все. Кассеты буду оставлять, где смогу."
+cass_18_4,"Two men in a boat. One says, there's water under our feet. And the other one… No. I'll finish it later.",Двое в лодке. Один говорит: у нас вода под ногами. А второй… Нет. Потом доскажу.
+cass_16_1,"Brooks. The seam behind your reactor. I welded it last, at night. It will hold.","Брукс. Шов за твоим реактором. Я варил его последним, ночью. Он выдержит."
+cass_16_2,I just think about it sometimes.,Просто иногда о нём думаю.
+cass_14_1,Twenty people on Thirteen. Three on Fourteen. Two on ours. I can count.,На Тринадцатом было двадцать человек. На Четырнадцатой трое. На нашей двое. Я умею считать.
+cass_14_2,"You're alone in there, aren't you. All right. I'll talk, you don't have to answer.","Ты там один человек, да. Ладно. Я буду говорить, а отвечать не надо."
+cass_12_1,"There's a drawing by your door. A rabbit. That's Maya, my granddaughter. Don't take it down.","У твоей двери рисунок. Кролик. Это Майя, моя внучка. Не снимай."
+cass_12_2,On the upper level the air scratches. They promised her the ninth. That's all. That's why I'm here.,На верхнем ярусе воздух царапает. Ей обещали девятый. Всё. Поэтому я здесь.
+cass_10_1,Owen hears knocking at night. I told him I don't.,"Оуэн по ночам слышит стук. Я сказал ему, что не слышу."
+cass_10_2,I do.,Слышу.
+cass_08_1,"That was my father on the buoy. They told us a mine fell in. I used to meet the lift, every evening, for a year.","На буе был мой отец. Нам сказали, что обвалилась шахта. Я год ходил встречать лифт. Каждый вечер."
+cass_08_2,"I looked for the wrench. Four hours, with the arm. We didn't have four hours to spare.","Я искал ключ. Четыре часа, манипулятором. Лишних четырёх часов у нас не было."
+cass_08_3,Marcus didn't say anything. He made tea.,Маркус ничего не сказал. Заварил чай.
+cass_06_1,Something came out of the wall and took the spare air tank. One bite. We're both fine.,Что-то вышло из стены и забрало запасной баллон. Один укус. Мы оба целы.
+cass_06_2,Nineteen days of air. Nineteen. I'm not going to say anything about that.,Воздуха на девятнадцать дней. На девятнадцать. Я ничего про это не скажу.
+cass_04_1,"They knew. Eighty years, and they knew.",Они знали. Восемьдесят лет знали.
+cass_04_2,"We talked about turning round. Owen asked, back to what. So we go on.","Мы говорили о том, чтобы повернуть. Оуэн спросил, к чему. Идём дальше."
+cass_03_1,"Eleven days. We try to sit still, it saves air. We've never been so polite to each other.","Одиннадцать дней. Стараемся сидеть смирно, так уходит меньше воздуха. Никогда мы не были так вежливы."
+cass_02_1,I had parts for one good reactor and one bad one. The good one is in yours.,У меня были детали на один хороший реактор и на один плохой. Хороший стоит у тебя.
+cass_02_2,"Marcus knows. He said, right.",Маркус знает. Он сказал: правильно.
+cass_01_1,"So there is a sea, with air over it. Owen played that box three times.","Значит, там море, и над ним воздух. Оуэн слушал этот ящик три раза."
+cass_01_2,"There's an animal in the way, and it's sitting on its eggs. We don't want to kill it. We need it to look away for ten minutes.","На дороге лежит зверь и греет яйца. Убивать мы его не хотим. Нам нужно, чтобы он отвернулся минут на десять."
+cass_01_3,Six days of air. We have an idea. It's a bad one. Owen likes it.,Воздуха на шесть дней. У нас есть идея. Плохая. Оуэну нравится.
+note_1_title,Moving,Ход
+note_1_1,"Forward and back: press once and she goes, press again and she stops. Left and right: hold. She thinks first, then moves.","Вперёд и назад: нажми раз, и она пойдёт, нажми ещё раз, и встанет. Влево и вправо: держи. Она сначала подумает, потом поедет."
+note_1_2,Forty tonnes don't stop at once. Stop early.,Сорок тонн сразу не останавливаются. Тормози заранее.
+note_1_3,Don't hurry. Nobody down there is waiting for you.,Не спеши. Тебя там никто не ждёт.
+note_2_title,Depth,Глубина
+note_2_1,"Lever up, we rise. Lever down, we sink. The gauge is on the right screen.","Рычаг вверх, всплываем. Рычаг вниз, погружаемся. Датчик на правом экране."
+note_2_2,Stay near the bottom. She is pumped up for this depth. Go higher and she will burst from the inside.,"Держись у дна. Лодка накачана под эту глубину. Уйдёшь выше, и её разорвёт изнутри."
+note_3_title,Camera,Камера
+note_3_1,"Red button. One press, one picture on the big screen. The camera is in the bow, it looks where you are going. It doesn't show films.","Красная кнопка. Одно нажатие, один снимок на большом экране. Камера на носу, смотрит туда, куда идёшь. Кино она не показывает."
+note_3_2,The little windows are for the soul. You can't steer by them.,Окошки для души. По ним не порулишь.
+note_4_title,Echo and lamp,Эхо и фара
+note_4_1,"Lamp: short, but honest. They don't come to light. We checked on ourselves.","Фара: недалеко, зато честно. На свет они не идут. Проверено на себе."
+note_4_2,"Echo: rock on the left screen. If it clicks, that isn't rock. Faster clicks mean closer.","Эхо: на левом экране скалы. Если щёлкает, это не скала. Чем чаще, тем ближе."
+note_5_title,Shock and decoy,Разряд и приманка
+note_5_1,Lightning: a jolt through the hull. For whatever has stuck to you. Costs a lot of battery.,"Молния: разряд по обшивке. Для тех, кто прилип. Съедает много батареи."
+note_5_2,"Waves: a hot float, they chase it instead of you. The tube is ready, the drawing isn't. Somebody before us must have made one. Look in the boxes.","Волны: горячий поплавок, гонятся за ним, а не за тобой. Труба готова, чертежа нет. Кто-то до нас его точно сделал. Ищи в ящиках."
+note_6_title,Arm and lock,Рука и шлюз
+note_6_1,"Button on the left wakes the arm. Arrows move it. Out, in. The last one is the grip.","Левая кнопка включает руку. Стрелки двигают. Дальше, ближе. Последняя сжимает."
+note_6_2,"Bring the box to the hull, the lock takes it. Then the red door behind you. Take the box, put it in the rack, under its own number.","Поднеси ящик к корпусу, шлюз заберёт. Потом красная дверца за спиной. Возьми ящик и поставь в стойку, под его номер."
+note_7_title,Reactor,Реактор
+note_7_1,"One is slow and cool. Two is for work. Three is fast, and everybody will know about it.","Один: медленно и прохладно. Два: рабочий ход. Три: быстро, и об этом узнают все."
+note_7_2,"She cools slowly. Lever down before you need it, not when.","Остывает долго. Опускай рычаг заранее, а не когда уже надо."
+note_7_3,"If the lights go out, it's the fuse. Opposite wall. Push it back in.","Если погас свет, выбило предохранитель. Стена напротив. Вставь обратно."
+note_8_title,Chart,Карта
+note_8_1,"A cross is where a boat went silent. The near ones are recent, the far ones are old. Go in order.","Крест это место, где лодка замолчала. Ближние недавние, дальние старые. Иди по порядку."
+note_8_2,Circles are quiet places. You can sleep there.,Кружки это тихие места. Там можно спать.
+note_8_3,Our cross isn't here. Let's keep it that way.,Нашего креста тут нет. Пусть так и будет.
+fin_bomb_ready_1,"Boat 19, reactor: ready. Waiting for a charge.","Лодка 19, реактор: готов. Ждёт разряда."
+fin_bomb_lit_1,"Boat 19, reactor: 300 degrees. 600. No pumps.","Лодка 19, реактор: 300 градусов. 600. Насосов нет."
+fin_bomb_lit_2,Leave.,Уходи.
+fin_brooder_comes_1,The heart is beating faster.,Сердце бьётся чаще.
+fin_brooder_comes_2,It is passing us. It is not looking for us.,Оно идёт мимо. Оно ищет не нас.
+fin_blast_1,Boat 19: no signal.,Лодка 19: нет сигнала.
+fin_silence_1,Reactor stopped by the shock wave. It will not restart.,Реактор остановлен ударной волной. Больше не запустится.
+fin_silence_2,Battery: 15 percent. The gap is empty.,Батарея: 15 процентов. Проход пуст.
+fin_gate_1,Warm water from the gap. Eggs along the walls.,Из щели идёт тёплая вода. Вдоль стен яйца.
+fin_rubicon_mid_1,Heartbeat behind us. Slow. It is coming home.,Позади сердце. Медленное. Оно возвращается домой.
+fin_rubicon_mid_2,Battery: 7 percent.,Батарея: 7 процентов.
+fin_lake_1,Pressure is falling. The rock holds the ocean here.,Давление падает. Здесь океан держит скала.
+fin_lake_2,Above the water: gas. Oxygen: enough.,Над водой газ. Кислорода достаточно.
+fin_buoy_1,Pull it once. It knows the rest.,Потяни один раз. Дальше он сам.
+fin_signal_1,Buoy in the shaft. A hundred kilometres of water.,Буй в шахте. Сто километров воды.
+fin_signal_2,Ice. Drilling.,Лёд. Бурит.
+fin_signal_3,Signal sent. We can't hear the answer from here.,Сигнал отправлен. Ответа отсюда не услышать.
+fin_signal_4,There was a tape behind the buoy.,За буем лежала кассета.
+fin_signal_5,"If you're hearing this, the tube is empty. Good.","Если ты это слышишь, труба пустая. Хорошо."
+fin_signal_6,"Two men in a boat. One says, there's water under our feet. And the other one says: quiet. Or everybody will want some.",Двое в лодке. Один говорит: у нас вода под ногами. А второй ему: тише. А то все захотят.

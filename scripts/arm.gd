@@ -1,7 +1,6 @@
 class_name Arm
 extends Node3D
-## Манипулятор под носом лодки. Наводится взглядом, вытягивается W и S,
-## левая кнопка мыши режет крышки и сжимает клешню.
+## Железная рука под носом лодки. Кнопки её пульта передаёт game.gd: move и squeeze.
 
 signal took(id: String) ## чёрный ящик у нас
 signal sparked
@@ -10,16 +9,21 @@ signal unsealed ## крышка срезана
 
 const NEAR := 7.9 ## вылет сложенной и вытянутой стрелы, по модели
 const FAR := 12.5
-const GRIP := 1.7 ## с какого расстояния клешня достаёт
+const GRIP := 1.5 ## с какого расстояния клешня достаёт
+const SWING := 0.32 ## рад/с, поворот руки
+const STRETCH := 1.3 ## м/с, вылет
 const CALL := 34.0 ## как далеко от ящика можно начать работу
 const STAND := 19.0 ## на таком расстоянии от ящика встаёт лодка
 
 @export var boat: Boat
 
 var target: BlackBox
+var move := Vector3.ZERO ## какие кнопки держат: x вправо, y вверх, z вперёд
+var squeeze := false ## держат кнопку захвата
 var working := false
 var cutting := 0.0 ## готовность текущего реза, для полоски
 
+var _aim := Vector2.ZERO ## поворот вбок и наклон руки, рад
 var _reach := NEAR
 var _tip := Vector3.ZERO ## клешня в координатах мира
 var _held: BlackBox
@@ -62,9 +66,9 @@ func start(box: BlackBox) -> void:
 	working = true
 	visible = true
 	_reach = NEAR
+	_aim = Vector2(0.0, 0.05)
 	_late = 0.0
-	boat.look_from(0)
-	boat.cruise = false
+	boat.watch("ArmView", true)
 	boat.dock = _best_stand(box)
 	boat.dock_at = box.global_position
 	_tip = _root() - boat.basis.z * NEAR
@@ -114,7 +118,10 @@ func stop() -> void:
 	visible = false
 	target = null
 	cutting = 0.0
+	move = Vector3.ZERO
+	squeeze = false
 	boat.dock = Vector3.INF
+	boat.watch("ArmView", false)
 
 
 ## Прервать работу в любой момент: ящик возвращается на дно.
@@ -134,33 +141,38 @@ func _process(delta: float) -> void:
 		_bring_home(delta)
 		return
 	_late = _late + delta if boat.position.distance_to(boat.dock) > 3.0 else 0.0
-	if _late > 14.0:
+	if _late > 25.0:
 		stop()
 		blocked.emit()
 		return
-	var eye := boat.camera.global_position
-	var ray := -boat.camera.global_basis.z
-	if boat.piloted:
-		_reach = clampf(_reach + Input.get_axis("back", "forward") * delta * 5.0, NEAR, FAR)
+	_aim.x = clampf(_aim.x + move.x * SWING * delta, -0.9, 0.9)
+	_aim.y = clampf(_aim.y + move.y * SWING * delta, -1.1, 0.5)
+	_reach = clampf(_reach + move.z * STRETCH * delta, NEAR, FAR)
+	var way := Basis.from_euler(Vector3(_aim.y, -_aim.x, 0)) * Vector3.FORWARD
 	var t := Time.get_ticks_msec() * 0.001
-	var sway := Vector3(sin(t * 1.1), sin(t * 1.7) * 0.6, cos(t * 0.9)) * 0.22 # течение
-	_tip = _tip.lerp(eye + ray * _reach + sway, minf(delta * 3.0, 1.0))
+	var sway := Vector3(sin(t * 0.9), sin(t * 1.3) * 0.6, cos(t * 0.7)) * 0.1 # течение
+	_tip = _tip.lerp(_root() + boat.basis * way * _reach + sway, minf(delta * 2.5, 1.0))
 	_tip.y = maxf(_tip.y, Map.floor_at(_tip.x, _tip.z) + 0.3)
-	var gap := gap_to_box()
 	cutting = 0.0
-	if boat.piloted and gap < GRIP and Input.is_action_pressed("photo") and _busy == 0.0:
+	if squeeze and gap_to_box() < GRIP and _busy == 0.0:
 		if target.seals > 0:
 			cutting = target.cut(delta)
 			boat.loud = maxf(boat.loud, 2.0) # пила слышна далеко
 			if randf() < delta * 14.0:
 				sparked.emit()
 			if cutting == 1.0:
-				_busy = 0.5
+				_busy = 0.8
 				unsealed.emit()
 		else:
 			_held = target
 			_held.remove_from_group("boxes")
-	_pose(0.1 if Input.is_action_pressed("photo") else 0.6)
+	_pose(0.1 if squeeze else 0.6)
+	_film()
+
+
+## Стоит ли лодка на месте, чтобы можно было работать.
+func ready_to_work() -> bool:
+	return working and boat.position.distance_to(boat.dock) < 1.0
 
 
 func gap_to_box() -> float:
@@ -169,9 +181,10 @@ func gap_to_box() -> float:
 
 ## Клешня с ящиком возвращается к шлюзу под носом.
 func _bring_home(delta: float) -> void:
-	_tip = _tip.move_toward(_root() - boat.basis.z * NEAR + boat.basis.y, delta * 4.0)
+	_tip = _tip.move_toward(_root() - boat.basis.z * NEAR + boat.basis.y, delta * 2.2)
 	_held.global_position = _tip - Vector3.UP * 0.4
 	_pose(0.15)
+	_film()
 	if _tip.distance_to(_root()) < NEAR + 0.6:
 		var id := _held.id
 		_held.queue_free()
@@ -193,3 +206,10 @@ func _pose(open: float) -> void:
 	_claw_a.rotation.z = open
 	_claw_b.rotation.z = -open
 	_work_light.global_position = _tip + Vector3.UP * 1.5
+
+
+## Камера руки висит над её корнем и поворачивается за клешнёй.
+func _film() -> void:
+	var from := boat.to_global(Vector3(-0.2, 0.7, -9.4))
+	var look := from.lerp(_tip, 0.9) + Vector3.UP * 0.2
+	boat.arm_camera.global_transform = Transform3D(Basis.looking_at(look - from), from)

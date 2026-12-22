@@ -1,34 +1,20 @@
 {
  "boxes": [
   {
-   "n": 19,
-   "wreck": "boat19",
-   "lines": [
-    {
-     "who": "vance",
-     "text": "box_19_1"
-    },
-    {
-     "who": "vance",
-     "text": "box_19_2"
-    },
-    {
-     "who": "vance",
-     "text": "box_19_3"
-    }
-   ]
-  },
-  {
    "n": 18,
    "wreck": "boat18",
    "lines": [
     {
-     "who": "log",
+     "who": "vance",
      "text": "box_18_1"
     },
     {
-     "who": "log",
+     "who": "vance",
      "text": "box_18_2"
+    },
+    {
+     "who": "vance",
+     "text": "box_18_3"
     }
    ]
   },
@@ -109,6 +95,10 @@
     {
      "who": "log",
      "text": "box_12_1"
+    },
+    {
+     "who": "log",
+     "text": "box_12_2"
     }
    ]
   },
@@ -133,6 +123,10 @@
     {
      "who": "log",
      "text": "box_10_1"
+    },
+    {
+     "who": "log",
+     "text": "box_10_2"
     }
    ]
   },
@@ -143,6 +137,10 @@
     {
      "who": "log",
      "text": "box_09_1"
+    },
+    {
+     "who": "log",
+     "text": "box_09_2"
     }
    ]
   },
@@ -181,6 +179,10 @@
     {
      "who": "log",
      "text": "box_06_1"
+    },
+    {
+     "who": "log",
+     "text": "box_06_2"
     }
    ]
   },
@@ -241,6 +243,10 @@
     {
      "who": "log",
      "text": "box_02_2"
+    },
+    {
+     "who": "log",
+     "text": "box_02_3"
     }
    ]
   },
@@ -265,6 +271,40 @@
      "text": "box_01_4"
     }
    ]
+  },
+  {
+   "n": 19,
+   "wreck": "boat19",
+   "lines": [
+    {
+     "who": "brooks",
+     "text": "box_19_1"
+    },
+    {
+     "who": "cole",
+     "text": "box_19_2"
+    },
+    {
+     "who": "brooks",
+     "text": "box_19_3"
+    },
+    {
+     "who": "cole",
+     "text": "box_19_4"
+    },
+    {
+     "who": "cole",
+     "text": "box_19_5"
+    },
+    {
+     "who": "brooks",
+     "text": "box_19_6"
+    },
+    {
+     "who": "cole",
+     "text": "box_19_7"
+    }
+   ]
   }
  ],
  "tapes": [
@@ -287,11 +327,29 @@
    ]
   },
   {
+   "pocket": "k",
+   "lines": [
+    {
+     "who": "vance",
+     "text": "tape_k_1"
+    }
+   ]
+  },
+  {
    "pocket": "v",
    "lines": [
     {
      "who": "vance",
      "text": "tape_v_1"
+    }
+   ]
+  },
+  {
+   "pocket": "zh",
+   "lines": [
+    {
+     "who": "vance",
+     "text": "tape_zh_1"
     }
    ]
   },
@@ -318,15 +376,6 @@
    ]
   },
   {
-   "pocket": "zh",
-   "lines": [
-    {
-     "who": "vance",
-     "text": "tape_zh_1"
-    }
-   ]
-  },
-  {
    "pocket": "z",
    "lines": [
     {
@@ -336,20 +385,181 @@
    ]
   },
   {
-   "pocket": "e",
-   "lines": [
-    {
-     "who": "vance",
-     "text": "tape_e_1"
-    }
-   ]
-  },
-  {
    "pocket": "i",
    "lines": [
     {
      "who": "vance",
      "text": "tape_i_1"
+    }
+   ]
+  },
+  {
+   "pocket": "e",
+   "lines": [
+    {
+     "who": "vance",
+     "text": "tape_e_1"
+    },
+    {
+     "who": "vance",
+     "text": "tape_e_2"
+    }
+   ]
+  }
+ ],
+ "cassettes": [
+  {
+   "after": 18,
+   "lines": [
+    {
+     "who": "cole",
+     "text": "cass_18_1"
+    },
+    {
+     "who": "brooks",
+     "text": "cass_18_2"
+    },
+    {
+     "who": "cole",
+     "text": "cass_18_3"
+    },
+    {
+     "who": "cole",
+     "text": "cass_18_4"
+    }
+   ]
+  },
+  {
+   "after": 16,
+   "lines": [
+    {
+     "who": "brooks",
+     "text": "cass_16_1"
+    },
+    {
+     "who": "brooks",
+     "text": "cass_16_2"
+    }
+   ]
+  },
+  {
+   "after": 14,
+   "lines": [
+    {
+     "who": "cole",
+     "text": "cass_14_1"
+    },
+    {
+     "who": "cole",
+     "text": "cass_14_2"
+    }
+   ]
+  },
+  {
+   "after": 12,
+   "lines": [
+    {
+     "who": "brooks",
+     "text": "cass_12_1"
+    },
+    {
+     "who": "brooks",
+     "text": "cass_12_2"
+    }
+   ]
+  },
+  {
+   "after": 10,
+   "lines": [
+    {
+     "who": "cole",
+     "text": "cass_10_1"
+    },
+    {
+     "who": "cole",
+     "text": "cass_10_2"
+    }
+   ]
+  },
+  {
+   "after": 8,
+   "lines": [
+    {
+     "who": "brooks",
+     "text": "cass_08_1"
+    },
+    {
+     "who": "brooks",
+     "text": "cass_08_2"
+    },
+    {
+     "who": "brooks",
+     "text": "cass_08_3"
+    }
+   ]
+  },
+  {
+   "after": 6,
+   "lines": [
+    {
+     "who": "cole",
+     "text": "cass_06_1"
+    },
+    {
+     "who": "cole",
+     "text": "cass_06_2"
+    }
+   ]
+  },
+  {
+   "after": 4,
+   "lines": [
+    {
+     "who": "brooks",
+     "text": "cass_04_1"
+    },
+    {
+     "who": "cole",
+     "text": "cass_04_2"
+    }
+   ]
+  },
+  {
+   "after": 3,
+   "lines": [
+    {
+     "who": "cole",
+     "text": "cass_03_1"
+    }
+   ]
+  },
+  {
+   "after": 2,
+   "lines": [
+    {
+     "who": "brooks",
+     "text": "cass_02_1"
+    },
+    {
+     "who": "brooks",
+     "text": "cass_02_2"
+    }
+   ]
+  },
+  {
+   "after": 1,
+   "lines": [
+    {
+     "who": "cole",
+     "text": "cass_01_1"
+    },
+    {
+     "who": "cole",
+     "text": "cass_01_2"
+    },
+    {
+     "who": "cole",
+     "text": "cass_01_3"
     }
    ]
   }

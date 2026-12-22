@@ -6,11 +6,11 @@ const CHUNK := 60.0
 const SIGHT := 170.0
 
 @export var boat: Boat
-@export var ice: Material
 @export var smoke: Material
 @export var water: Material ## гладь озера в Кармане
 
 var pockets: Array[Dictionary] = []
+var wrecks := {} ## id обломка -> модель
 var _growth := {} # клетка карты -> узел с кораллами
 var _sizes := {} # модель -> габариты
 
@@ -77,7 +77,6 @@ func _grow(cell: Vector2i) -> void:
 	add_child(patch)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(cell)
-	_hang(patch, cell, rng)
 	for attempt in 7:
 		var x := (cell.x + rng.randf()) * CHUNK
 		var z := (cell.y + rng.randf()) * CHUNK
@@ -91,38 +90,6 @@ func _grow(cell: Vector2i) -> void:
 			if roll < 0:
 				_plant(patch, plant.model, Vector3(x, Map.floor_at(x, z), z), turn, grow)
 				break
-
-
-## Сосульки и ледяной сад на потолке.
-func _hang(patch: Node3D, cell: Vector2i, rng: RandomNumberGenerator) -> void:
-	for attempt in 5:
-		var x := (cell.x + rng.randf()) * CHUNK
-		var z := (cell.y + rng.randf()) * CHUNK
-		var long := rng.randf_range(4.0, 15.0)
-		var roll := rng.randf()
-		if x < 0 or z < 0 or x > Map.data.width or z > Map.data.depth or _taken(x, z):
-			continue
-		var top := Map.ice_at(x, z)
-		if roll < 0.22:
-			var garden := _model("sad")
-			garden.scale = Vector3.ONE * rng.randf_range(1.2, 2.2)
-			garden.rotation.y = rng.randf() * TAU
-			garden.position = Vector3(x, top - 1.5 * garden.scale.x, z)
-			patch.add_child(garden)
-		else:
-			long = minf(long, (top - Map.floor_at(x, z)) * 0.4)
-			var cone := CylinderMesh.new()
-			cone.top_radius = long * 0.22
-			cone.bottom_radius = 0.0
-			cone.height = long
-			cone.radial_segments = 6
-			cone.rings = 2
-			var spike := MeshInstance3D.new()
-			spike.mesh = cone
-			spike.material_override = ice
-			spike.position = Vector3(x, top - long * 0.42, z)
-			spike.rotation = Vector3(rng.randf_range(-0.12, 0.12), rng.randf() * TAU, 0)
-			patch.add_child(spike)
 
 
 ## Столб чёрного дыма над курильщиком.
@@ -181,7 +148,7 @@ func _dress_lake() -> void:
 		_stand("lake_hydrate", Map.on_floor({ x = middle.x - 10.0 + cos(angle) * 30.0, z = middle.z + sin(angle) * 34.0 }, 1.0), 1.6)
 	for i in 9:
 		var spot := Vector2.from_angle(i * 2.4) * (12.0 + i * 5.5)
-		var roof := Map.ice_at(middle.x + spot.x, middle.z + spot.y)
+		var roof := Map.roof_at(middle.x + spot.x, middle.z + spot.y)
 		_stand("lake_ice", Vector3(middle.x + spot.x, roof - 1.0, middle.z + spot.y), 1.4)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 20
@@ -265,6 +232,7 @@ func _place_wreck(wreck: Dictionary) -> void:
 		model.scale = Vector3.ONE
 		model.position = Map.on_floor(wreck, 2.6)
 	add_child(model)
+	wrecks[wreck.id] = model
 	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D"):
 		if mesh.name.contains("hull") or mesh.name.contains("rust"):
 			mesh.create_trimesh_collision()

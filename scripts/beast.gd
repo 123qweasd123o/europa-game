@@ -5,7 +5,18 @@ extends Node3D
 ## walk бродит по дну, drift и school плавают рядом с домом.
 
 const ACTIVE := 260.0 ## дальше этого от лодки животное спит
+const SEEN := 105.0 ## дальше муть, поэтому его не рисуем и клипы не играем. Для великанов втрое больше
+const PACE := 0.5 ## лодка медленная, поэтому и животные не спешат
+## Изгиб поверх клипа: ось из beast.gdshaderinc, сила, сколько волн на теле, скорость волны.
+const BEND := {
+	zev = [0, 0.25, 0.75, 2.2], petlya = [0, 0.47, 1.0, 5.0], viselnik = [2, 0.20, 0.7, 1.3], zhilec = [1, 0.11, 0.6, 1.2],
+	sachok = [2, 0.17, 0.6, 0.9], hodulya = [2, 0.04, 0.5, 1.4], chistilshchik = [0, 0.12, 0.9, 1.6], kochegar = [0, 0.15, 0.6, 0.7],
+	skrebun = [0, 0.10, 0.9, 2.4], hvat = [0, 0.25, 0.9, 3.2], plasch = [1, 0.25, 0.8, 1.7], grebnevik = [2, 0.15, 0.7, 1.4],
+	kupol = [2, 0.25, 0.8, 1.2], fonariki = [2, 0.23, 0.7, 1.5], iney = [2, 0.20, 0.8, 1.1], pancirnik = [0, 0.07, 0.7, 1.2],
+	ulitka = [0, 0.10, 0.8, 0.7], rachki = [1, 0.40, 0.8, 7.0],
+}
 
+static var _skins := {} ## материал модели -> такой же, но с изгибом
 var id: String
 var mode: String
 var stuck := false ## присосалось к лодке
@@ -16,12 +27,15 @@ var _home: Vector3
 var _target: Vector3
 var _height: float
 var _foot := 0.0
-var _top := 1.0 ## сколько тела выше и ниже середины, чтобы не лезть в лёд и дно
+var _top := 1.0 ## сколько тела выше и ниже середины, чтобы не лезть в свод и дно
 var _belly := 1.0
 var _rest := 0.0 ## сколько секунд ещё не нападает
 var _stick_at: Vector3
 var _hunting := false
 var _away := Vector3.INF
+var _wave := randf() * TAU ## где сейчас волна на теле
+var _curve := 0.0
+var _parts: Array[MeshInstance3D] = []
 var _players: Array[AnimationPlayer] = []
 
 
@@ -42,6 +56,7 @@ func setup(kind: String, stats: Dictionary, group: Dictionary, boat: Boat, rng: 
 			_top = box.end.y
 			_belly = -box.position.y
 			_foot = _belly
+		_soften(model)
 		_players.append_array(model.find_children("*", "AnimationPlayer", true, false))
 	var angle := rng.randf() * TAU
 	var far: float = sqrt(rng.randf()) * group.spread
@@ -52,25 +67,47 @@ func setup(kind: String, stats: Dictionary, group: Dictionary, boat: Boat, rng: 
 	visible = false
 
 
+## Только модель для заставки: само не плавает, никого не ищет.
+func pose(kind: String) -> void:
+	id = kind
+	_stats = { speed = 1.0 }
+	var model: Node3D = load("res://models/%s.glb" % kind).instantiate()
+	model.rotation.y = -PI / 2
+	add_child(model)
+	_soften(model)
+	_players.append_array(model.find_children("*", "AnimationPlayer", true, false))
+
+
+func sway(delta: float) -> void:
+	_flex(delta)
+
+
 func _ready() -> void:
-	add_to_group("beasts")
+	if _boat:
+		add_to_group("beasts")
+	else:
+		set_physics_process(false)
 	_play("idle" if _stats.speed == 0 else "move")
 	for player in _players:
 		player.seek(randf() * 2.0)
+		player.active = visible # пока далеко, клип не играет
 
 
 func _physics_process(delta: float) -> void:
 	var gap := global_position.distance_to(_boat.global_position)
 	var awake := gap < ACTIVE
-	if awake != visible:
-		visible = awake
+	var near := gap < SEEN * (3.0 if id == "kochegar" else 1.0)
+	if near != visible:
+		visible = near
 		for player in _players:
-			player.active = awake
+			player.active = near
 	if not awake:
 		if position != _home:
 			position = _home
 			_hunting = false
 		return
+	if near:
+		_flex(delta)
 	_rest = maxf(_rest - delta, 0.0)
 	if _away != Vector3.INF:
 		_swim(_away, 26.0, delta)
@@ -86,6 +123,40 @@ func _physics_process(delta: float) -> void:
 		"hunt": _hunt(delta, gap)
 		"ambush", "net": _wait(delta, gap)
 		_: _wander(delta, gap)
+
+
+## Меняет материалы модели на гибкие. Одинаковые животные делят их между собой.
+func _soften(model: Node3D) -> void:
+	var bend: Array = BEND[id]
+	var body := Map.bounds(model)
+	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		var plain := mesh.mesh.surface_get_material(0) as StandardMaterial3D
+		if not _skins.has(plain):
+			var soft := ShaderMaterial.new()
+			var glass := plain.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED
+			soft.shader = load("res://shaders/beast_glass.gdshader" if glass else "res://shaders/beast.gdshader")
+			soft.set_shader_parameter("skin", plain.albedo_texture)
+			soft.set_shader_parameter("colour", plain.albedo_color)
+			if plain.emission_enabled:
+				soft.set_shader_parameter("shine", plain.emission_texture)
+				soft.set_shader_parameter("shine_power", plain.emission_energy_multiplier)
+			soft.set_shader_parameter("axis", bend[0])
+			soft.set_shader_parameter("amount", bend[1])
+			soft.set_shader_parameter("waves", bend[2])
+			soft.set_shader_parameter("half_length", maxf(-body.position.y, 0.5) if bend[0] == 2 else body.size.x * 0.5)
+			_skins[plain] = soft
+		mesh.set_surface_override_material(0, _skins[plain])
+		mesh.extra_cull_margin = body.size.length() * 0.3
+		_parts.append(mesh)
+
+
+## Волна по телу бежит всё время, на охоте чаще. Каждая рыбка в стае сдвинута по-своему.
+func _flex(delta: float) -> void:
+	_wave = fmod(_wave + delta * BEND[id][3] * (1.8 if _hunting or _away != Vector3.INF else 1.0), TAU * 100.0)
+	_curve = lerpf(_curve, 0.0, minf(delta * 0.8, 1.0))
+	for i in _parts.size():
+		_parts[i].set_instance_shader_parameter("beat", _wave + (floorf(i / 5.0) * 1.7 if mode == "school" else 0.0))
+		_parts[i].set_instance_shader_parameter("curve", _curve)
 
 
 ## Может ли это животное навредить лодке.
@@ -107,6 +178,11 @@ func chase_away(point: Vector3) -> void:
 	stuck = false
 	_hunting = false
 	_away = point
+
+
+func go_home() -> void:
+	_away = Vector3.INF
+	position = _home
 
 
 ## Удар током: отпускает лодку и на время уходит.
@@ -204,13 +280,18 @@ func _swim(to: Vector3, speed: float, delta: float) -> void:
 	var level := Vector3(way.x, 0.0 if _height == 0.0 else clampf(way.y, -0.6 * way.length(), 0.6 * way.length()), way.z)
 	if level.length() > 0.1:
 		var facing := Basis.looking_at(level.normalized())
-		basis = basis.orthonormalized().slerp(facing, minf(delta * 1.2, 1.0))
-	position += way.normalized() * speed * delta
+		var side := basis.x.dot(level.normalized()) # куда поворачиваем: туда же выгибается тело
+		_curve = lerpf(_curve, clampf(side * 1.4, -1.1, 1.1), minf(delta * 1.5, 1.0))
+		basis = basis.orthonormalized().slerp(facing, minf(delta * 0.8, 1.0))
+	# Плывёт рывками, в такт волне, и только туда, куда повёрнут.
+	var stroke := 0.75 + 0.5 * maxf(sin(_wave), 0.0)
+	var ahead := way.normalized().lerp(-basis.z, 0.0 if _height == 0.0 else 0.6)
+	position += ahead * speed * PACE * stroke * delta
 	var ground := Map.floor_at(position.x, position.z)
 	if _height == 0.0:
 		position.y = ground + _foot
 	else:
-		position.y = maxf(minf(position.y, Map.ice_at(position.x, position.z) - _top), ground + minf(3.0, _belly))
+		position.y = maxf(minf(position.y, Map.roof_at(position.x, position.z) - _top), ground + minf(3.0, _belly))
 
 
 func _settle(point: Vector3) -> Vector3:
@@ -220,7 +301,7 @@ func _settle(point: Vector3) -> Vector3:
 	if _height == 0.0:
 		point.y = ground + _foot
 	else:
-		point.y = maxf(minf(ground + _height, Map.ice_at(point.x, point.z) - _top), ground + _belly * 0.6)
+		point.y = maxf(minf(ground + _height, Map.roof_at(point.x, point.z) - _top), ground + _belly * 0.6)
 	return point
 
 

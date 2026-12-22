@@ -7,7 +7,7 @@ const RATE := 22050
 const HEARING := 160.0 ## с какого расстояния слышны щелчки хищника
 
 @export var boat: Boat
-@export var echo: Echo
+@export var inside: Interior
 
 var _hum: AudioStreamPlayer
 var _water: AudioStreamPlayer
@@ -17,6 +17,8 @@ var _once := {}
 var _next_click := 1.0
 var _next_creak := 12.0
 var _next_beat := 0.0
+var _next_beep := 0.0
+var _silence := {} ## звук -> его обычная громкость
 
 
 func _ready() -> void:
@@ -45,7 +47,14 @@ func _ready() -> void:
 		return (sin(TAU * 520 * t) + (sin(TAU * 780 * t) if t > 0.14 else 0.0)) * 0.5 * exp(-t * 5))
 	_add("step", 0.12, -20.0, func(t: float) -> float:
 		return (randf_range(-0.5, 0.5) + sin(TAU * 95 * t)) * exp(-t * 45))
-	_add("letter", 0.03, -26.0, func(t: float) -> float: return signf(sin(TAU * 190 * t)) * 0.6 * exp(-t * 70))
+	_add("button", 0.09, -10.0, func(t: float) -> float:
+		return (randf_range(-0.5, 0.5) + sin(TAU * 240 * t)) * exp(-t * 70))
+	_add("beep", 0.09, -24.0, func(t: float) -> float: return signf(sin(TAU * 880 * t)) * 0.5 * exp(-t * 12))
+	_add("paper", 0.35, -16.0, func(t: float) -> float: return randf_range(-1, 1) * sin(PI * t / 0.35) * (0.4 + 0.6 * sin(t * 60)))
+	_add("tape", 1.1, -14.0, func(t: float) -> float:
+		return (randf_range(-0.3, 0.3) + (sin(TAU * 160 * t) if t < 0.06 else 0.0)) * (1.0 if t < 0.1 else 0.35) * (1.1 - t))
+	_add("heart", 1.4, 0.0, func(t: float) -> float:
+		return clampf(sin(TAU * 34 * t) * (exp(-t * 7) + (0.8 * exp(-(t - 0.42) * 7) if t > 0.42 else 0.0)) * 1.5, -1, 1))
 	_add("screen", 0.6, -18.0, func(t: float) -> float:
 		return (randf_range(-0.4, 0.4) * exp(-t * 14) + 0.3 * sin(TAU * (200 + 2400 * t) * t)) * exp(-t * 6))
 	_add("beat", 0.4, -8.0, func(t: float) -> float:
@@ -70,9 +79,18 @@ func play(id: String, spread := 0.1) -> void:
 		_once[id].play()
 
 
+## Тот же звук, но издалека: чем дальше, тем тише.
+func play_at(id: String, distance: float, hearing: float) -> void:
+	if not _silence.has(id):
+		_silence[id] = _once[id].volume_db
+	if distance < hearing:
+		_once[id].volume_db = _silence[id] - 34.0 * distance / hearing
+		play(id, 0.03)
+
+
 func _process(delta: float) -> void:
 	_hum.pitch_scale = 0.8 + boat.heat * 0.2 + boat.velocity.length() * 0.02
-	_hum.volume_db = -30.0 if boat.battery == 0.0 else -18.0 + boat.heat * 2.0
+	_hum.volume_db = -34.0 if boat.adrift or boat.battery == 0.0 else -18.0 + boat.heat * 2.0
 	_water.volume_db = -17.0 + boat.velocity.length() * 0.7
 	_hiss.volume_db = -60.0 if boat.leaks == 0 else -22.0 + boat.leaks * 3.0
 	var closest: Beast = null
@@ -87,6 +105,7 @@ func _process(delta: float) -> void:
 				closest = beast
 	_dread.volume_db = move_toward(_dread.volume_db, -10.0 if chased else -60.0, delta * (30.0 if chased else 8.0))
 	_clicks(delta, closest, 1.0 - gap / HEARING)
+	_beeps(delta)
 	_next_creak -= delta
 	if _next_creak < 0.0:
 		_next_creak = randf_range(14.0, 40.0)
@@ -95,6 +114,17 @@ func _process(delta: float) -> void:
 	if _next_beat < 0.0 and boat.hull < 35.0 and boat.hull > 0.0:
 		_next_beat = lerpf(0.55, 1.0, boat.hull / 35.0)
 		play("beat", 0.02)
+
+
+## Датчики стен пищат, чем ближе камень, тем чаще.
+func _beeps(delta: float) -> void:
+	_next_beep -= delta
+	var near: float = boat.walls.slice(0, 4).min()
+	near = minf(near, boat.walls[4] * 2.0)
+	if _next_beep > 0.0 or near > 0.75 or not inside.powered() or boat.dock != Vector3.INF or boat.hidden:
+		return
+	_next_beep = lerpf(0.16, 1.5, near)
+	play("beep", 0.0)
 
 
 ## Хищники щёлкают: чем ближе, тем чаще, громче и тем лучше видно на эхо-экране.
@@ -106,7 +136,7 @@ func _clicks(delta: float, beast: Beast, near: float) -> void:
 	if beast:
 		_once.click.volume_db = lerpf(-34.0, -8.0, near)
 		play("click", 0.03)
-		echo.wave(beast.global_position, 0.25 + near * 0.6)
+		inside.echo.wave(beast.global_position, 0.25 + near * 0.6)
 		_next_click = lerpf(1.8, 0.1, near)
 
 

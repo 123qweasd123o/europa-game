@@ -4,18 +4,21 @@ extends Node
 
 const HEIGHT := 119.7 ## метров от самой низкой точки дна до самой высокой
 
-const COARSE := 60.0 ## шаг грубой сетки, по которой считается лёд
-## Сколько метров воды между дном и льдом в каждой зоне, от Полюса до Сердца.
-const WATER: Array[float] = [34.0, 42.0, 60.0, 46.0, 48.0, 120.0]
+const DEEP := 98400.0 ## глубина у самой низкой точки дна: над ней сто километров воды и лёд
+const COARSE := 60.0 ## шаг грубой сетки, по которой считается опасная высота
+## Насколько можно подняться над дном в каждой зоне, от Полюса до Сердца.
+## Лодка построена под давление дна, выше её раздует изнутри.
+const RISE: Array[float] = [40.0, 48.0, 62.0, 50.0, 52.0, 90.0]
 
 ## Рубикон и озеро дорисованы кодом к востоку от карты высот.
 const GATE := Vector2(2400, 600) ## вход в Рубикон
 const LAKE := Vector2(2790, 600) ## середина озера в Кармане
 const END := 2880.0 ## восточный край мира
 const SURFACE := 84.0 ## высота воды в озере
+const NO_ROOF := 100000.0
 
 var data: Dictionary
-var _ice: PackedFloat32Array
+var _limit: PackedFloat32Array
 var _columns: int
 var _rows: int
 var _rough := FastNoiseLite.new()
@@ -31,7 +34,7 @@ func _enter_tree() -> void:
 	_bytes = image.get_data()
 	_w = image.get_width()
 	_h = image.get_height()
-	_freeze()
+	_measure()
 
 
 ## Высота дна в метрах в точке мира.
@@ -52,12 +55,16 @@ func _sea_floor(x: float, z: float) -> float:
 	return lerpf(lerpf(_raw(i, j), _raw(i + 1, j), fu), lerpf(_raw(i, j + 1), _raw(i + 1, j + 1), fu), fv)
 
 
-## Высота льда над головой. Лёд идёт над дном и опускается вместе с ним.
-func ice_at(x: float, z: float) -> float:
-	var passed := smoothstep(GATE.x - 70.0, GATE.x, x)
-	if passed == 0.0:
-		return _sea_ice(x, z)
-	return lerpf(_sea_ice(x, z), _passage_roof(x, z), passed)
+## Потолок над головой. В открытой воде его нет, каменный свод только в Рубиконе и над озером.
+func roof_at(x: float, z: float) -> float:
+	if x < GATE.x - 24.0:
+		return NO_ROOF
+	return lerpf(170.0, _passage_roof(x, z), smoothstep(GATE.x - 24.0, GATE.x - 4.0, x))
+
+
+## Выше этой высоты корпус начинает раздувать.
+func limit_at(x: float, z: float) -> float:
+	return _rise_limit(x, z) if x < GATE.x - 70.0 else NO_ROOF
 
 
 ## Середина Рубикона: проход петляет между скалами.
@@ -81,14 +88,14 @@ func _passage_roof(x: float, z: float) -> float:
 	return lerpf(77.0, dome, 1.0 - smoothstep(0.84, 0.97, out)) + _rough.get_noise_2d(x * 2.0, z * 2.0) * 3.0
 
 
-func _sea_ice(x: float, z: float) -> float:
+func _rise_limit(x: float, z: float) -> float:
 	var u := clampf(x / COARSE, 0.0, _columns - 1.001)
 	var v := clampf(z / COARSE, 0.0, _rows - 1.001)
 	var i := int(u)
 	var j := int(v)
 	var k := j * _columns + i
-	var smooth := lerpf(lerpf(_ice[k], _ice[k + 1], u - i), lerpf(_ice[k + _columns], _ice[k + _columns + 1], u - i), v - j)
-	return maxf(smooth + _rough.get_noise_2d(x, z) * 9.0, _sea_floor(x, z) + 22.0)
+	var smooth := lerpf(lerpf(_limit[k], _limit[k + 1], u - i), lerpf(_limit[k + _columns], _limit[k + _columns + 1], u - i), v - j)
+	return maxf(smooth, _sea_floor(x, z) + 26.0)
 
 
 func on_floor(spot: Dictionary, above := 0.0) -> Vector3:
@@ -106,7 +113,7 @@ func zone_at(x: float) -> Dictionary:
 	return data.zones[-1]
 
 
-func _freeze() -> void:
+func _measure() -> void:
 	_rough.frequency = 0.03
 	_columns = int(data.width / COARSE) + 2
 	_rows = int(data.depth / COARSE) + 2
@@ -124,14 +131,14 @@ func _freeze() -> void:
 			for a in range(-1, 2):
 				for b in range(-1, 2):
 					sum += tops[clampi(j + a, 0, _rows - 1) * _columns + clampi(i + b, 0, _columns - 1)]
-			_ice.append(sum / 9.0 + _water(i * COARSE))
+			_limit.append(sum / 9.0 + _rise(i * COARSE))
 
 
-## Плавный переход высоты воды между зонами.
-func _water(x: float) -> float:
-	var depth := WATER[0]
-	for i in range(1, WATER.size()):
-		depth = lerpf(depth, WATER[i], smoothstep(-70.0, 70.0, x - data.zones[i - 1].to))
+## Плавный переход опасной высоты между зонами.
+func _rise(x: float) -> float:
+	var depth := RISE[0]
+	for i in range(1, RISE.size()):
+		depth = lerpf(depth, RISE[i], smoothstep(-70.0, 70.0, x - data.zones[i - 1].to))
 	return depth
 
 

@@ -24,6 +24,23 @@
   "x": 2323.2,
   "z": 480
  },
+ "nest": {
+  "x": 2372,
+  "z": 600
+ },
+ "rift": {
+  "x": 2300,
+  "z": 430
+ },
+ "gate": {
+  "x": 2400,
+  "z": 600
+ },
+ "lake": {
+  "x": 2790,
+  "z": 600,
+  "y": 84
+ },
  "zones": [
   {
    "to": 336.00000000000006,
@@ -217,67 +234,29 @@
  ],
  "wrecks": [
   {
-   "id": "boat19",
-   "n": 19,
-   "era": "boat",
-   "model": "wreck_19",
-   "length": 18,
-   "x": 211,
-   "z": 480,
-   "turn": 1.571,
-   "radius": 26,
-   "name": "wreck_boat19",
-   "when": "wreck_boat19_when",
-   "lines": [
-    {
-     "who": "cole",
-     "text": "wreck_boat19_1"
-    },
-    {
-     "who": "brooks",
-     "text": "wreck_boat19_2"
-    },
-    {
-     "who": "brooks",
-     "text": "wreck_boat19_3"
-    }
-   ],
-   "box": {
-    "n": 19,
-    "kind": "bio",
-    "seals": 0,
-    "x": 223.8,
-    "z": 480.0
-   }
-  },
-  {
    "id": "boat18",
    "n": 18,
    "era": "boat",
    "model": "wreck_18",
    "length": 18,
-   "x": 372,
-   "z": 840,
-   "turn": 4.451,
+   "x": 211,
+   "z": 480,
+   "turn": 1.571,
    "radius": 26,
    "name": "wreck_boat18",
    "when": "wreck_boat18_when",
    "lines": [
     {
-     "who": "brooks",
+     "who": "log",
      "text": "wreck_boat18_1"
-    },
-    {
-     "who": "cole",
-     "text": "wreck_boat18_2"
     }
    ],
    "box": {
     "n": 18,
-    "kind": "eng",
-    "seals": 1,
-    "x": 359.6,
-    "z": 836.7
+    "kind": "bio",
+    "seals": 0,
+    "x": 223.8,
+    "z": 480.0
    }
   },
   {
@@ -286,28 +265,24 @@
    "era": "boat",
    "model": "wreck_17",
    "length": 18,
-   "x": 612,
-   "z": 936,
+   "x": 372,
+   "z": 840,
    "turn": 4.451,
    "radius": 26,
    "name": "wreck_boat17",
    "when": "wreck_boat17_when",
    "lines": [
     {
-     "who": "brooks",
+     "who": "log",
      "text": "wreck_boat17_1"
-    },
-    {
-     "who": "cole",
-     "text": "wreck_boat17_2"
     }
    ],
    "box": {
     "n": 17,
     "kind": "eng",
     "seals": 1,
-    "x": 599.6,
-    "z": 932.7
+    "x": 359.6,
+    "z": 836.7
    }
   },
   {
@@ -316,28 +291,24 @@
    "era": "boat",
    "model": "wreck_16",
    "length": 18,
-   "x": 492,
-   "z": 336,
-   "turn": 4.712,
+   "x": 612,
+   "z": 936,
+   "turn": 4.451,
    "radius": 26,
    "name": "wreck_boat16",
    "when": "wreck_boat16_when",
    "lines": [
     {
-     "who": "brooks",
+     "who": "log",
      "text": "wreck_boat16_1"
-    },
-    {
-     "who": "cole",
-     "text": "wreck_boat16_2"
     }
    ],
    "box": {
     "n": 16,
     "kind": "eng",
     "seals": 1,
-    "x": 479.2,
-    "z": 336.0
+    "x": 599.6,
+    "z": 932.7
    }
   },
   {
@@ -354,16 +325,8 @@
    "when": "wreck_boat15_when",
    "lines": [
     {
-     "who": "brooks",
+     "who": "log",
      "text": "wreck_boat15_1"
-    },
-    {
-     "who": "cole",
-     "text": "wreck_boat15_2"
-    },
-    {
-     "who": "brooks",
-     "text": "wreck_boat15_3"
     }
    ],
    "box": {
@@ -380,28 +343,24 @@
    "era": "boat",
    "model": "wreck_14",
    "length": 18,
-   "x": 700,
-   "z": 144,
-   "turn": 4.451,
+   "x": 492,
+   "z": 336,
+   "turn": 4.712,
    "radius": 26,
    "name": "wreck_boat14",
    "when": "wreck_boat14_when",
    "lines": [
     {
-     "who": "cole",
+     "who": "log",
      "text": "wreck_boat14_1"
-    },
-    {
-     "who": "brooks",
-     "text": "wreck_boat14_2"
     }
    ],
    "box": {
     "n": 14,
     "kind": "eng",
     "seals": 2,
-    "x": 687.6,
-    "z": 140.7
+    "x": 479.2,
+    "z": 336.0
    }
   },
   {
@@ -418,12 +377,8 @@
    "when": "wreck_ship13_when",
    "lines": [
     {
-     "who": "cole",
+     "who": "log",
      "text": "wreck_ship13_1"
-    },
-    {
-     "who": "brooks",
-     "text": "wreck_ship13_2"
     }
    ],
    "box": {
@@ -440,28 +395,24 @@
    "era": "ship",
    "model": "korabl",
    "length": 60,
-   "x": 1080,
-   "z": 1140,
-   "turn": 0.524,
+   "x": 816,
+   "z": 744,
+   "turn": 3.142,
    "radius": 45,
    "name": "wreck_ship12",
    "when": "wreck_ship12_when",
    "lines": [
     {
-     "who": "brooks",
+     "who": "log",
      "text": "wreck_ship12_1"
-    },
-    {
-     "who": "cole",
-     "text": "wreck_ship12_2"
     }
    ],
    "box": {
     "n": 12,
     "kind": "bio",
     "seals": 1,
-    "x": 1089.3,
-    "z": 1156.2
+    "x": 816.0,
+    "z": 725.3
    }
   },
   {
@@ -470,28 +421,24 @@
    "era": "ship",
    "model": "korabl",
    "length": 60,
-   "x": 1440,
-   "z": 168,
-   "turn": 0.524,
+   "x": 1056,
+   "z": 960,
+   "turn": 0.262,
    "radius": 45,
    "name": "wreck_ship11",
    "when": "wreck_ship11_when",
    "lines": [
     {
-     "who": "brooks",
+     "who": "log",
      "text": "wreck_ship11_1"
-    },
-    {
-     "who": "cole",
-     "text": "wreck_ship11_2"
     }
    ],
    "box": {
     "n": 11,
     "kind": "bio",
     "seals": 2,
-    "x": 1449.3,
-    "z": 184.2
+    "x": 1060.8,
+    "z": 978.1
    }
   },
   {
@@ -500,28 +447,24 @@
    "era": "ship",
    "model": "korabl",
    "length": 60,
-   "x": 1056,
-   "z": 960,
-   "turn": 0.262,
+   "x": 1080,
+   "z": 1140,
+   "turn": 0.524,
    "radius": 45,
    "name": "wreck_ship10",
    "when": "wreck_ship10_when",
    "lines": [
     {
-     "who": "cole",
+     "who": "log",
      "text": "wreck_ship10_1"
-    },
-    {
-     "who": "brooks",
-     "text": "wreck_ship10_2"
     }
    ],
    "box": {
     "n": 10,
     "kind": "bio",
     "seals": 2,
-    "x": 1060.8,
-    "z": 978.1
+    "x": 1089.3,
+    "z": 1156.2
    }
   },
   {
@@ -530,28 +473,24 @@
    "era": "ship",
    "model": "korabl",
    "length": 60,
-   "x": 816,
-   "z": 744,
-   "turn": 3.142,
+   "x": 1164,
+   "z": 684,
+   "turn": 3.927,
    "radius": 45,
    "name": "wreck_ship9",
    "when": "wreck_ship9_when",
    "lines": [
     {
-     "who": "brooks",
+     "who": "log",
      "text": "wreck_ship9_1"
-    },
-    {
-     "who": "cole",
-     "text": "wreck_ship9_2"
     }
    ],
    "box": {
     "n": 9,
     "kind": "bio",
     "seals": 1,
-    "x": 816.0,
-    "z": 725.3
+    "x": 1150.8,
+    "z": 670.8
    }
   },
   {
@@ -560,32 +499,24 @@
    "era": "ship",
    "model": "korabl",
    "length": 60,
-   "x": 1164,
-   "z": 684,
-   "turn": 3.927,
+   "x": 845,
+   "z": 264,
+   "turn": 1.833,
    "radius": 45,
    "name": "wreck_ship8",
    "when": "wreck_ship8_when",
    "lines": [
     {
-     "who": "brooks",
+     "who": "log",
      "text": "wreck_ship8_1"
-    },
-    {
-     "who": "cole",
-     "text": "wreck_ship8_2"
-    },
-    {
-     "who": "brooks",
-     "text": "wreck_ship8_3"
     }
    ],
    "box": {
     "n": 8,
     "kind": "bio",
     "seals": 1,
-    "x": 1150.8,
-    "z": 670.8
+    "x": 863.1,
+    "z": 259.2
    }
   },
   {
@@ -602,7 +533,7 @@
    "when": "wreck_ship7_when",
    "lines": [
     {
-     "who": "cole",
+     "who": "log",
      "text": "wreck_ship7_1"
     }
    ],
@@ -628,12 +559,8 @@
    "when": "wreck_ship6_when",
    "lines": [
     {
-     "who": "cole",
+     "who": "log",
      "text": "wreck_ship6_1"
-    },
-    {
-     "who": "brooks",
-     "text": "wreck_ship6_2"
     }
    ],
    "box": {
@@ -650,28 +577,24 @@
    "era": "ship",
    "model": "korabl",
    "length": 60,
-   "x": 845,
-   "z": 264,
-   "turn": 1.833,
+   "x": 1440,
+   "z": 168,
+   "turn": 0.524,
    "radius": 45,
    "name": "wreck_ship5",
    "when": "wreck_ship5_when",
    "lines": [
     {
-     "who": "cole",
+     "who": "log",
      "text": "wreck_ship5_1"
-    },
-    {
-     "who": "brooks",
-     "text": "wreck_ship5_2"
     }
    ],
    "box": {
     "n": 5,
     "kind": "bio",
     "seals": 1,
-    "x": 863.1,
-    "z": 259.2
+    "x": 1449.3,
+    "z": 184.2
    }
   },
   {
@@ -688,12 +611,8 @@
    "when": "wreck_station4_when",
    "lines": [
     {
-     "who": "cole",
+     "who": "log",
      "text": "wreck_station4_1"
-    },
-    {
-     "who": "brooks",
-     "text": "wreck_station4_2"
     }
    ],
    "box": {
@@ -718,12 +637,8 @@
    "when": "wreck_ark3_when",
    "lines": [
     {
-     "who": "cole",
+     "who": "log",
      "text": "wreck_ark3_1"
-    },
-    {
-     "who": "brooks",
-     "text": "wreck_ark3_2"
     }
    ],
    "box": {
@@ -748,12 +663,8 @@
    "when": "wreck_ark2_when",
    "lines": [
     {
-     "who": "brooks",
+     "who": "log",
      "text": "wreck_ark2_1"
-    },
-    {
-     "who": "cole",
-     "text": "wreck_ark2_2"
     }
    ],
    "box": {
@@ -778,16 +689,8 @@
    "when": "wreck_ark1_when",
    "lines": [
     {
-     "who": "cole",
+     "who": "log",
      "text": "wreck_ark1_1"
-    },
-    {
-     "who": "brooks",
-     "text": "wreck_ark1_2"
-    },
-    {
-     "who": "cole",
-     "text": "wreck_ark1_3"
     }
    ],
    "box": {
@@ -796,6 +699,32 @@
     "seals": 3,
     "x": 2222.2,
     "z": 754.5
+   }
+  },
+  {
+   "id": "boat19",
+   "n": 19,
+   "era": "boat",
+   "model": "wreck_19",
+   "length": 18,
+   "x": 2300,
+   "z": 430,
+   "turn": 3.403,
+   "radius": 26,
+   "name": "wreck_boat19",
+   "when": "wreck_boat19_when",
+   "lines": [
+    {
+     "who": "log",
+     "text": "wreck_boat19_1"
+    }
+   ],
+   "box": {
+    "n": 19,
+    "kind": "bio",
+    "seals": 0,
+    "x": 2296.7,
+    "z": 417.6
    }
   }
  ],
@@ -809,16 +738,12 @@
   "name": "wreck_probe",
   "lines": [
    {
-    "who": "cole",
+    "who": "log",
     "text": "wreck_probe_1"
    },
    {
-    "who": "brooks",
+    "who": "log",
     "text": "wreck_probe_2"
-   },
-   {
-    "who": "cole",
-    "text": "wreck_probe_3"
    }
   ]
  },
@@ -831,12 +756,8 @@
    "name": "pocket_a",
    "lines": [
     {
-     "who": "brooks",
+     "who": "log",
      "text": "pocket_a_1"
-    },
-    {
-     "who": "cole",
-     "text": "pocket_a_2"
     }
    ]
   },
@@ -848,12 +769,21 @@
    "name": "pocket_b",
    "lines": [
     {
-     "who": "brooks",
+     "who": "log",
      "text": "pocket_b_1"
-    },
+    }
+   ]
+  },
+  {
+   "id": "k",
+   "x": 940,
+   "z": 850,
+   "hidden": false,
+   "name": "pocket_k",
+   "lines": [
     {
-     "who": "cole",
-     "text": "pocket_b_2"
+     "who": "log",
+     "text": "pocket_k_1"
     }
    ]
   },
@@ -869,16 +799,21 @@
      "text": "pocket_v_1"
     },
     {
-     "who": "brooks",
+     "who": "log",
      "text": "pocket_v_2"
-    },
+    }
+   ]
+  },
+  {
+   "id": "zh",
+   "x": 1572,
+   "z": 288,
+   "hidden": false,
+   "name": "pocket_zh",
+   "lines": [
     {
-     "who": "cole",
-     "text": "pocket_v_3"
-    },
-    {
-     "who": "brooks",
-     "text": "pocket_v_4"
+     "who": "log",
+     "text": "pocket_zh_1"
     }
    ]
   },
@@ -890,12 +825,8 @@
    "name": "pocket_g",
    "lines": [
     {
-     "who": "brooks",
+     "who": "log",
      "text": "pocket_g_1"
-    },
-    {
-     "who": "cole",
-     "text": "pocket_g_2"
     }
    ]
   },
@@ -907,29 +838,8 @@
    "name": "pocket_d",
    "lines": [
     {
-     "who": "brooks",
+     "who": "log",
      "text": "pocket_d_1"
-    },
-    {
-     "who": "cole",
-     "text": "pocket_d_2"
-    }
-   ]
-  },
-  {
-   "id": "zh",
-   "x": 1572,
-   "z": 288,
-   "hidden": true,
-   "name": "pocket_zh",
-   "lines": [
-    {
-     "who": "brooks",
-     "text": "pocket_zh_1"
-    },
-    {
-     "who": "cole",
-     "text": "pocket_zh_2"
     }
    ]
   },
@@ -941,29 +851,8 @@
    "name": "pocket_z",
    "lines": [
     {
-     "who": "brooks",
+     "who": "log",
      "text": "pocket_z_1"
-    }
-   ]
-  },
-  {
-   "id": "e",
-   "x": 2095,
-   "z": 552,
-   "hidden": false,
-   "name": "pocket_e",
-   "lines": [
-    {
-     "who": "cole",
-     "text": "pocket_e_1"
-    },
-    {
-     "who": "brooks",
-     "text": "pocket_e_2"
-    },
-    {
-     "who": "cole",
-     "text": "pocket_e_3"
     }
    ]
   },
@@ -975,43 +864,34 @@
    "name": "pocket_i",
    "lines": [
     {
-     "who": "brooks",
+     "who": "log",
      "text": "pocket_i_1"
+    }
+   ]
+  },
+  {
+   "id": "e",
+   "x": 2095,
+   "z": 552,
+   "hidden": false,
+   "name": "pocket_e",
+   "lines": [
+    {
+     "who": "log",
+     "text": "pocket_e_1"
     }
    ]
   }
  ],
- "nest": {
-  "x": 2372,
-  "z": 634
- },
- "rift": {
-  "x": 2300,
-  "z": 430
- },
- "gate": {
-  "x": 2400,
-  "z": 600
- },
- "lake": {
-  "x": 2790,
-  "z": 600,
-  "y": 84
- },
  "goals": [
   {
-   "kind": "booth",
-   "target": "",
-   "text": "goal_00"
-  },
-  {
    "kind": "wreck",
-   "target": "boat19",
+   "target": "boat18",
    "text": "goal_01"
   },
   {
    "kind": "box",
-   "target": "boat19",
+   "target": "boat18",
    "text": "goal_02"
   },
   {
@@ -1030,99 +910,244 @@
    "text": "goal_05"
   },
   {
-   "kind": "pocket",
-   "target": "b",
+   "kind": "wreck",
+   "target": "boat16",
    "text": "goal_06"
   },
   {
-   "kind": "pocket",
-   "target": "v",
+   "kind": "box",
+   "target": "boat16",
    "text": "goal_07"
   },
   {
-   "kind": "talk",
-   "target": "brooks_father",
+   "kind": "pocket",
+   "target": "b",
    "text": "goal_08"
   },
   {
    "kind": "wreck",
-   "target": "ship8",
+   "target": "boat15",
    "text": "goal_09"
   },
   {
    "kind": "box",
-   "target": "ship8",
+   "target": "boat15",
    "text": "goal_10"
   },
   {
    "kind": "wreck",
-   "target": "probe",
+   "target": "boat14",
    "text": "goal_11"
+  },
+  {
+   "kind": "box",
+   "target": "boat14",
+   "text": "goal_12"
+  },
+  {
+   "kind": "wreck",
+   "target": "ship13",
+   "text": "goal_13"
+  },
+  {
+   "kind": "box",
+   "target": "ship13",
+   "text": "goal_14"
+  },
+  {
+   "kind": "wreck",
+   "target": "ship12",
+   "text": "goal_15"
+  },
+  {
+   "kind": "box",
+   "target": "ship12",
+   "text": "goal_16"
+  },
+  {
+   "kind": "pocket",
+   "target": "k",
+   "text": "goal_17"
+  },
+  {
+   "kind": "wreck",
+   "target": "ship11",
+   "text": "goal_18"
+  },
+  {
+   "kind": "box",
+   "target": "ship11",
+   "text": "goal_19"
+  },
+  {
+   "kind": "wreck",
+   "target": "ship10",
+   "text": "goal_20"
+  },
+  {
+   "kind": "box",
+   "target": "ship10",
+   "text": "goal_21"
+  },
+  {
+   "kind": "wreck",
+   "target": "ship9",
+   "text": "goal_22"
+  },
+  {
+   "kind": "box",
+   "target": "ship9",
+   "text": "goal_23"
+  },
+  {
+   "kind": "pocket",
+   "target": "v",
+   "text": "goal_24"
+  },
+  {
+   "kind": "wreck",
+   "target": "ship8",
+   "text": "goal_25"
+  },
+  {
+   "kind": "box",
+   "target": "ship8",
+   "text": "goal_26"
+  },
+  {
+   "kind": "wreck",
+   "target": "ship7",
+   "text": "goal_27"
+  },
+  {
+   "kind": "box",
+   "target": "ship7",
+   "text": "goal_28"
+  },
+  {
+   "kind": "wreck",
+   "target": "ship6",
+   "text": "goal_29"
+  },
+  {
+   "kind": "box",
+   "target": "ship6",
+   "text": "goal_30"
+  },
+  {
+   "kind": "wreck",
+   "target": "ship5",
+   "text": "goal_31"
+  },
+  {
+   "kind": "box",
+   "target": "ship5",
+   "text": "goal_32"
+  },
+  {
+   "kind": "pocket",
+   "target": "zh",
+   "text": "goal_33"
   },
   {
    "kind": "wreck",
    "target": "station4",
-   "text": "goal_12"
+   "text": "goal_34"
   },
   {
    "kind": "box",
    "target": "station4",
-   "text": "goal_13"
+   "text": "goal_35"
   },
   {
    "kind": "pocket",
    "target": "g",
-   "text": "goal_14"
+   "text": "goal_36"
+  },
+  {
+   "kind": "wreck",
+   "target": "probe",
+   "text": "goal_37"
+  },
+  {
+   "kind": "pocket",
+   "target": "d",
+   "text": "goal_38"
+  },
+  {
+   "kind": "wreck",
+   "target": "ark3",
+   "text": "goal_39"
   },
   {
    "kind": "box",
    "target": "ark3",
-   "text": "goal_15"
+   "text": "goal_40"
+  },
+  {
+   "kind": "wreck",
+   "target": "ark2",
+   "text": "goal_41"
+  },
+  {
+   "kind": "box",
+   "target": "ark2",
+   "text": "goal_42"
+  },
+  {
+   "kind": "pocket",
+   "target": "i",
+   "text": "goal_43"
   },
   {
    "kind": "wreck",
    "target": "ark1",
-   "text": "goal_16"
+   "text": "goal_44"
   },
   {
    "kind": "box",
    "target": "ark1",
-   "text": "goal_17"
+   "text": "goal_45"
   },
   {
    "kind": "pocket",
    "target": "e",
-   "text": "goal_18"
+   "text": "goal_46"
   },
   {
-   "kind": "talk",
-   "target": "cole_truth",
-   "text": "goal_19"
+   "kind": "wreck",
+   "target": "boat19",
+   "text": "goal_47"
   },
   {
-   "kind": "talk",
-   "target": "cole_plan",
-   "text": "goal_20"
+   "kind": "box",
+   "target": "boat19",
+   "text": "goal_48"
   },
   {
-   "kind": "rift",
-   "target": "",
-   "text": "goal_21"
+   "kind": "bomb",
+   "target": "boat19",
+   "text": "goal_49"
+  },
+  {
+   "kind": "away",
+   "target": "boat19",
+   "text": "goal_50"
   },
   {
    "kind": "gate",
-   "target": "",
-   "text": "goal_22"
+   "target": "gate",
+   "text": "goal_51"
   },
   {
    "kind": "lake",
-   "target": "",
-   "text": "goal_23"
+   "target": "lake",
+   "text": "goal_52"
   },
   {
    "kind": "buoy",
-   "target": "",
-   "text": "goal_24"
+   "target": "buoy",
+   "text": "goal_53"
   }
  ],
  "beasts": {
@@ -1647,6 +1672,22 @@
    "z": 480,
    "spread": 60,
    "height": 30
+  },
+  {
+   "id": "viselnik",
+   "count": 1,
+   "x": 1080,
+   "z": 1105,
+   "spread": 15,
+   "height": 55
+  },
+  {
+   "id": "zev",
+   "count": 1,
+   "x": 985,
+   "z": 1050,
+   "spread": 40,
+   "height": 24
   }
  ],
  "upgrades": [
@@ -1660,28 +1701,28 @@
   {
    "id": "cooling",
    "kind": "eng",
-   "needs": 3,
+   "needs": 2,
    "name": "up_cooling",
    "text": "up_cooling_text"
   },
   {
    "id": "battery",
    "kind": "eng",
-   "needs": 5,
+   "needs": 3,
    "name": "up_battery",
    "text": "up_battery_text"
   },
   {
    "id": "hydrophone",
    "kind": "bio",
-   "needs": 2,
+   "needs": 4,
    "name": "up_hydrophone",
    "text": "up_hydrophone_text"
   },
   {
    "id": "blindspots",
    "kind": "bio",
-   "needs": 5,
+   "needs": 7,
    "name": "up_blindspots",
    "text": "up_blindspots_text"
   },
@@ -1702,166 +1743,162 @@
  ],
  "intro": [
   {
-   "who": "cole",
+   "who": "log",
    "text": "intro_1"
   },
   {
-   "who": "brooks",
+   "who": "log",
    "text": "intro_2"
   },
   {
-   "who": "cole",
+   "who": "log",
    "text": "intro_3"
-  },
-  {
-   "who": "brooks",
-   "text": "intro_4"
-  }
- ],
- "jokes": [
-  {
-   "who": "cole",
-   "text": "joke_1"
-  },
-  {
-   "who": "cole",
-   "text": "joke_2"
-  },
-  {
-   "who": "cole",
-   "text": "joke_3"
-  },
-  {
-   "who": "cole",
-   "text": "joke_4"
-  },
-  {
-   "who": "cole",
-   "text": "joke_5"
-  },
-  {
-   "who": "cole",
-   "text": "joke_6"
-  },
-  {
-   "who": "cole",
-   "text": "joke_7"
-  }
- ],
- "grumble": [
-  {
-   "who": "brooks",
-   "text": "grumble_1"
-  },
-  {
-   "who": "brooks",
-   "text": "grumble_2"
-  },
-  {
-   "who": "brooks",
-   "text": "grumble_3"
-  },
-  {
-   "who": "brooks",
-   "text": "grumble_4"
-  },
-  {
-   "who": "brooks",
-   "text": "grumble_5"
-  },
-  {
-   "who": "brooks",
-   "text": "grumble_6"
-  },
-  {
-   "who": "brooks",
-   "text": "grumble_7"
   }
  ],
  "say": {
   "petlya": {
-   "who": "brooks",
+   "who": "log",
    "text": "say_petlya"
   },
   "bite": {
-   "who": "brooks",
+   "who": "log",
    "text": "say_bite"
   },
   "bite2": {
-   "who": "cole",
+   "who": "log",
    "text": "say_bite2"
   },
   "sachok": {
-   "who": "cole",
+   "who": "log",
    "text": "say_sachok"
   },
   "cold": {
-   "who": "brooks",
+   "who": "log",
    "text": "say_cold"
   },
   "dark": {
-   "who": "cole",
+   "who": "log",
    "text": "say_dark"
   },
   "hunt": {
-   "who": "cole",
+   "who": "log",
    "text": "say_hunt"
   },
   "brood": {
-   "who": "brooks",
+   "who": "log",
    "text": "say_brood"
   },
   "stone": {
-   "who": "brooks",
+   "who": "log",
    "text": "say_stone"
   },
-  "photo": {
-   "who": "cole",
-   "text": "say_photo"
-  },
   "decoy": {
-   "who": "brooks",
+   "who": "log",
    "text": "say_decoy"
   },
   "decoy_none": {
-   "who": "brooks",
+   "who": "log",
    "text": "say_decoy_none"
   },
   "decoy_first": {
-   "who": "brooks",
+   "who": "log",
    "text": "say_decoy_first"
   },
   "arm": {
-   "who": "brooks",
+   "who": "log",
    "text": "say_arm"
   },
   "seal": {
-   "who": "brooks",
+   "who": "log",
    "text": "say_seal"
   },
+  "grip": {
+   "who": "log",
+   "text": "say_grip"
+  },
+  "tray": {
+   "who": "log",
+   "text": "say_tray"
+  },
+  "slot": {
+   "who": "log",
+   "text": "say_slot"
+  },
+  "slot_wrong": {
+   "who": "log",
+   "text": "say_slot_wrong"
+  },
   "box": {
-   "who": "cole",
+   "who": "log",
    "text": "say_box"
   },
-  "upgrade": {
-   "who": "brooks",
-   "text": "say_upgrade"
+  "cassette": {
+   "who": "log",
+   "text": "say_cassette"
+  },
+  "fuse": {
+   "who": "log",
+   "text": "say_fuse"
+  },
+  "fuse_ok": {
+   "who": "log",
+   "text": "say_fuse_ok"
   },
   "leak": {
-   "who": "brooks",
+   "who": "log",
    "text": "say_leak"
   },
   "patched": {
-   "who": "brooks",
+   "who": "log",
    "text": "say_patched"
   },
   "cooling": {
-   "who": "brooks",
+   "who": "log",
    "text": "say_cooling"
   },
-  "crush": {
-   "who": "brooks",
-   "text": "say_crush"
+  "rise_1": {
+   "who": "log",
+   "text": "say_rise_1"
+  },
+  "rise_2": {
+   "who": "log",
+   "text": "say_rise_2"
+  },
+  "pocket": {
+   "who": "log",
+   "text": "say_pocket"
+  },
+  "chart": {
+   "who": "log",
+   "text": "say_chart"
+  },
+  "up_decoy": {
+   "who": "log",
+   "text": "say_up_decoy"
+  },
+  "up_cooling": {
+   "who": "log",
+   "text": "say_up_cooling"
+  },
+  "up_battery": {
+   "who": "log",
+   "text": "say_up_battery"
+  },
+  "up_hydrophone": {
+   "who": "log",
+   "text": "say_up_hydrophone"
+  },
+  "up_blindspots": {
+   "who": "log",
+   "text": "say_up_blindspots"
+  },
+  "up_pockets": {
+   "who": "log",
+   "text": "say_up_pockets"
+  },
+  "up_route": {
+   "who": "log",
+   "text": "say_up_route"
   }
  },
  "who": {

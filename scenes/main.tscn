@@ -11,11 +11,10 @@
 [ext_resource type="Texture2D" path="res://textures/rock.png" id="9"]
 [ext_resource type="Texture2D" path="res://textures/strata.png" id="10"]
 [ext_resource type="Script" path="res://scripts/sound.gd" id="11"]
-[ext_resource type="Shader" path="res://shaders/ice.gdshader" id="12"]
 [ext_resource type="Shader" path="res://shaders/plume.gdshader" id="13"]
-[ext_resource type="Texture2D" path="res://textures/ice.png" id="14"]
 [ext_resource type="Script" path="res://scripts/arm.gd" id="16"]
 [ext_resource type="Script" path="res://scripts/finale.gd" id="17"]
+[ext_resource type="Script" path="res://scripts/title.gd" id="19"]
 [ext_resource type="Shader" path="res://shaders/lake.gdshader" id="18"]
 [ext_resource type="Texture2D" path="res://textures/noise.tres" id="15"]
 
@@ -46,11 +45,6 @@ shader_parameter/ground = ExtResource("9")
 shader_parameter/cliff = ExtResource("10")
 shader_parameter/cracks = ExtResource("15")
 
-[sub_resource type="ShaderMaterial" id="ice"]
-shader = ExtResource("12")
-shader_parameter/ice = ExtResource("14")
-shader_parameter/cracks = ExtResource("15")
-
 [sub_resource type="ShaderMaterial" id="smoke"]
 shader = ExtResource("13")
 shader_parameter/cloud = ExtResource("15")
@@ -58,10 +52,6 @@ shader_parameter/cloud = ExtResource("15")
 [sub_resource type="ShaderMaterial" id="lake"]
 shader = ExtResource("18")
 shader_parameter/cloud = ExtResource("15")
-
-[sub_resource type="CapsuleShape3D" id="body"]
-radius = 0.22
-height = 1.1
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1")
@@ -74,11 +64,11 @@ environment = SubResource("water")
 script = ExtResource("2")
 material = SubResource("ground")
 
-[node name="Ice" type="Node3D" parent="."]
+[node name="Roof" type="Node3D" parent="."]
 script = ExtResource("2")
-material = SubResource("ice")
+material = SubResource("ground")
 ceiling = true
-cell = 6.0
+cell = 4.0
 
 [node name="Boat" parent="." instance=ExtResource("5")]
 unique_name_in_owner = true
@@ -87,7 +77,6 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 script = ExtResource("3")
 boat = NodePath("../Boat")
-ice = SubResource("ice")
 smoke = SubResource("smoke")
 water = SubResource("lake")
 
@@ -102,32 +91,31 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1000, 0)
 boat = NodePath("../Boat")
 player = NodePath("../Player")
 
-[node name="Player" type="CharacterBody3D" parent="."]
+[node name="Player" type="Node3D" parent="."]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1000, -2.6)
-motion_mode = 1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1000, -0.4)
 script = ExtResource("4")
 
-[node name="Shape" type="CollisionShape3D" parent="Player"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
-shape = SubResource("body")
-
 [node name="Eyes" type="Camera3D" parent="Player"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.56, 0)
 environment = SubResource("air")
 current = true
 near = 0.05
-far = 40.0
+far = 30.0
 
 [node name="HUD" parent="." instance=ExtResource("7")]
 unique_name_in_owner = true
 
-[node name="Sound" type="Node" parent="." node_paths=PackedStringArray("boat", "echo")]
+[node name="Sound" type="Node" parent="." node_paths=PackedStringArray("boat", "inside")]
 unique_name_in_owner = true
 script = ExtResource("11")
 boat = NodePath("../Boat")
-echo = NodePath("../HUD/Overlay/Echo")
+inside = NodePath("../Interior")
 
 [node name="Finale" type="Node" parent="."]
 unique_name_in_owner = true
 script = ExtResource("17")
+
+[node name="Title" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("19")

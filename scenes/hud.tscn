@@ -3,11 +3,12 @@
 [ext_resource type="Script" path="res://scripts/hud.gd" id="1"]
 [ext_resource type="Shader" path="res://shaders/feed.gdshader" id="2"]
 [ext_resource type="Shader" path="res://shaders/cabin.gdshader" id="3"]
-[ext_resource type="Script" path="res://scripts/echo.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/chart.gd" id="4"]
 
 [sub_resource type="ShaderMaterial" id="feed"]
 shader = ExtResource("2")
 shader_parameter/power = 1.0
+shader_parameter/noise_amount = 0.05
 
 [sub_resource type="ShaderMaterial" id="cabin"]
 shader = ExtResource("3")
@@ -116,28 +117,9 @@ anchor_bottom = 1.0
 unique_name_in_owner = true
 offset_left = 28.0
 offset_top = 20.0
-offset_right = 760.0
+offset_right = 900.0
 offset_bottom = 80.0
-
-[node name="Gauges" type="Label" parent="Overlay"]
-unique_name_in_owner = true
-visible = false
-offset_left = 28.0
-offset_top = 112.0
-offset_right = 460.0
-offset_bottom = 460.0
-
-[node name="Echo" type="Control" parent="Overlay"]
-unique_name_in_owner = true
-visible = false
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -248.0
-offset_top = 24.0
-offset_right = -24.0
-offset_bottom = 248.0
-mouse_filter = 2
-script = ExtResource("4")
+modulate = Color(1, 1, 1, 0)
 
 [node name="Note" type="Label" parent="Overlay"]
 unique_name_in_owner = true
@@ -181,82 +163,129 @@ anchor_left = 0.12
 anchor_top = 1.0
 anchor_right = 0.88
 anchor_bottom = 1.0
-offset_top = -178.0
-offset_bottom = -88.0
+offset_top = -112.0
+offset_bottom = -22.0
 mouse_filter = 2
 bbcode_enabled = true
 
-[node name="Hint" type="Label" parent="Overlay"]
+[node name="Name" type="Label" parent="Overlay"]
 unique_name_in_owner = true
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -76.0
-offset_bottom = -14.0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = 44.0
+offset_right = 300.0
+offset_bottom = 74.0
 horizontal_alignment = 1
-vertical_alignment = 2
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 19
 
-[node name="Talk" type="ColorRect" parent="Overlay"]
+[node name="Sheet" type="ColorRect" parent="Overlay"]
 unique_name_in_owner = true
 visible = false
-anchor_top = 0.6
-color = Color(0.01, 0.025, 0.03, 0.93)
+anchor_left = 0.5
+anchor_top = 0.08
+anchor_right = 0.5
+anchor_bottom = 0.92
+offset_left = -300.0
+offset_right = 300.0
+rotation = -0.012
+color = Color(0.8, 0.77, 0.66, 1)
+mouse_filter = 2
+
+[node name="SheetTitle" type="Label" parent="Overlay/Sheet"]
+unique_name_in_owner = true
+anchor_right = 1.0
+offset_left = 44.0
+offset_top = 34.0
+offset_right = -44.0
+offset_bottom = 74.0
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.13, 0.14, 0.17, 1)
+theme_override_constants/outline_size = 0
+
+[node name="SheetText" type="Label" parent="Overlay/Sheet"]
+unique_name_in_owner = true
 anchor_right = 1.0
 anchor_bottom = 1.0
-
-[node name="TalkName" type="Label" parent="Overlay/Talk"]
-unique_name_in_owner = true
-offset_left = 120.0
-offset_top = 22.0
-offset_right = 600.0
-offset_bottom = 52.0
-theme_override_font_sizes/font_size = 22
-
-[node name="TalkText" type="Label" parent="Overlay/Talk"]
-unique_name_in_owner = true
-anchor_right = 1.0
-offset_left = 120.0
-offset_top = 56.0
-offset_right = -120.0
-offset_bottom = 122.0
+offset_left = 44.0
+offset_top = 92.0
+offset_right = -44.0
+offset_bottom = -60.0
 autowrap_mode = 3
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.13, 0.14, 0.17, 1)
+theme_override_constants/outline_size = 0
 
-[node name="Answers" type="VBoxContainer" parent="Overlay/Talk"]
-unique_name_in_owner = true
-offset_left = 120.0
-offset_top = 132.0
-offset_right = 760.0
-offset_bottom = 272.0
-theme_override_constants/separation = 5
-
-[node name="Answer1" type="Button" parent="Overlay/Talk/Answers"]
-alignment = 0
-text = "…"
-theme_override_font_sizes/font_size = 18
-
-[node name="Answer2" type="Button" parent="Overlay/Talk/Answers"]
-alignment = 0
-text = "…"
-theme_override_font_sizes/font_size = 18
-
-[node name="Answer3" type="Button" parent="Overlay/Talk/Answers"]
-alignment = 0
-text = "…"
-theme_override_font_sizes/font_size = 18
-
-[node name="TalkSkip" type="Label" parent="Overlay/Talk"]
-unique_name_in_owner = true
-anchor_left = 1.0
+[node name="SheetTip" type="Label" parent="Overlay/Sheet"]
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -320.0
-offset_top = -48.0
-offset_right = -40.0
-offset_bottom = -18.0
+offset_left = 44.0
+offset_top = -46.0
+offset_right = -44.0
+offset_bottom = -16.0
 horizontal_alignment = 2
+text = "ui_put_away"
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.13, 0.14, 0.17, 1)
+theme_override_constants/outline_size = 0
+
+[node name="Map" type="ColorRect" parent="Overlay"]
+unique_name_in_owner = true
+visible = false
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -520.0
+offset_top = -330.0
+offset_right = 520.0
+offset_bottom = 330.0
+color = Color(0.55, 0.51, 0.4, 1)
+mouse_filter = 2
+
+[node name="Chart" type="Control" parent="Overlay/Map"]
+unique_name_in_owner = true
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 1020.0
+offset_bottom = 520.0
+mouse_filter = 2
+script = ExtResource("4")
+
+[node name="MapTitle" type="Label" parent="Overlay/Map"]
+unique_name_in_owner = true
+offset_left = 24.0
+offset_top = 532.0
+offset_right = 1016.0
+offset_bottom = 566.0
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.13, 0.14, 0.17, 1)
+theme_override_constants/outline_size = 0
+
+[node name="MapText" type="Label" parent="Overlay/Map"]
+unique_name_in_owner = true
+offset_left = 24.0
+offset_top = 568.0
+offset_right = 800.0
+offset_bottom = 640.0
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.13, 0.14, 0.17, 1)
+theme_override_constants/outline_size = 0
+
+[node name="MapTip" type="Label" parent="Overlay/Map"]
+offset_left = 800.0
+offset_top = 616.0
+offset_right = 1016.0
+offset_bottom = 644.0
+horizontal_alignment = 2
+text = "ui_put_away"
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.13, 0.14, 0.17, 1)
+theme_override_constants/outline_size = 0
 
 [node name="Pages" type="Control" parent="."]
 unique_name_in_owner = true
@@ -267,7 +296,7 @@ anchor_bottom = 1.0
 
 [node name="Title" type="ColorRect" parent="Pages"]
 visible = false
-color = Color(0, 0.01, 0.015, 0.45)
+color = Color(0, 0.01, 0.015, 0.0)
 anchor_right = 1.0
 anchor_bottom = 1.0
 
@@ -348,11 +377,6 @@ theme_override_constants/separation = 8
 alignment = 0
 text = "ui_resume"
 metadata/action = "resume"
-
-[node name="Archive" type="Button" parent="Pages/Pause/Menu"]
-alignment = 0
-text = "ui_archive"
-metadata/action = "archive"
 
 [node name="Album" type="Button" parent="Pages/Pause/Menu"]
 alignment = 0
@@ -462,77 +486,6 @@ theme_override_constants/h_separation = 16
 theme_override_constants/v_separation = 10
 
 [node name="Back" type="Button" parent="Pages/Album"]
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 60.0
-offset_top = -72.0
-offset_right = 300.0
-offset_bottom = -24.0
-alignment = 0
-text = "ui_back"
-metadata/action = "back"
-
-[node name="Archive" type="ColorRect" parent="Pages"]
-visible = false
-color = Color(0, 0.01, 0.015, 0.92)
-anchor_right = 1.0
-anchor_bottom = 1.0
-
-[node name="ArchiveTitle" type="Label" parent="Pages/Archive"]
-unique_name_in_owner = true
-offset_left = 60.0
-offset_top = 26.0
-offset_right = 1100.0
-offset_bottom = 60.0
-theme_override_font_sizes/font_size = 28
-
-[node name="BoxScroll" type="ScrollContainer" parent="Pages/Archive"]
-anchor_bottom = 1.0
-offset_left = 60.0
-offset_top = 76.0
-offset_right = 440.0
-offset_bottom = -90.0
-horizontal_scroll_mode = 0
-
-[node name="Boxes" type="VBoxContainer" parent="Pages/Archive/BoxScroll"]
-unique_name_in_owner = true
-size_flags_horizontal = 3
-theme_override_constants/separation = 5
-
-[node name="BoxText" type="RichTextLabel" parent="Pages/Archive"]
-unique_name_in_owner = true
-anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = 470.0
-offset_top = 76.0
-offset_right = -60.0
-offset_bottom = -10.0
-bbcode_enabled = true
-theme_override_font_sizes/normal_font_size = 20
-
-[node name="UpgradeTitle" type="Label" parent="Pages/Archive"]
-unique_name_in_owner = true
-anchor_top = 0.5
-anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = 470.0
-offset_top = 4.0
-offset_right = -60.0
-offset_bottom = 36.0
-theme_override_font_sizes/font_size = 22
-
-[node name="Upgrades" type="VBoxContainer" parent="Pages/Archive"]
-unique_name_in_owner = true
-anchor_top = 0.5
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 470.0
-offset_top = 42.0
-offset_right = -60.0
-offset_bottom = -20.0
-theme_override_constants/separation = 5
-
-[node name="Back" type="Button" parent="Pages/Archive"]
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 60.0

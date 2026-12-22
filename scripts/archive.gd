@@ -23,16 +23,14 @@ func ready_for(upgrade: Dictionary) -> bool:
 	return not installed.has(upgrade.id) and count(upgrade.kind) >= int(upgrade.needs)
 
 
-## Карты и пеленги Брукс вносит сам, как только хватает данных.
-func add_maps() -> void:
+## Ставит всё, на что уже хватает данных. Возвращает, что появилось нового.
+func install() -> Array[String]:
+	var fresh: Array[String] = []
 	for upgrade: Dictionary in Map.data.upgrades:
-		if upgrade.kind == "ark" and ready_for(upgrade):
+		if ready_for(upgrade):
 			installed[upgrade.id] = true
-
-
-## Улучшения, на которые данных уже хватает, но их ещё не поставили.
-func waiting() -> int:
-	return Map.data.upgrades.filter(ready_for).size()
+			fresh.append(upgrade.id)
+	return fresh
 
 
 func apply(boat: Boat) -> void:
