@@ -1,7 +1,7 @@
 class_name Beast
 extends Node3D
 ## Одно животное. Поведение задаётся в data/world.json, раздел beasts:
-## hunt охотится на тепло, ambush ждёт в засаде, net ловит сетью,
+## hunt охотится на тепло (а с пометкой light ещё и на свет фары), ambush ждёт в засаде, net ловит сетью,
 ## walk бродит по дну, drift и school плавают рядом с домом.
 
 const ACTIVE := 260.0 ## дальше этого от лодки животное спит
@@ -96,7 +96,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	var gap := global_position.distance_to(_boat.global_position)
 	var awake := gap < ACTIVE
-	var near := gap < SEEN * (3.0 if id == "kochegar" else 1.0)
+	var near := gap < SEEN * (3.0 if id == "kochegar" else (1.4 if _boat.night else 1.0))
 	if near != visible:
 		visible = near
 		for player in _players:
@@ -209,11 +209,16 @@ func _hunt(delta: float, gap: float) -> void:
 			_rest = 6.0
 		return
 	var feels: float = _boat.heat_radius() * _stats.heat * (0.45 if behind(_boat.global_position) else 1.0)
+	var dazzled: bool = _stats.get("light", false) and _boat.glaring(global_position)
+	if dazzled and gap > feels:
+		feels = gap + 1.0 # тепла ещё не чует, зато видит фару
 	if _hunting and (gap > feels * 1.3 or _boat.hidden):
 		_hunting = false
 	elif not _hunting and _rest == 0.0 and gap < feels and not _boat.hidden:
 		_hunting = true
 		_boat.noticed.emit(id)
+		if dazzled:
+			_boat.dazzled.emit(id)
 	if not _hunting:
 		_wander(delta, gap)
 		return

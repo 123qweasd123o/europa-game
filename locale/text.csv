@@ -141,11 +141,11 @@ goal_51,Enter the Rubicon while it is empty,"Войди в Рубикон, по�
 goal_52,Go through the gap. Slowly,Пройди щель. Медленно
 goal_53,Launch the buoy,Запусти буй
 beast_zev,Maw,Зев
-beast_zev_note,Comes to heat and bites the hull. Cool down early.,Идёт на тепло и кусает корпус. Остывай заранее.
+beast_zev_note,Comes to heat and to light. Bites the hull. Cool down and kill the lamp.,Идёт на тепло и на свет. Кусает корпус. Остынь и погаси фару.
 beast_petlya,Latch,Петля
 beast_petlya_note,"Comes in packs, chews insulation. A jolt shakes them off.","Приходит стаей, грызёт изоляцию. Разряд их сбрасывает."
 beast_viselnik,Hanger,Висельник
-beast_viselnik_note,Falls from above. Don't stop under an overhang.,Падает сверху. Не останавливайся под сводом.
+beast_viselnik_note,Falls from above. Sees the lamp from far away.,Падает сверху. Фару видит издалека.
 beast_zhilec,Lurker,Жилец
 beast_zhilec_note,Waits in burrows. Keep away from the walls.,Ждёт в норах. Держись дальше от стен.
 beast_sachok,Snare,Сачок
@@ -200,6 +200,7 @@ say_sachok,Caught in a net. A jolt will open it.,Лодка в сети. Раз�
 say_cold,Battery low.,Батарея садится.
 say_dark,Battery empty. Lamp and radar off.,Батарея пуста. Фара и радар отключены.
 say_hunt,Contact. Coming closer.,Контакт. Приближается.
+say_light,It is coming to the lamp.,Плывёт на фару.
 say_brood,Very large contact. Cool down.,Очень крупный контакт. Остывай.
 say_stone,Bow touched rock.,Нос коснулся скалы.
 say_decoy,Decoy away.,Приманка вышла.
@@ -241,7 +242,7 @@ end_dead_0,Boat 20 does not answer,Лодка 20 не отвечает
 end_dead_1,They will write it down as an accident. Then they will weld the twenty-first.,Наверху запишут аварию. Потом сварят двадцать первую.
 end_dead_2,You can go back to the last quiet place.,Можно вернуться в последнее тихое место.
 box_18_1,"Dr. Claire Vance, biologist, Boat Eighteen. We went all the way down and came back. Almost back.","Доктор Клэр Вэнс, биолог, лодка восемнадцать. Мы дошли до конца и вернулись. Почти вернулись."
-box_18_2,"They come to heat. Not to light, not to sound. Shut the reactor down before you need to.","Они идут на тепло. Не на свет и не на звук. Глушите реактор раньше, чем понадобится."
+box_18_2,"They come to heat. The Maw and the Hanger come to light as well. Shut down the reactor and the lamp before you need to.","Они идут на тепло. Зев и Висельник ещё и на свет. Гасите реактор и фару раньше, чем понадобится."
 box_18_3,I left recordings in the quiet places on the way. You can sleep there.,По дороге я оставила записи в тихих местах. Там можно спать.
 box_17_1,"Drawing six. A heater, a float, a charge. Fire it from the tube. They follow it for fifteen seconds, sometimes twenty.","Чертёж шесть. Нагреватель, поплавок, заряд. Стрелять из трубы. Они уходят за ним секунд на пятнадцать, иногда на двадцать."
 box_17_2,It works. We had three. We needed four.,Работает. У нас было три. Нужно было четыре.
@@ -335,9 +336,10 @@ note_2_2,Stay near the bottom. She is pumped up for this depth. Go higher and sh
 note_3_title,Camera,Камера
 note_3_1,"The camera is in the bow and it is always on. Sit down, the screen is right in front of you. The red button brings things closer.","Камера на носу и работает всегда. Садись, экран будет прямо перед лицом. Красная кнопка приближает."
 note_3_2,The little windows are for the soul. You can't steer by them.,Окошки для души. По ним не порулишь.
-note_4_title,Radar and lamp,Радар и фара
-note_4_1,"Lamp: short, but honest. They don't come to light. We checked on ourselves.","Фара: недалеко, зато честно. На свет они не идут. Проверено на себе."
-note_4_2,"The radar on the left draws the bottom. Dark is deep, go there. Red is higher than us: rise or go around. Crosses are iron, dots are alive. Clicking isn't rock. Faster means closer.","Радар слева рисует дно. Тёмное глубоко, туда и плыви. Красное выше нас: поднимайся или обходи. Крестики железо, точки живые. Щёлкают не скалы. Чем чаще, тем ближе."
+note_4_title,"Lamp, night sight, radar","Фара, ночное зрение, радар"
+note_4_1,"Lamp: short, but honest. Some of the big ones swim straight at it.","Фара: недалеко, зато честно. Кое-кто из больших плывёт прямо на неё."
+note_4_2,"The eye is night sight. It sees further and nobody sees it. Eats the battery faster than the lamp.","Глаз: ночное зрение. Видит дальше, а его не видит никто. Заряд ест быстрее фары."
+note_4_3,"Radar draws the bottom. Dark is deep, red is higher than us. Crosses are iron, dots are alive.","Радар рисует дно. Тёмное глубоко, красное выше нас. Крестики железо, точки живые."
 note_5_title,Shock and decoy,Разряд и приманка
 note_5_1,Lightning: a jolt through the hull. For whatever has stuck to you. Costs a lot of battery.,"Молния: разряд по обшивке. Для тех, кто прилип. Съедает много батареи."
 note_5_2,"Waves: a hot float, they chase it instead of you. The tube is ready, the drawing isn't. Somebody before us must have made one. Look in the boxes.","Волны: горячий поплавок, гонятся за ним, а не за тобой. Труба готова, чертежа нет. Кто-то до нас его точно сделал. Ищи в ящиках."
@@ -373,7 +375,6 @@ fin_signal_4,There was a tape behind the buoy.,За буем лежала кас
 fin_signal_5,"If you're hearing this, the tube is empty. Good.","Если ты это слышишь, труба пустая. Хорошо."
 fin_signal_6,"Two men in a boat. One says, there's water under our feet. And the other one says: quiet. Or everybody will want some.",Двое в лодке. Один говорит: у нас вода под ногами. А второй ему: тише. А то все захотят.
 say_mark,"New mark: %s, square %s. Put it on the chart.","Новая отметка: %s, квадрат %s. Поставь её на карту."
-note_4_3,"It hums a little. When you hide, switch it off.","Он немного гудит. Прячешься, выключай."
 pro_1,Nobody knows what year it is. We lost count when the Sun broke.,"Какой сейчас год, никто не знает. Со счёта сбились, когда испортилось Солнце."
 pro_2,"It flared for eleven days. The radio went first, then the crops, then Earth.","Оно вспыхивало одиннадцать дней. Сначала пропала связь, потом урожай, потом Земля."
 pro_3,A few thousand people are left under the ground of Mars. They breathe in shifts.,Под грунтом Марса осталось несколько тысяч человек. Дышат посменно.

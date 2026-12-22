@@ -21,6 +21,14 @@ func attach(boat: Boat) -> void:
 	_boat = boat
 
 
+## Где на картинке маленький радар и эхолот, в долях экрана: ночное зрение не должно их перекрашивать.
+func keep_colours(glass: ShaderMaterial) -> void:
+	var middle := size - Vector2(SMALL / 2.0 + 14, SMALL / 2.0 + 12)
+	glass.set_shader_parameter("dial", Vector4(middle.x / size.x, middle.y / size.y, (SMALL / 2.0 + 3) / size.x, (SMALL / 2.0 + 3) / size.y))
+	var top := size.y - 40 - SOUNDER.y
+	glass.set_shader_parameter("plate", Vector4(16 / size.x, top / size.y, (16 + SOUNDER.x) / size.x, (top + SOUNDER.y) / size.y))
+
+
 func _process(delta: float) -> void:
 	recording = maxf(recording - delta, 0.0)
 	queue_redraw()
@@ -48,11 +56,14 @@ func _draw() -> void:
 		var x := middle + clampf(off * 7.0, -250.0, 250.0)
 		draw_colored_polygon([Vector2(x, 24), Vector2(x - 6, 13), Vector2(x + 6, 13)], MARK)
 	_draw_sounder(font)
-	if radar and _boat.radar:
+	if radar:
+		draw_circle(size - Vector2(SMALL / 2.0 + 14, SMALL / 2.0 + 12), SMALL / 2.0 + 3, Color(0.0, 0.015, 0.018, 0.9))
 		draw_texture_rect(radar, Rect2(size - Vector2(SMALL + 14, SMALL + 12), Vector2(SMALL, SMALL)), false, Color(1, 1, 1, 0.85))
 	draw_string(font, Vector2(16, size.y - 16), tr("ui_v_depth") % _boat.depth(), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, PALE)
 	if _boat.zoomed:
 		draw_string(font, Vector2(size.x - 116, size.y - SMALL - 22), "x2.5", HORIZONTAL_ALIGNMENT_RIGHT, 100, 16, PALE)
+	if _boat.night:
+		draw_string(font, Vector2(16, 30), tr("ui_v_night"), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, PALE)
 	if recording > 0.0 and fmod(recording, 0.8) > 0.3:
 		draw_circle(Vector2(size.x - 24, 22), 6.0, Color(0.9, 0.15, 0.1))
 
@@ -63,7 +74,7 @@ func _draw_sounder(font: Font) -> void:
 	var here := _boat.global_position
 	var nose := -_boat.global_basis.z
 	var way := Vector2(nose.x, nose.z).normalized()
-	draw_rect(frame, Color(0.0, 0.02, 0.025, 0.55))
+	draw_rect(frame, Color(0.0, 0.02, 0.025, 0.8))
 	var columns := 49
 	var wide := SOUNDER.x / columns
 	for i in columns:

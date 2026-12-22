@@ -9,6 +9,9 @@ const FILM_RANGE := 48.0 ## с какого расстояния животно�
 const FILM_TIME := 1.6 ## сколько секунд оно должно быть в кадре
 const HELM_FOV := 68.0 ## угол зрения в кресле: экран занимает почти всё
 const LEVER_PULL := 0.011 ## сколько рычаг проходит за точку движения мыши
+const DARK_SEA := Color(0.004, 0.014, 0.016) ## во что уходит даль без ночного зрения
+const NIGHT_SEA := Color(0.03, 0.095, 0.052)
+const LAKE_SEA := Color(0.03, 0.098, 0.108)
 const FUSE_TIME := [420.0, 760.0] ## раз во сколько секунд само выбивает предохранитель
 
 var goal := 0
@@ -33,6 +36,7 @@ var _quiet := {} ## реплика -> когда её можно повтори�
 var _back := "" ## куда вернуться из настроек и альбома
 var _was_hidden := false
 var _air := 0.0
+var _night := 0.0
 var _marked := false ## игрок поставил на карте верную отметку
 var _filming := {} ## животное -> сколько секунд оно уже в кадре
 var _fuse_left := 600.0
@@ -77,6 +81,7 @@ func _ready() -> void:
 		_say_once("decoy" if done else "decoy_none", 6.0))
 	player.stepped.connect(sound.play.bind("step"))
 	boat.noticed.connect(func(beast: String) -> void: _say_once("brood" if beast == "kochegar" else "hunt", 25.0))
+	boat.dazzled.connect(func(_beast: String) -> void: _say_once("light", 25.0))
 	boat.grabbed.connect(func(beast: String) -> void: _say_once("sachok" if beast == "sachok" else "petlya", 15.0))
 	boat.damaged.connect(_on_damaged)
 	boat.shocked.connect(func() -> void: hud.flash(Color(0.55, 0.85, 1.0), 0.3))
@@ -221,8 +226,10 @@ func press(id: String) -> void:
 			boat.zoomed = not boat.zoomed
 			sound.play("zoom", 0.0)
 		"btn_lamp":
-			boat.lamp.visible = not boat.lamp.visible
-		"btn_ping": boat.radar = not boat.radar
+			boat.switch_lamp()
+		"btn_night":
+			boat.switch_night()
+			sound.play("night" if boat.night else "zoom", 0.0)
 		"btn_shock": _shock()
 		"btn_decoy":
 			inside.press(id, true)
@@ -278,7 +285,7 @@ func _hold(delta: float) -> void:
 	inside.press("btn_arm", arm.working)
 	inside.press("btn_camera", boat.zoomed)
 	inside.press("btn_lamp", boat.lamp.visible)
-	inside.press("btn_ping", boat.radar)
+	inside.press("btn_night", boat.night)
 	for id: String in ["btn_left", "btn_right", "btn_shock", "arm_left", "arm_right", "arm_up", "arm_down", "arm_out", "arm_in", "arm_grip"]:
 		inside.press(id, _held == id)
 	boat.steer = float(_held == "btn_left") - float(_held == "btn_right") if on else 0.0
@@ -307,7 +314,7 @@ func _film_beasts(delta: float) -> void:
 	for beast: Beast in get_tree().get_nodes_in_group("beasts"):
 		if shots.has(beast.id) or seen.has(beast.id):
 			continue
-		var reach := FILM_RANGE * (1.5 if boat.zoomed else 1.0) * (1.0 if boat.lamp.visible else 0.6)
+		var reach := FILM_RANGE * (1.5 if boat.zoomed else 1.0) * (1.4 if boat.night else (1.0 if boat.lamp.visible else 0.6))
 		if beast.id in ["kochegar", "viselnik"]:
 			reach += 50.0
 		if beast.global_position.distance_to(boat.camera.global_position) < reach and boat.camera.is_position_in_frustum(beast.global_position):
@@ -628,8 +635,12 @@ func _clear_air(delta: float) -> void:
 	_air = move_toward(_air, 1.0 if boat.surfaced() else 0.0, delta * 0.5)
 	RenderingServer.global_shader_parameter_set("air", _air)
 	var sea: Environment = (%Water as WorldEnvironment).environment
-	sea.fog_density = lerpf(0.034, 0.006, _air)
-	sea.ambient_light_energy = lerpf(0.2, 1.5, _air)
+	var night := move_toward(_night, float(boat.night), delta * 1.8)
+	_night = night
+	sea.fog_density = lerpf(lerpf(0.034, 0.012, night), 0.006, _air)
+	sea.fog_light_color = DARK_SEA.lerp(NIGHT_SEA, night).lerp(LAKE_SEA, _air)
+	sea.background_color = sea.fog_light_color * 0.6
+	sea.ambient_light_energy = lerpf(lerpf(0.04, 0.5, night), 1.5, _air)
 
 
 func _on_damaged(amount: float, kind: String) -> void:
@@ -840,6 +851,7 @@ func _after_ending() -> void:
 	boat.heat = 1.0
 	boat.netted = false
 	boat.lamp.visible = true
+	boat.night = false
 	finale.reset(_adrift_saved)
 	boat.set_physics_process(true)
 	player.frozen = false

@@ -1154,6 +1154,7 @@
   "zev": {
    "name": "beast_zev",
    "mode": "hunt",
+   "light": true,
    "speed": 6.4,
    "heat": 0.9,
    "reach": 9,
@@ -1175,6 +1176,7 @@
   "viselnik": {
    "name": "beast_viselnik",
    "mode": "hunt",
+   "light": true,
    "speed": 7,
    "heat": 0.8,
    "reach": 40,
@@ -1783,6 +1785,10 @@
   "hunt": {
    "who": "log",
    "text": "say_hunt"
+  },
+  "light": {
+   "who": "log",
+   "text": "say_light"
   },
   "brood": {
    "who": "log",

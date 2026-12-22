@@ -89,6 +89,10 @@ environment/defaults/default_clear_color=Color(0, 0, 0, 1)
 
 [shader_globals]
 
+night={
+"type": "float",
+"value": 0.0
+}
 haze_way={
 "type": "vec4",
 "value": Vector4(0, 0, -1, 0)

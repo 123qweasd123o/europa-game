@@ -75,7 +75,7 @@ func _process(delta: float) -> void:
 	if not inside.awake:
 		return
 	_tick(delta)
-	var hurry := 1.0 if boat.lamp.visible else 1.6 # без света страшнее
+	var hurry := 1.0 if boat.lamp.visible or boat.night else 1.6 # без света страшнее
 	for id: String in NOISES:
 		_next[id] -= delta * hurry
 		if _next[id] > 0.0:

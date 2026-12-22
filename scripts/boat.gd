@@ -8,13 +8,16 @@ signal grabbed(beast: String) ## животное вцепилось
 signal damaged(amount: float, kind: String)
 signal shocked
 signal sunk
+signal dazzled(beast: String) ## животное увидело фару
 signal lured(done: bool) ## приманка пошла или их больше нет
 
 const SPEED: Array[float] = [1.2, 1.9, 2.8, 3.9] ## м/с для ступеней реактора 0..3
 const HEAT: Array[float] = [6.0, 42.0, 80.0, 140.0] ## на сколько метров чувствуют тепло
 const CHARGE: Array[float] = [0.0, 0.12, 0.3, 0.6] ## заряд батареи, % в секунду
 const SHOCK_COST := 18.0
-const RADAR_COST := 0.015 ## % в секунду
+const LAMP_COST := 0.12 ## % в секунду
+const NIGHT_COST := 0.2
+const GLARE := 95.0 ## с какого расстояния видят фару те, кто идёт на свет. Сбоку и сзади вдвое ближе
 const EASE := 12.0 ## столько метров выше безопасного корпус только скрипит
 const ZOOM := [74.0, 34.0] ## угол носовой камеры: обычный и вблизи
 const DRIFT_SPEED := 2.7 ## реактор мёртв, плывём на батарее
@@ -36,7 +39,7 @@ var netted := false
 var leaks := 0 ## сколько пробоин сейчас течёт
 var loud := 0.0 ## сколько секунд лодку ещё слышно после пилы
 var trauma := 0.0 ## тряска, 0..1
-var radar := true ## радар крутится, но его немного слышно
+var night := false ## ночное зрение: видит дальше фары, и его никто не замечает
 var zoomed := false ## камера приблизила
 var adrift := false ## реактор мёртв
 var lures := 0
@@ -51,6 +54,7 @@ var _turn := 0.0
 var _flicker := 0.0
 var _touching := 0.0 ## сколько секунд ещё считаем, что лодка трётся о камень
 var _lamp_power: float
+var _night := 0.0 ## насколько ночное зрение уже разгорелось
 var _probe := 0
 
 @onready var head: Node3D = %Head
@@ -81,6 +85,10 @@ func _process(delta: float) -> void:
 	%SideLight.visible = lamp.visible
 	var ahead := -basis.z
 	RenderingServer.global_shader_parameter_set("haze_way", Vector4(ahead.x, ahead.y, ahead.z, lamp.light_energy / _lamp_power if lamp.visible else 0.0))
+	_night = move_toward(_night, float(night), delta * 1.8)
+	RenderingServer.global_shader_parameter_set("night", _night)
+	%Infra.visible = _night > 0.0
+	%Infra.light_energy = _night * 26.0
 	arc.light_energy = move_toward(arc.light_energy, 0.0, delta * 60.0)
 	camera.fov = lerpf(camera.fov, ZOOM[int(zoomed)], minf(delta * 3.0, 1.0))
 	var depth := position.y - Map.floor_at(position.x, position.z)
@@ -97,12 +105,13 @@ func _physics_process(delta: float) -> void:
 	if adrift:
 		charge = -0.04 - 0.03 * velocity.length() / DRIFT_SPEED
 	if lamp.visible:
-		charge -= 0.06
-	if radar:
-		charge -= RADAR_COST
+		charge -= LAMP_COST
+	if night:
+		charge -= NIGHT_COST
 	spend(-charge * delta)
 	if battery == 0.0:
 		lamp.visible = false
+		night = false
 	_swell(delta)
 	_sense()
 	var ahead := drive if dock == Vector3.INF else 0.0
@@ -227,7 +236,26 @@ func lose_reactor() -> void:
 
 func heat_radius() -> float:
 	var step := mini(int(heat), 2)
-	return lerpf(HEAT[step], HEAT[step + 1], heat - step) * (1.5 if loud > 0.0 else 1.0) * (1.1 if radar else 1.0)
+	return lerpf(HEAT[step], HEAT[step + 1], heat - step) * (1.5 if loud > 0.0 else 1.0)
+
+
+## Фара и ночное зрение работают по очереди: на свету чувствительный глаз слепнет.
+func switch_lamp() -> void:
+	lamp.visible = not lamp.visible
+	night = false
+
+
+func switch_night() -> void:
+	night = not night
+	lamp.visible = false
+
+
+## Видно ли из этой точки свет фары.
+func glaring(point: Vector3) -> bool:
+	if not lamp.visible or hidden:
+		return false
+	var way := point - global_position
+	return way.length() < GLARE * (1.0 if way.normalized().dot(-global_basis.z) > 0.6 else 0.5)
 
 
 ## Камеры рисуют море, только пока на них смотрят.

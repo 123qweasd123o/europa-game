@@ -58,6 +58,8 @@ func _ready() -> void:
 		return (randf_range(-0.4, 0.4) * exp(-t * 14) + 0.3 * sin(TAU * (200 + 2400 * t) * t)) * exp(-t * 6))
 	_add("beat", 0.4, -8.0, func(t: float) -> float:
 		return sin(TAU * 48 * t) * (exp(-t * 26) + (0.7 * exp(-(t - 0.18) * 26) if t > 0.18 else 0.0)))
+	_add("night", 1.1, -20.0, func(t: float) -> float: # заряжается трубка ночного зрения
+		return sin(TAU * (900 + 2600 * (1.0 - exp(-t * 2.2))) * t) * 0.35 * minf(t * 8.0, 1.0) * exp(-t * 2.4) + randf_range(-0.12, 0.12) * exp(-t * 9))
 	_add("roar", 4.0, -4.0, func(t: float) -> float:
 		return (sin(TAU * (38 - 3 * t) * t + 2.0 * sin(TAU * 5.5 * t)) + randf_range(-0.15, 0.15)) * sin(PI * t / 4.0))
 	_add("boom", 4.0, 0.0, func(t: float) -> float:

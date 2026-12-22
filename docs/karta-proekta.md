@@ -17,7 +17,9 @@
 | Насколько мутная вода | `shaders/sea.gdshaderinc`, число `murk`: больше значит мутнее |
 | Туман вдали и его цвет | `shaders/haze.gdshaderinc` |
 | Огоньки вдали | `scripts/sparks.gd` |
-| Насколько темно в лодке | `scripts/interior.gd`, число `LAMP` |
+| Насколько темно в лодке | `scripts/interior.gd`: `SCREENS` свет экранов, `LAMP` потолочные лампы, сейчас погашены |
+| Сколько заряда едят фара и ночное зрение | `scripts/boat.gd`, числа `LAMP_COST` и `NIGHT_COST` |
+| Кто плывёт на свет фары | `data/world.json`, раздел `beasts`, пометка `light` |
 | Заставка новой игры | `scripts/prologue.gd`, таблица `SHOTS`: сколько длится кадр и когда появляется строка. Сами строки `pro_1` … `pro_10` в `locale/text.csv` |
 | Как часто стучат и стонут снаружи, громкость музыки | `scripts/dread.gd`, таблица `NOISES` и число `MUSIC` |
 | Сам звук или музыка | `sounds/`, положи свой файл с тем же именем |

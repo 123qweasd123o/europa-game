@@ -10,7 +10,8 @@ const FRONT := -2.2 ## ближе к носу от этой черты виде�
 const REACH := 1.9 ## как далеко игрок дотягивается рукой
 const PATCH_TIME := 3.0 ## сколько держать пробоину
 const LEAK_DAMAGE := 0.35 ## % корпуса в секунду от каждой
-const LAMP := 0.42 ## яркость ламп в каюте
+const LAMP := 0.0 ## потолочные лампы не горят: светят только экраны и реактор
+const SCREENS := { screen = [0.5, 3.6], screen_echo = [0.25, 1.6], screen_gauge = [0.25, 1.6], screen_arm = [0.3, 1.6] } ## свет экранов: яркость и на сколько метров
 const PUSH := 0.012 ## ход кнопки
 const POWER_TURN: Array[float] = [0.7, 0.7, 0.0, -0.7] ## поворот рычага для ступеней 0..3
 ## Где может пробить корпус. Струя бьёт внутрь.
@@ -39,6 +40,7 @@ var _lamps: Array[OmniLight3D] = []
 var _screens := {} ## screen, screen_echo, screen_gauge, screen_arm -> материал
 var _panes: Array[Node3D] = []
 var _glass := ShaderMaterial.new()
+var _shine := {} ## свет от каждого экрана
 var _box: Node3D ## ящик, который носят в руках
 var _box_home: Transform3D
 
@@ -48,7 +50,8 @@ var _box_home: Transform3D
 
 
 func _ready() -> void:
-	var names := "btn_fwd btn_back btn_left btn_right lever_depth btn_camera btn_lamp btn_ping btn_shock btn_decoy \
+	_rebuild_night_button()
+	var names := "btn_fwd btn_back btn_left btn_right lever_depth btn_camera btn_lamp btn_night btn_shock btn_decoy \
 btn_arm arm_left arm_right arm_up arm_down arm_out arm_in arm_grip lever_power fuse chart seat tape_player tray_door pull_buoy".split(" ", false)
 	for i in range(1, 9):
 		names.append("note_%d" % i)
@@ -76,6 +79,7 @@ btn_arm arm_left arm_right arm_up arm_down arm_out arm_in arm_grip lever_power f
 	_screen("screen_gauge", (%GaugeView as SubViewport).get_texture())
 	_screen("screen_echo", (%EchoView as SubViewport).get_texture())
 	finder.radar = (%EchoView as SubViewport).get_texture()
+	finder.keep_colours(_screens.screen)
 	_glass.shader = load("res://shaders/window.gdshader")
 	_glass.set_shader_parameter("sea", boat.picture("WindowView"))
 	_glass.set_shader_parameter("murk", load("res://textures/noise.tres"))
@@ -85,6 +89,26 @@ btn_arm arm_left arm_right arm_up arm_down arm_out arm_in arm_grip lever_power f
 		_panes.append(pane)
 		for mesh: MeshInstance3D in pane.find_children("*", "MeshInstance3D", true, false):
 			mesh.material_override = _glass
+
+
+## Кнопка радара из модели стала кнопкой ночного зрения: другое имя и другой значок.
+## Значки на всех кнопках чуть светятся, иначе в темноте их не найти.
+func _rebuild_night_button() -> void:
+	%Room.find_child("btn_ping", true, false).name = "btn_night"
+	for mesh: MeshInstance3D in %Room.find_children("*_i_*", "MeshInstance3D", true, false):
+		var sign_paint: StandardMaterial3D = mesh.mesh.surface_get_material(0).duplicate()
+		if mesh.name.contains("i_ping"):
+			sign_paint.albedo_texture = load("res://textures/i_night.png")
+		sign_paint.emission_enabled = true
+		sign_paint.emission_texture = sign_paint.albedo_texture
+		sign_paint.emission_energy_multiplier = 0.22
+		mesh.material_override = sign_paint
+	for mesh: MeshInstance3D in %Room.find_children("*_lampW", "MeshInstance3D", true, false):
+		var dead: StandardMaterial3D = mesh.mesh.surface_get_material(0).duplicate()
+		dead.emission_enabled = false
+		dead.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+		dead.albedo_color = Color(0.25, 0.25, 0.22)
+		mesh.material_override = dead
 
 
 func part(id: String) -> Node3D:
@@ -109,6 +133,16 @@ func _screen(id: String, picture: Texture2D) -> void:
 	for mesh: MeshInstance3D in part(id).find_children("*", "MeshInstance3D", true, false):
 		mesh.material_override = glass
 	_screens[id] = glass
+	glass.set_shader_parameter("night_eye", 1.0 if id in ["screen", "screen_arm"] else 0.0)
+	var light := OmniLight3D.new()
+	light.light_color = Color(0.5, 0.9, 0.95) if id == "screen" else Color(0.4, 0.95, 0.75)
+	light.omni_range = SCREENS[id][1]
+	light.omni_attenuation = 1.3
+	add_child(light)
+	var face := Map.bounds(part(id)).get_center()
+	light.position = to_local(part(id).to_global(face)) # чуть перед стеклом, в сторону середины каюты
+	light.position += (Vector3(0, light.position.y, light.position.z + 0.9) - light.position).limit_length(0.35)
+	_shine[id] = light
 
 
 func _process(delta: float) -> void:
@@ -190,12 +224,17 @@ func _draw_screens() -> void:
 	if awake:
 		boat.watch("BowView", powered() and player.eyes.global_position.z < FRONT)
 	_glass.set_shader_parameter("gain", Settings.bright)
-	%Glow.visible = powered()
+	for id: String in _shine:
+		var light: OmniLight3D = _shine[id]
+		var on: bool = powered() and (id != "screen_arm" or %Reach.visible or player.global_position.z > FRONT)
+		light.light_energy = lerpf(light.light_energy, SCREENS[id][0] * (1.0 - 0.7 * float(_blackout > 0.0) * randf()) * (1.0 + sin(Time.get_ticks_msec() * 0.013) * 0.03) if on else 0.0, 0.3)
+	_shine.screen.light_color = Color(0.3, 1.0, 0.45) if boat.night else Color(0.5, 0.9, 0.95)
 
 
 func _draw_lamps(delta: float) -> void:
 	var t := Time.get_ticks_msec() * 0.001
-	%ReactorLight.light_energy = 0.0 if boat.adrift else 0.25 + boat.heat * 0.45 + sin(t * 4.0) * 0.08 + sin(t * 11.0) * 0.04
+	%ReactorLight.light_energy = 0.0 if boat.adrift else 0.8 + boat.heat * 0.5 + sin(t * 4.0) * 0.08 + sin(t * 11.0) * 0.04
+	%ReactorFront.light_energy = %ReactorLight.light_energy * 0.45
 	_blackout = maxf(_blackout - delta, 0.0)
 	for lamp in _lamps:
 		var light := LAMP if boat.battery > 15.0 else LAMP * 0.5

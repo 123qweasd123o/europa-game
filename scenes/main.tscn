@@ -25,11 +25,11 @@ background_mode = 1
 background_color = Color(0.0065, 0.0194, 0.022, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.3, 0.55, 0.65, 1)
-ambient_light_energy = 0.2
+ambient_light_energy = 0.04
 glow_enabled = true
 glow_intensity = 0.6
 fog_enabled = true
-fog_light_color = Color(0.03, 0.098, 0.108, 1)
+fog_light_color = Color(0.004, 0.014, 0.016, 1)
 fog_density = 0.034
 
 [sub_resource type="Environment" id="air"]
@@ -37,7 +37,7 @@ background_mode = 1
 background_color = Color(0, 0, 0, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.5, 0.6, 0.65, 1)
-ambient_light_energy = 0.18
+ambient_light_energy = 0.03
 glow_enabled = true
 glow_intensity = 0.4
 

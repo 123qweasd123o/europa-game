@@ -90,7 +90,7 @@ func _process(delta: float) -> void:
 	for dot in _dots:
 		dot.age += delta
 	_dots = _dots.filter(func(dot: Dictionary) -> bool: return dot.age < FADE)
-	if _boat and _boat.radar and _boat.battery > 0.0:
+	if _boat and _boat.battery > 0.0:
 		beam += TAU * delta / TURN
 		while _ray < beam / TAU * RAYS:
 			_ray += 1
@@ -99,7 +99,7 @@ func _process(delta: float) -> void:
 		_ground.set_shader_parameter("boat", _boat.global_position)
 		_ground.set_shader_parameter("turn", _boat.global_rotation.y)
 		_ground.set_shader_parameter("beam", beam)
-		_ground.set_shader_parameter("power", 1.0 if _boat.radar and _boat.battery > 0.0 else 0.0)
+		_ground.set_shader_parameter("power", 1.0 if _boat.battery > 0.0 else 0.0)
 	queue_redraw()
 
 
@@ -108,7 +108,7 @@ func _draw() -> void:
 		return
 	var middle := size / 2.0
 	var full := minf(middle.x, middle.y)
-	if _boat.radar:
+	if _boat.battery > 0.0:
 		_draw_beam(middle, full)
 	for ring: float in [0.33, 0.66, 1.0]:
 		draw_arc(middle, full * ring, 0, TAU, 48, Color(0.3, 0.7, 0.65, 0.22), 1.0)

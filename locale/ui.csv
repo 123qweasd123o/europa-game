@@ -49,7 +49,7 @@ ui_do_btn_right,Hold: turn right,Держи: вправо
 ui_do_lever_depth,Hold and move the mouse: up or down,Держи и веди мышью: вверх или вниз
 ui_do_btn_camera,Bring closer or back,Приблизить или отдалить
 ui_do_btn_lamp,Lamp,Фара
-ui_do_btn_ping,Radar: on or off,Радар: включить или выключить
+ui_do_btn_night,Night sight,Ночное зрение
 ui_do_btn_shock,Jolt through the hull,Разряд по корпусу
 ui_do_btn_decoy,Release a decoy,Выпустить приманку
 ui_do_arm_left,Hold: left,Держи: влево
@@ -91,5 +91,6 @@ ui_row_c,C,В
 ui_row_d,D,Г
 ui_row_e,E,Д
 ui_row_f,F,Е
+ui_v_night,NIGHT SIGHT,НОЧНОЕ ЗРЕНИЕ
 ui_v_ahead,bottom ahead,дно впереди
 ui_close,Put away,Убрать

@@ -5,12 +5,13 @@ render_mode unshaded, cull_disabled, fog_disabled, shadows_disabled;
 uniform sampler2D sea : source_color, filter_linear;
 uniform sampler2D murk : repeat_enable, filter_linear;
 uniform float gain = 1.0;
+global uniform float night; // инфракрасный свет глазом не видно
 
 void fragment() {
 	vec2 q = UV - 0.5;
 	float rim = dot(q, q) * 4.0;
 	vec2 bend = q * rim * 0.03;
-	vec3 c = texture(sea, SCREEN_UV + bend).rgb * vec3(0.5, 0.56, 0.5) * gain;
+	vec3 c = texture(sea, SCREEN_UV + bend).rgb * vec3(0.5, 0.56, 0.5) * gain * (1.0 - night * 0.93);
 	// Пустая вода не ровная: в ней плывут тёмные полосы.
 	float veil = texture(murk, SCREEN_UV * vec2(1.6, 0.8) + vec2(TIME * 0.008, -TIME * 0.004)).r;
 	c *= 0.35 + 0.95 * smoothstep(0.25, 0.75, veil);

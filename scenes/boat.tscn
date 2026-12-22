@@ -165,7 +165,7 @@ remote_path = NodePath("../../BowView/BowCamera")
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 1.1, 0)
 light_color = Color(0.95, 0.95, 0.8, 1)
-light_energy = 75.0
+light_energy = 110.0
 spot_range = 85.0
 spot_attenuation = 0.9
 spot_angle = 34.0
@@ -180,9 +180,18 @@ mesh = SubResource("cone")
 [node name="SideLight" type="OmniLight3D" parent="."]
 unique_name_in_owner = true
 light_color = Color(0.8, 0.95, 0.9, 1)
-light_energy = 13.0
-omni_range = 42.0
+light_energy = 6.0
+omni_range = 30.0
 omni_attenuation = 1.0
+
+[node name="Infra" type="OmniLight3D" parent="Head"]
+unique_name_in_owner = true
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, 4)
+light_color = Color(0.7, 1, 0.8, 1)
+light_energy = 0.0
+omni_range = 190.0
+omni_attenuation = 0.7
 
 [node name="Arc" type="OmniLight3D" parent="."]
 unique_name_in_owner = true

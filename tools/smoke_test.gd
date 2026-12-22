@@ -97,9 +97,14 @@ func _test_walk() -> void:
 	_check("лист открывается и ходить нельзя", game.hud.reading() and game.player.frozen)
 	await _click()
 	_check("лист убирается", not game.hud.reading() and not game.player.frozen)
-	await _press("btn_ping")
-	_check("кнопка выключает радар", not boat.radar)
-	await _press("btn_ping")
+	await _press("btn_night")
+	_check("ночное зрение включается вместо фары", boat.night and not boat.lamp.visible)
+	var charge: float = boat.battery
+	var gain: float = boat.CHARGE[boat.reactor]
+	await _wait(1.0)
+	_check("ночное зрение тратит заряд", boat.battery < charge + gain - boat.NIGHT_COST * 0.6)
+	await _press("btn_lamp")
+	_check("фара гасит ночное зрение", boat.lamp.visible and not boat.night)
 	await _press("btn_camera")
 	_check("кнопка приближает картинку", boat.zoomed)
 	await _press("btn_camera")
@@ -169,6 +174,8 @@ func _test_danger() -> void:
 	_check("животное само попало в запись", not game.shots.is_empty())
 	await _leave_seat()
 
+	await _test_light()
+
 	var limit: float = map.limit_at(boat.position.x, boat.position.z)
 	boat.hull = 100.0
 	boat.position.y = limit + 24.0
@@ -191,6 +198,33 @@ func _test_danger() -> void:
 	await _start(false)
 	_check("сохранение загружается: ящик в стойке, второй ждёт в шлюзе", game.archive.found.has("boat18")
 		and game.inside.part("slot_18").has_node("box") and game.offer("tray_door") != "" and game.offer("tape_player") != "")
+
+
+## Зев издалека тепла не чует, но плывёт на фару. Ночное зрение он не видит.
+func _test_light() -> void:
+	var boat: Node3D = game.boat
+	var zev: Node3D = get_nodes_in_group("beasts").filter(func(beast: Node3D) -> bool: return beast.id == "zev")[0]
+	for light in ["night", "lamp"]:
+		zev.go_home()
+		zev.zap()
+		zev._rest = 0.0
+		boat.position = zev.position + Vector3(0, 2, 80)
+		boat.rotation = Vector3.ZERO
+		boat.velocity = Vector3.ZERO
+		boat.reactor = 1
+		boat.heat = 1.0
+		boat.lamp.visible = light == "lamp"
+		boat.night = light == "night"
+		await _wait(1.5)
+		if light == "night":
+			_check("ночное зрение зев не замечает", not zev.hunting())
+		else:
+			_check("на фару зев плывёт", zev.hunting())
+			boat.switch_lamp()
+			await _wait(0.5)
+			_check("фара погасла, и он теряет лодку", not zev.hunting())
+	boat.switch_lamp()
+	zev.go_home()
 
 
 ## Открывает карту и ставит две отметки: сначала в чужой круг, потом в круг лодки 18. Убирает карту.
