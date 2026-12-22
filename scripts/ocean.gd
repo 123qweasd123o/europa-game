@@ -59,6 +59,7 @@ func _ready() -> void:
 	vent.position = Map.on_floor(Map.data.vent, 4.0)
 	add_child(vent)
 	_smoke(self, vent.position + Vector3.UP * 30.0, 60.0)
+	_dress_start()
 	_dress_lake()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 13
@@ -293,6 +294,21 @@ func _glow(parent: Node3D, at: Vector3, colour: Color, energy: float, reach: flo
 	light.position = at
 	parent.add_child(light)
 	return light
+
+
+## Первое, что видно из кресла: скалы и огни впереди. Они стоят на месте в любой игре.
+func _dress_start() -> void:
+	var start := Vector2(Map.data.width * 0.045, Map.data.depth * 0.48)
+	var first := Map.place(Map.data.goals[0].target)
+	var ahead := (Vector2(first.x, first.z) - start).normalized().rotated(-0.35) # туда смотрит нос, как в game._place_start
+	var side := ahead.orthogonal() * -1.0 # вправо
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4
+	for rock: Array in [["spire", 46.0, 20.0], ["cliff", 60.0, -30.0], ["stack", 44.0, -21.0], ["arch", 72.0, 6.0], ["spire", 78.0, 40.0]]:
+		_raise(self, rock[0], start + ahead * rock[1] + side * rock[2], rng)
+	for bush: Array in [["organ", 30.0, -11.0], ["pero", 34.0, -14.0], ["korzina", 33.0, 12.0], ["blyudce", 38.0, 15.0], ["korzina", 47.0, -3.0], ["organ", 62.0, -14.0], ["pero", 66.0, 14.0]]:
+		var at: Vector2 = start + ahead * bush[1] + side * bush[2]
+		_plant(self, bush[0], Map.on_floor({ x = at.x, z = at.y }), rng.randf() * TAU, rng.randf_range(0.9, 1.3), true)
 
 
 ## Рубикон и Карман: гладь озера, тёплый источник, живность на берегу и метангидрат на дне.
