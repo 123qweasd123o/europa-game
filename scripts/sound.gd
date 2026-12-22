@@ -63,6 +63,7 @@ func _ready() -> void:
 	_add("boom", 4.0, 0.0, func(t: float) -> float:
 		return clampf((randf_range(-0.8, 0.8) + 1.6 * sin(TAU * (44 - 5 * t) * t)) * exp(-t * 1.1), -1, 1))
 	_take("creak", ["groan_1", "groan_2", "groan_3"], -13.0)
+	_take("moan", ["moan_1", "moan_2", "moan_3"], -5.0)
 	_take("blip", ["blip"], -30.0)
 	_take("contact", ["contact"], -17.0)
 	_take("zoom", ["zoom"], -16.0)

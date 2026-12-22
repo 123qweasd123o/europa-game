@@ -1,6 +1,6 @@
 keys,en,ru
 ui_title,EUROPA,ЕВРОПА
-ui_subtitle,Expedition 20. Alpha 4,Экспедиция 20. Альфа 4
+ui_subtitle,Expedition 20. Alpha 5,Экспедиция 20. Альфа 5
 ui_continue,Continue,Продолжить
 ui_new,New game,Новая игра
 ui_options,Options,Настройки
@@ -79,7 +79,9 @@ ui_g_speed,speed: %.1f,ход: %.1f
 ui_do_seat,Sit at the helm,Сесть за пульт
 ui_goal_mark,"Mark on the chart: %s, square %s","Отметь на карте: %s, квадрат %s"
 ui_stand_tip,"To get up, just step away from the chair","Чтобы встать, просто шагни от кресла"
-ui_map_tip,Click a square to put a mark. Click past the chart to put it away,"Щёлкни по квадрату, чтобы поставить отметку. Щёлкни мимо карты, чтобы убрать"
+ui_map_tip,"The red circle is roughly the place you need: click it. Dark is deep, light is high. Drag the chart with the mouse, zoom with the wheel.","Красный круг это примерно нужное место: щёлкни по нему. Тёмное глубже, светлое выше. Карту можно тащить мышью и приближать колёсиком."
+ui_map_here,we are here,мы здесь
+ui_map_far,about %d m,примерно %d м
 ui_skip,Click to skip,Щелчок: пропустить
 ui_ice,ICE: %.1f KM,ЛЁД: %.1f КМ
 ui_v_depth,%d m,%d м
@@ -89,3 +91,5 @@ ui_row_c,C,В
 ui_row_d,D,Г
 ui_row_e,E,Д
 ui_row_f,F,Е
+ui_v_ahead,bottom ahead,дно впереди
+ui_close,Put away,Убрать

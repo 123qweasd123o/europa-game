@@ -75,6 +75,7 @@ btn_arm arm_left arm_right arm_up arm_down arm_out arm_in arm_grip lever_power f
 	_screen("screen_arm", boat.picture("ArmView"))
 	_screen("screen_gauge", (%GaugeView as SubViewport).get_texture())
 	_screen("screen_echo", (%EchoView as SubViewport).get_texture())
+	finder.radar = (%EchoView as SubViewport).get_texture()
 	_glass.shader = load("res://shaders/window.gdshader")
 	_glass.set_shader_parameter("sea", boat.picture("WindowView"))
 	_glass.set_shader_parameter("murk", load("res://textures/noise.tres"))

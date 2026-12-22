@@ -1,6 +1,6 @@
 extends Node3D
-## Заставка новой игры: Солнце, дорога к Европе, капсула падает в расщелину, прожигает лёд
-## и раскрывается уже в воде. Всё строится здесь из простых форм и убирается после показа.
+## Заставка новой игры: Солнце, дорога к Европе, капсула падает в расщелину, прожигает лёд,
+## уходит вниз, в темноту, и раскрывается там, где движется что-то огромное. Всё строится здесь из простых форм и убирается после показа.
 ## Щелчок мыши пропускает.
 
 signal done
@@ -11,7 +11,8 @@ const SHOTS := [
 	{ id = "space", long = 20.5, sound = "", lines = [[0.8, "pro_3"], [7.2, "pro_4"], [14.6, "pro_5"]] },
 	{ id = "fall", long = 9.5, sound = "fall", lines = [[0.6, "pro_6"]] },
 	{ id = "melt", long = 12.0, sound = "melt", lines = [[0.8, "pro_7"]] },
-	{ id = "water", long = 16.0, sound = "plunge", lines = [[4.5, "pro_8"]] },
+	{ id = "water", long = 11.5, sound = "plunge", lines = [[3.5, "pro_8"]] },
+	{ id = "deep", long = 19.0, sound = "", lines = [[2.0, "pro_9"], [11.5, "pro_10"]] },
 ]
 const TYPE_SPEED := 27.0 ## букв в секунду
 const FADE := 0.9
@@ -65,6 +66,7 @@ func finish() -> void:
 	for shot: Dictionary in SHOTS:
 		if shot.sound:
 			_sound.stop(shot.sound)
+	_sound.stop("moan")
 	if _set:
 		_set.queue_free()
 	_eye.current = false
@@ -259,15 +261,12 @@ func _play_melt(delta: float) -> void:
 	_eye.look_at(global_position + Vector3(0, NOSE + 3.5, 0))
 
 
-# --- в воде ---
+# --- из-подо льда вниз ---
 
 func _build_water() -> void:
-	_world.background_color = Color(0.045, 0.15, 0.165)
 	_world.fog_enabled = true
-	_world.fog_light_color = Color(0.045, 0.15, 0.165)
 	_world.fog_density = 0.0068
 	_world.ambient_light_color = Color(0.3, 0.6, 0.65)
-	_world.ambient_light_energy = 0.55
 	var ice := _ice()
 	ice.set_shader_parameter("tint", Color(0.3, 0.46, 0.5))
 	ice.set_shader_parameter("hot", global_position + Vector3(0, 42, 0))
@@ -278,57 +277,96 @@ func _build_water() -> void:
 	_things.capsule = _capsule()
 	_things.air = _sparks(500, Color(0.3, 0.55, 0.56), 5.0, 10.0, true, 0.26)
 	_things.air.position.y = 40.0
+	_things.trail = _sparks(160, Color(0.22, 0.42, 0.44), 4.0, 5.0, false, 0.2)
 	_things.glare = _lamp(Color(1.0, 0.45, 0.15), 0.0, 70.0)
-	_things.lamp = _lamp(Color(0.8, 0.95, 0.85), 0.0, 60.0)
-	var glow := _halo(Vector3.ZERO, 26.0, Color(0.55, 0.75, 0.65))
-	(glow.material_override as StandardMaterial3D).billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	_things.beam = glow
-	var fill := _lamp(Color(0.45, 0.8, 0.8), 6.0, 80.0)
-	fill.position = Vector3(24, 30, 30)
-	# Тот, кто здесь живёт. Видно только тень вдали.
-	var shadow := Beast.new()
-	shadow.pose("kochegar")
-	shadow.scale = Vector3.ONE * 1.5
-	_set.add_child(shadow)
-	_things.shadow = shadow
-	_eye.position = Vector3(24, 6, 36)
+	_things.fill = _lamp(Color(0.45, 0.8, 0.8), 6.0, 90.0)
 
 
+## Капсула вываливается из-подо льда и тонет, взгляд уходит за ней вниз, пока вокруг не станет черно.
 func _play_water(delta: float) -> void:
+	var dark := smoothstep(3.0, 10.0, _time)
+	var sea := Color(0.045, 0.15, 0.165).lerp(Color(0.002, 0.007, 0.009), dark)
+	_world.background_color = sea
+	_world.fog_light_color = sea
+	_world.fog_density = lerpf(0.0068, 0.019, dark)
+	_world.ambient_light_energy = lerpf(0.55, 0.04, dark)
 	var capsule: Node3D = _things.capsule
-	var sink := 48.0 - 34.0 * (1.0 - exp(-maxf(_time - 0.2, 0.0) * 1.1)) - maxf(_time - 1.0, 0.0) * 1.1
-	capsule.position = Vector3(0, sink, 0)
+	capsule.position = Vector3(0, 48.0 - 30.0 * (1.0 - exp(-maxf(_time - 0.2, 0.0) * 1.1)) - maxf(_time - 1.0, 0.0) * 9.0, 0)
+	capsule.rotation.y = _time * 0.1
+	_things.trail.position = capsule.position + Vector3.UP * 11.0
 	_things.glare.position = capsule.position + Vector3.UP * NOSE
-	_things.glare.light_energy = 20.0 * exp(-_time * 0.45)
+	_things.glare.light_energy = 20.0 * exp(-_time * 0.3)
+	_things.fill.position = capsule.position + Vector3(20, 18, 24)
+	_things.fill.light_energy = 6.0 * (1.0 - dark)
 	_things.ice.set_shader_parameter("heat", 2.2 * exp(-_time * 0.35))
 	if _time - delta <= 0.0:
 		_things.air.restart()
 		_shake = 0.9
+	_eye.position = Vector3(24, 6, 36).lerp(Vector3(9, -2, 13), smoothstep(1.5, 9.0, _time))
+	var aim := Basis.looking_at(capsule.position - _eye.position, Vector3.UP if _time < 9.0 else Vector3(-0.3, 1, -0.4))
+	_eye.basis = aim if _time < 0.1 else _eye.basis.orthonormalized().slerp(aim, minf(delta * 2.2, 1.0))
+
+
+# --- в темноте ---
+
+func _build_deep() -> void:
+	_world.background_color = Color(0.002, 0.007, 0.009)
+	_world.fog_enabled = true
+	_world.fog_light_color = Color(0.002, 0.007, 0.009)
+	_world.fog_density = 0.0085
+	_world.ambient_light_color = Color(0.3, 0.6, 0.65)
+	_world.ambient_light_energy = 0.05
+	_things.capsule = _capsule()
+	_things.lamp = _lamp(Color(0.8, 0.95, 0.85), 0.0, 95.0)
+	_things.beam = _halo(Vector3.ZERO, 26.0, Color(0.55, 0.75, 0.65))
+	(_things.beam.material_override as StandardMaterial3D).billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	_things.fill = _lamp(Color(0.35, 0.65, 0.65), 2.2, 60.0)
+	_things.fill.position = Vector3(20, 26, 26)
+	_things.air = _sparks(90, Color(0.12, 0.24, 0.25), 6.0, 3.0, false, 0.18)
+	# Тот, кто здесь живёт. Сначала в темноте тлеют только жабры.
+	var shadow := Beast.new()
+	shadow.pose("kochegar")
+	shadow.scale = Vector3.ONE * 2.1
+	_set.add_child(shadow)
+	_things.shadow = shadow
+	_eye.position = Vector3(25, 2, 40)
+
+
+func _play_deep(delta: float) -> void:
+	var capsule: Node3D = _things.capsule
+	capsule.position = Vector3(0, 21.0 - 17.0 * smoothstep(-2.0, 9.0, _time) - _time * 0.35, 0)
 	# Створки расходятся, из них выходит лодка и ложится на киль.
-	var open := smoothstep(4.0, 9.0, _time)
+	var open := smoothstep(2.5, 8.0, _time)
 	for i in 8:
 		var leaf: Node3D = capsule.get_node("leaf_%d" % i)
 		var way := Vector3.FORWARD.rotated(Vector3.UP, TAU * i / 8.0)
-		leaf.position = way * (3.5 + open * 17.0) + Vector3.DOWN * open * open * 22.0
+		leaf.position = way * (3.5 + open * 17.0) + Vector3.DOWN * open * open * 30.0
 		leaf.rotation = Vector3(open * (0.8 + i * 0.13), TAU * i / 8.0, open * 0.4 * (i % 3 - 1))
-	capsule.get_node("cone").position.y = NOSE - open * open * 70.0
-	capsule.get_node("lid").position.y = 10.5 + open * 6.0
+	capsule.get_node("cone").position.y = NOSE - open * open * 80.0
+	capsule.get_node("lid").position.y = 10.5 + open * 14.0
 	(capsule.get_node("lid") as Node3D).rotation.z = open * 1.4
-	var level := smoothstep(5.5, 10.5, _time)
+	var level := smoothstep(4.5, 9.0, _time)
 	var boat: Node3D = capsule.get_node("boat")
 	boat.rotation.x = lerpf(-PI / 2, 0.0, level)
-	boat.position = Vector3(0, 0, -level * level * 10.0 - maxf(_time - 10.0, 0.0) * 1.6)
-	_things.lamp.light_energy = 22.0 * smoothstep(9.0, 9.4, _time) * (0.4 if fmod(_time, 0.31) < 0.05 and _time < 10.2 else 1.0)
-	_things.lamp.global_position = boat.to_global(Vector3(0, 0.5, -15.0))
-	_things.beam.visible = _things.lamp.light_energy > 0.0
+	boat.position = Vector3(0, 0, -level * level * 8.0 - maxf(_time - 9.0, 0.0) * 1.2)
+	_things.air.position = capsule.position + Vector3.UP * 8.0
+	# Фара загорается, выхватывает бок зверя, моргает и гаснет.
+	var on := _time > 9.6 and _time < 16.4 and not (_time < 10.4 and fmod(_time, 0.31) < 0.09) and not (_time > 15.4 and fmod(_time, 0.23) < 0.12)
+	_things.lamp.light_energy = 34.0 if on else 0.0
+	_things.lamp.global_position = boat.to_global(Vector3(0, 0.5, -17.0))
+	_things.beam.visible = on
 	_things.beam.global_position = boat.to_global(Vector3(0, 0.0, -12.0))
 	var shadow: Beast = _things.shadow
-	shadow.position = Vector3(-130.0 + _time * 9.0, -14.0 + sin(_time * 0.4) * 3.0, -84.0)
+	shadow.position = Vector3(-215.0 + _time * 14.0, -22.0 + sin(_time * 0.4) * 4.0, -96.0 + _time * 1.2)
 	shadow.rotation.y = -PI / 2
 	shadow.sway(delta)
-	var aim := Basis.looking_at(capsule.position + boat.position * 0.6 - _eye.position)
+	if _time > 3.0 and _time - delta <= 3.0:
+		_sound.play("moan", 0.0)
+	if _time > 12.0 and _time - delta <= 12.0:
+		_sound.play("creak", 0.0)
+		_shake = 0.5
+	var aim := Basis.looking_at(capsule.position.lerp(Vector3(-4, -6, -40), smoothstep(8.0, 14.0, _time) * 0.5) - _eye.position)
 	_eye.basis = aim if _time < 0.1 else _eye.basis.orthonormalized().slerp(aim, minf(delta * 1.6, 1.0))
-	_eye.position.y = 6.0 - _time * 1.0
 
 
 # --- из чего всё сделано ---

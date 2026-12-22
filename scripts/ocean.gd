@@ -230,6 +230,8 @@ func _plant(patch: Node3D, id: String, point: Vector3, turn: float, grow: float)
 		shape.shape = pillar
 		body.position = point + Vector3.UP * pillar.height * 0.4
 		body.add_child(shape)
+		body.add_to_group("rocks") # радар рисует их квадратиками
+		body.set_meta("top", point.y + pillar.height * 0.9)
 		patch.add_child(body)
 
 

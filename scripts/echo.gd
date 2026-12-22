@@ -1,6 +1,7 @@
 class_name Echo
 extends Control
-## Радар слева от пульта. Луч медленно крутится сам и рисует скалы, железо и всё живое.
+## Радар слева от пульта. Под лучом карта глубин: видно, где пройти, а где дно выше лодки.
+## Луч медленно крутится сам и рисует отдельные скалы, железо и всё живое.
 ## Щелчки хищников подсвечивают их и между проходами луча. По краю горят датчики близких стен.
 
 signal touched(danger: bool) ## луч задел кого-то живого
@@ -23,10 +24,21 @@ var _radius := 0.0
 var _power := 0.0
 var beam := 0.0 ## куда смотрит луч, от носа по часовой стрелке
 var _ray := 0 ## сколько лучей уже выпущено
+var _ground := ShaderMaterial.new() ## карта глубин под точками
 
 
 func attach(boat: Boat) -> void:
 	_boat = boat
+	_ground.shader = load("res://shaders/depths.gdshader")
+	_ground.set_shader_parameter("sea", Map.depths())
+	_ground.set_shader_parameter("world", Vector2(Map.END, Map.data.depth))
+	_ground.set_shader_parameter("reach", RANGE)
+	var sheet := ColorRect.new()
+	sheet.material = _ground
+	sheet.show_behind_parent = true
+	sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sheet.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(sheet)
 
 
 ## Щелчок хищника: по воде бежит волна, а на экране вспыхивает он сам.
@@ -51,18 +63,16 @@ func _see_beasts(power: float, inside: Callable) -> bool:
 	return danger
 
 
-## Один луч: идёт по воде, пока не упрётся в скалу. Заодно видит железо и животных на своём пути.
+## Один луч: находит отдельные скалы выше лодки, железо и животных на своём пути.
 func _cast(turn: float) -> void:
 	var here := _boat.global_position
 	var way := Vector2.from_angle(turn - _boat.rotation.y - PI / 2)
-	for step in range(1, 27):
-		var x := here.x + way.x * step * 5.0
-		var z := here.z + way.y * step * 5.0
-		if here.y < Map.floor_at(x, z) + 2.5 or here.y > Map.roof_at(x, z) - 2.5:
-			_dots.append({ at = Vector3(x, 0, z), power = 0.9, age = 0.0, kind = 0 })
-			break
 	var half := PI / RAYS
 	var on_ray := func(to: Vector2) -> bool: return to.length() < RANGE and absf(way.angle_to(to)) < half
+	for rock: Node3D in get_tree().get_nodes_in_group("rocks"):
+		var spot := rock.global_position
+		if here.y < rock.get_meta("top") + 3.0 and on_ray.call(Vector2(spot.x - here.x, spot.z - here.z)):
+			_dots.append({ at = spot, power = 0.9, age = 0.0, kind = 0 })
 	for spot: Vector2 in iron:
 		if on_ray.call(spot - Vector2(here.x, here.z)):
 			_dots.append({ at = Vector3(spot.x, 0, spot.y), power = 1.0, age = 0.0, kind = 3 })
@@ -85,6 +95,11 @@ func _process(delta: float) -> void:
 		while _ray < beam / TAU * RAYS:
 			_ray += 1
 			_cast(TAU * _ray / RAYS)
+	if _boat:
+		_ground.set_shader_parameter("boat", _boat.global_position)
+		_ground.set_shader_parameter("turn", _boat.global_rotation.y)
+		_ground.set_shader_parameter("beam", beam)
+		_ground.set_shader_parameter("power", 1.0 if _boat.radar and _boat.battery > 0.0 else 0.0)
 	queue_redraw()
 
 
@@ -93,7 +108,6 @@ func _draw() -> void:
 		return
 	var middle := size / 2.0
 	var full := minf(middle.x, middle.y)
-	draw_circle(middle, full, Color(0.008, 0.026, 0.028))
 	if _boat.radar:
 		_draw_beam(middle, full)
 	for ring: float in [0.33, 0.66, 1.0]:
@@ -106,7 +120,7 @@ func _draw() -> void:
 			continue
 		var glow: float = dot.power * pow(1.0 - dot.age / FADE, 1.6)
 		match dot.kind:
-			0: draw_rect(Rect2(spot - Vector2(3, 3), Vector2(6, 6)), Color(0.35, 0.85, 0.75, glow))
+			0: draw_rect(Rect2(spot - Vector2(4, 4), Vector2(8, 8)), Color(1.0, 0.5, 0.25, glow))
 			1: draw_circle(spot, 3.0, Color(0.9, 0.85, 0.5, glow * 0.7))
 			2: _draw_hunter(dot, spot, middle, full, glow)
 			3:
@@ -129,7 +143,7 @@ func _draw_beam(middle: Vector2, full: float) -> void:
 	var tail := 14
 	for i in tail:
 		var from := beam - PI / 2 - i * 0.07
-		var glow := 0.16 * (1.0 - float(i) / tail)
+		var glow := 0.09 * (1.0 - float(i) / tail)
 		draw_colored_polygon([middle, middle + Vector2.from_angle(from) * full, middle + Vector2.from_angle(from - 0.071) * full], Color(0.3, 0.9, 0.75, glow))
 	draw_line(middle, middle + Vector2.from_angle(beam - PI / 2) * full, Color(0.5, 1.0, 0.85, 0.55), 2.0)
 

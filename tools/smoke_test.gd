@@ -64,7 +64,7 @@ func _test_intro() -> void:
 		if skip:
 			await _click()
 		else:
-			await _wait(75.0)
+			await _wait(92.0)
 		await _wait(0.5)
 		_check("после заставки игрок сидит у пульта", game._playing and game.player.seated and game.player.eyes.current)
 		_check("заставка за собой убрала", game.get_node("%Prologue").get_children().all(func(n: Node) -> bool: return n.is_queued_for_deletion()))
@@ -193,23 +193,59 @@ func _test_danger() -> void:
 		and game.inside.part("slot_18").has_node("box") and game.offer("tray_door") != "" and game.offer("tape_player") != "")
 
 
-## Открывает карту и ставит две отметки: сначала мимо, потом в квадрат лодки 18.
+## Открывает карту и ставит две отметки: сначала в чужой круг, потом в круг лодки 18. Убирает карту.
 func _test_chart() -> void:
 	_check("точки ещё нет, приборам показывать некуда", game.heading() == Vector3.INF)
 	game.press("chart")
 	game.release()
 	_check("карта открывается и отпускает мышь", game.hud.reading() and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE)
 	var wreck: Dictionary = map.place("boat18")
-	game.chart.picked.emit(Vector2(wreck.x + 700.0, wreck.z))
-	_check("чужой квадрат не считается", not game._marked)
-	game.chart.picked.emit(Vector2(wreck.x + 5.0, wreck.z - 5.0))
-	_check("верный квадрат ставит отметку на лодку 18", game._marked and game.heading().distance_to(map.on_floor(wreck)) < 1.0)
-	var event := InputEventAction.new()
-	event.action = "leave"
-	event.pressed = true
-	Input.parse_input_event(event)
-	await _wait(0.2)
-	_check("карта убирается", not game.hud.reading())
+	for guess: Dictionary in game.chart.guesses:
+		var real: Dictionary = map.place(guess.id)
+		if guess.at.distance_to(Vector2(real.x, real.z)) > game.chart.ABOUT:
+			_check("круг на карте врёт: " + guess.id, false)
+	await _wait(2.0) # карта сама наезжает на нужное место
+	var other: Dictionary = game.chart.guesses.filter(func(guess: Dictionary) -> bool: return guess.id == "boat15")[0]
+	game.chart.picked.emit(other.at)
+	_check("чужой круг не считается, но приборы ведут к нему", not game._marked and game.heading() != Vector3.INF)
+	var red: Dictionary = game.chart.guesses.filter(func(guess: Dictionary) -> bool: return guess.id == "boat18")[0]
+	await _click_chart(red.at)
+	_check("щелчок по красному кругу ставит отметку на лодку 18", game._marked and game.heading().distance_to(map.on_floor(wreck)) < 1.0)
+	await _tap("pause")
+	_check("Escape убирает карту и не открывает меню", not game.hud.reading() and not paused and not game.player.frozen)
+	await _tap("pause")
+	_check("второй Escape открывает меню", paused)
+	game._pause(false)
+	game.press("chart")
+	game.release()
+	game._pause(true) # меню поверх карты больше не открыть, но мышь всё равно должна остаться свободной
+	game._pause(false)
+	_check("после меню мышь по карте работает", Input.mouse_mode == Input.MOUSE_MODE_VISIBLE)
+	await _tap("leave")
+	_check("правая кнопка тоже убирает карту", not game.hud.reading() and not game.player.frozen)
+
+
+## Нажимает и отпускает действие из настроек ввода.
+func _tap(action: String) -> void:
+	for down in [true, false]:
+		var event := InputEventAction.new()
+		event.action = action
+		event.pressed = down
+		Input.parse_input_event(event)
+		await _wait(0.1)
+
+
+## Щёлкает мышью по месту на карте, как это делает игрок.
+func _click_chart(place: Vector2) -> void:
+	var point: Vector2 = game.chart.get_global_transform() * game.chart._spot(place.x, place.y)
+	for down in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = down
+		event.position = root.get_final_transform() * point
+		event.global_position = event.position
+		Input.parse_input_event(event)
+		await _wait(0.1)
 
 
 func _leave_seat() -> void:

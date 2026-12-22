@@ -337,7 +337,7 @@ note_3_1,"The camera is in the bow and it is always on. Sit down, the screen is 
 note_3_2,The little windows are for the soul. You can't steer by them.,Окошки для души. По ним не порулишь.
 note_4_title,Radar and lamp,Радар и фара
 note_4_1,"Lamp: short, but honest. They don't come to light. We checked on ourselves.","Фара: недалеко, зато честно. На свет они не идут. Проверено на себе."
-note_4_2,"The radar on the left turns by itself. Squares are rock, crosses are iron, dots are alive. If it clicks, that isn't rock. Faster clicks mean closer.","Радар слева крутится сам. Квадратики это скалы, крестики железо, точки живые. Если щёлкает, это не скала. Чем чаще, тем ближе."
+note_4_2,"The radar on the left draws the bottom. Dark is deep, go there. Red is higher than us: rise or go around. Crosses are iron, dots are alive. Clicking isn't rock. Faster means closer.","Радар слева рисует дно. Тёмное глубоко, туда и плыви. Красное выше нас: поднимайся или обходи. Крестики железо, точки живые. Щёлкают не скалы. Чем чаще, тем ближе."
 note_5_title,Shock and decoy,Разряд и приманка
 note_5_1,Lightning: a jolt through the hull. For whatever has stuck to you. Costs a lot of battery.,"Молния: разряд по обшивке. Для тех, кто прилип. Съедает много батареи."
 note_5_2,"Waves: a hot float, they chase it instead of you. The tube is ready, the drawing isn't. Somebody before us must have made one. Look in the boxes.","Волны: горячий поплавок, гонятся за ним, а не за тобой. Труба готова, чертежа нет. Кто-то до нас его точно сделал. Ищи в ящиках."
@@ -349,7 +349,7 @@ note_7_1,"One is slow and cool. Two is for work. Three is fast, and everybody wi
 note_7_2,"She cools slowly. Lever down before you need it, not when.","Остывает долго. Опускай рычаг заранее, а не когда уже надо."
 note_7_3,"If the lights go out, it's the fuse. Opposite wall. Push it back in.","Если погас свет, выбило предохранитель. Стена напротив. Вставь обратно."
 note_8_title,Chart,Карта
-note_8_1,Every box knows where the next one lies: a letter and a number. Find that square and put a mark there. The instruments follow your mark.,"Каждый ящик знает, где лежит следующий: буква и цифра. Найди этот квадрат и поставь в нём отметку. Приборы ведут по твоей отметке."
+note_8_1,"The circles are rough. Somewhere in there, give or take. The red one is next: click it and the instruments will take you.","Круги тут примерные. Где-то там, плюс-минус. Красный следующий: ткни в него, и приборы поведут."
 note_8_2,A cross is a boat we have found. A circle is a quiet place. You can sleep there.,Крест это найденная лодка. Круг это тихое место. Там можно спать.
 note_8_3,Our cross isn't here. Let's keep it that way.,Нашего креста тут нет. Пусть так и будет.
 fin_bomb_ready_1,"Boat 19, reactor: ready. Waiting for a charge.","Лодка 19, реактор: готов. Ждёт разряда."
@@ -381,4 +381,6 @@ pro_4,There is water under the ice of Europa. Nineteen expeditions went to look 
 pro_5,None of them came back. The twentieth boat is yours.,Не вернулась ни одна. Двадцатая лодка твоя.
 pro_6,The capsule has no engine for the way up.,Двигателя на обратный путь у капсулы нет.
 pro_7,Thirty kilometres of ice. The hot nose burns through it in nine days.,Тридцать километров льда. Раскалённый нос прожигает их за девять дней.
-pro_8,"Below it, a hundred kilometres of water. It is dark here. Somebody lives here.",Под ним сто километров воды. Здесь темно. И здесь кто-то живёт.
+pro_8,"Below it, a hundred kilometres of water.",Под ним сто километров воды.
+pro_9,Light has never been here.,Света здесь не было никогда.
+pro_10,But somebody lives here.,Но здесь кто-то живёт.

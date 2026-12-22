@@ -16,6 +16,7 @@ const LAKE := Vector2(2790, 600) ## середина озера в Карман�
 const END := 2880.0 ## восточный край мира
 const SURFACE := 84.0 ## высота воды в озере
 const NO_ROOF := 100000.0
+const DEPTH_CELL := 6.0 ## метров в одной точке карты глубин для радара
 
 var data: Dictionary
 var _limit: PackedFloat32Array
@@ -25,6 +26,7 @@ var _rough := FastNoiseLite.new()
 var _bytes: PackedByteArray
 var _w: int
 var _h: int
+var _depths: ImageTexture
 
 
 func _enter_tree() -> void:
@@ -53,6 +55,19 @@ func _sea_floor(x: float, z: float) -> float:
 	var fu := u - i
 	var fv := v - j
 	return lerpf(lerpf(_raw(i, j), _raw(i + 1, j), fu), lerpf(_raw(i, j + 1), _raw(i + 1, j + 1), fu), fv)
+
+
+## Дно и свод одной картинкой, для радара. Считаем один раз.
+func depths() -> ImageTexture:
+	if not _depths:
+		var image := Image.create(int(END / DEPTH_CELL), int(data.depth / DEPTH_CELL), false, Image.FORMAT_RGH)
+		for j in image.get_height():
+			for i in image.get_width():
+				var x := (i + 0.5) * DEPTH_CELL
+				var z := (j + 0.5) * DEPTH_CELL
+				image.set_pixel(i, j, Color(floor_at(x, z), minf(roof_at(x, z), 1000.0), 0.0))
+		_depths = ImageTexture.create_from_image(image)
+	return _depths
 
 
 ## Потолок над головой. В открытой воде его нет, каменный свод только в Рубиконе и над озером.

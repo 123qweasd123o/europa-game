@@ -139,14 +139,14 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not _playing or _over:
 		return
-	if event.is_action_pressed("pause"):
+	if hud.reading(): # лист или карту убирает любой щелчок мимо, правая кнопка и Escape
+		for id: String in ["press", "use", "leave", "pause"]:
+			if event.is_action_pressed(id):
+				get_viewport().set_input_as_handled()
+				_put_away()
+				return
+	elif event.is_action_pressed("pause"):
 		_pause(true)
-	elif hud.reading():
-		if event.is_action_pressed("press") or event.is_action_pressed("use") or event.is_action_pressed("leave"):
-			hud.put_away()
-			player.frozen = false
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if player.seated else Input.MOUSE_MODE_CAPTURED
-			sound.play("paper")
 	elif event.is_action_pressed("leave") and player.seated:
 		_get_up()
 	elif event.is_action_pressed("press") or event.is_action_pressed("use"):
@@ -158,6 +158,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		release()
 	elif event is InputEventMouseMotion and _held == "lever_depth":
 		inside.lever = clampf(inside.lever - event.relative.y * LEVER_PULL, -1.0, 1.0)
+
+
+func _put_away() -> void:
+	hud.put_away()
+	player.frozen = false
+	_set_mouse()
+	sound.play("paper")
+
+
+## Мышь свободна, пока сидим или читаем. На ходу она поворачивает голову.
+func _set_mouse() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if player.seated or hud.reading() else Input.MOUSE_MODE_CAPTURED
 
 
 ## Что будет, если нажать эту вещь сейчас. Ключ надписи или пусто, если нажать нельзя.
@@ -433,21 +445,27 @@ func _read(id: String) -> void:
 func _open_chart() -> void:
 	var known: Array = ocean.pockets.filter(func(pocket: Dictionary) -> bool:
 		return _seen.has(pocket.id) or (pocket.hidden and archive.installed.has("pockets")))
-	chart.open(boat, Map.data.wrecks.filter(func(wreck: Dictionary) -> bool: return _seen.has(wreck.id)), known)
+	chart.open(boat, Map.data.wrecks.filter(func(wreck: Dictionary) -> bool: return _seen.has(wreck.id)), known, Map.data.goals[goal].target if at_sea() else "")
 	_show_chart()
 	_lift_paper()
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func _show_chart() -> void:
 	hud.show_map(goal_text(), tr("ui_map_text") % [archive.found.size(), archive.total(), tr(Map.zone_at(boat.position.x).name)])
 
 
-## Игрок ткнул в карту. В нужном квадрате карандаш обводит само место, в чужом ставит точку.
+## Игрок ткнул в карту. В нужном круге или квадрате карандаш обводит само место.
+## Можно отметить и чужой круг: приборы поведут к его середине.
 func _on_pick(place: Vector2) -> void:
 	var spot := Map.place(Map.data.goals[goal].target) if at_sea() else {}
-	_marked = not spot.is_empty() and Chart.same_square(place, Vector2(spot.x, spot.z))
-	chart.set_pin(Vector2(spot.x, spot.z) if _marked else place, spot.name if _marked else "")
+	var guess := chart.guess_at(place)
+	_marked = not spot.is_empty() and (guess.get("id") == spot.id or (guess.is_empty() and Chart.same_square(place, Vector2(spot.x, spot.z))))
+	if _marked:
+		chart.set_pin(Vector2(spot.x, spot.z), spot.name)
+	elif guess:
+		chart.set_pin(guess.at, guess.name)
+	else:
+		chart.set_pin(place, "")
 	sound.play("pencil")
 	hud.show_goal(goal_text())
 	_show_chart()
@@ -466,6 +484,7 @@ func _lift_paper() -> void:
 	sound.play("paper")
 	player.frozen = true
 	release()
+	_set_mouse()
 
 
 func _wreck_of(n: int) -> String:
@@ -677,7 +696,7 @@ func _pause(on: bool) -> void:
 	release()
 	hud.open("Pause" if on else "")
 	if not on:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if player.seated else Input.MOUSE_MODE_CAPTURED
+		_set_mouse()
 
 
 func _on_menu(action: String) -> void:
@@ -689,6 +708,7 @@ func _on_menu(action: String) -> void:
 			%Prologue.start(hud, sound)
 		"continue": begin(false)
 		"resume": _pause(false)
+		"put_away": _put_away()
 		"options":
 			_back = "Pause" if _playing else "Title"
 			hud.open("Options")
