@@ -10,7 +10,6 @@ const RANGE := 130.0
 const RAYS := 90
 const TURN := 8.0 ## секунд на один оборот луча
 const FADE := 8.5 ## секунд гаснет точка
-const SPEED := 75.0 ## м/с, с этой скоростью бежит волна
 
 var goal := Vector3.INF ## отметка игрока с карты: метка у края экрана
 var iron: Array = [] ## обломки: где лежат, x и z
@@ -19,9 +18,6 @@ var blind := false ## показываем слепые зоны хищнико�
 
 var _boat: Boat
 var _dots: Array[Dictionary] = []
-var _origin := Vector3.ZERO
-var _radius := 0.0
-var _power := 0.0
 var beam := 0.0 ## куда смотрит луч, от носа по часовой стрелке
 var _ray := 0 ## сколько лучей уже выпущено
 var _ground := ShaderMaterial.new() ## карта глубин под точками
@@ -41,13 +37,8 @@ func attach(boat: Boat) -> void:
 	add_child(sheet)
 
 
-## Щелчок хищника: по воде бежит волна, а на экране вспыхивает он сам.
-func wave(from: Vector3, power: float) -> void:
-	if _power > power and _radius < 60.0:
-		return
-	_origin = from
-	_radius = 0.0
-	_power = power
+## Щелчок хищника: на экране вспыхивает он сам.
+func flash(from: Vector3, power: float) -> void:
 	var source := Vector2(from.x - _boat.position.x, from.z - _boat.position.z)
 	_see_beasts(power, func(way: Vector2) -> bool: return way.distance_to(source) < 12.0)
 
@@ -72,7 +63,7 @@ func _cast(turn: float) -> void:
 	for rock: Node3D in get_tree().get_nodes_in_group("rocks"):
 		var spot := rock.global_position
 		if here.y < rock.get_meta("top") + 3.0 and on_ray.call(Vector2(spot.x - here.x, spot.z - here.z)):
-			_dots.append({ at = spot, power = 0.9, age = 0.0, kind = 0 })
+			_dots.append({ at = spot, power = 0.9, age = 0.0, kind = 0, half = rock.get_meta("half"), turn = rock.rotation.y })
 	for spot: Vector2 in iron:
 		if on_ray.call(spot - Vector2(here.x, here.z)):
 			_dots.append({ at = Vector3(spot.x, 0, spot.y), power = 1.0, age = 0.0, kind = 3 })
@@ -83,10 +74,6 @@ func _cast(turn: float) -> void:
 
 
 func _process(delta: float) -> void:
-	_radius += SPEED * delta
-	_power = maxf(_power - delta * 0.35, 0.0)
-	RenderingServer.global_shader_parameter_set("ping", Vector4(_origin.x, _origin.y, _origin.z, _radius))
-	RenderingServer.global_shader_parameter_set("ping_power", _power)
 	for dot in _dots:
 		dot.age += delta
 	_dots = _dots.filter(func(dot: Dictionary) -> bool: return dot.age < FADE)
@@ -120,7 +107,7 @@ func _draw() -> void:
 			continue
 		var glow: float = dot.power * pow(1.0 - dot.age / FADE, 1.6)
 		match dot.kind:
-			0: draw_rect(Rect2(spot - Vector2(4, 4), Vector2(8, 8)), Color(1.0, 0.5, 0.25, glow))
+			0: _draw_rock(dot, middle, full, glow)
 			1: draw_circle(spot, 3.0, Color(0.9, 0.85, 0.5, glow * 0.7))
 			2: _draw_hunter(dot, spot, middle, full, glow)
 			3:
@@ -136,6 +123,17 @@ func _draw() -> void:
 		var way := (_to_screen(goal, middle, full) - middle).normalized()
 		var tip := middle + way * (full - 3.0)
 		draw_colored_polygon([tip, tip - way.rotated(0.45) * 18.0, tip - way.rotated(-0.45) * 18.0], Color(0.85, 0.3, 0.2))
+
+
+## Отдельная скала: пятно её настоящего размера.
+func _draw_rock(dot: Dictionary, middle: Vector2, full: float, glow: float) -> void:
+	var half: Vector2 = dot.half.max(Vector2(3.0, 3.0))
+	var shape := PackedVector2Array()
+	for i in 8:
+		var way := Vector2.from_angle(TAU * i / 8.0 + 0.3) * half
+		shape.append(_to_screen(dot.at + Vector3(way.x, 0, way.y).rotated(Vector3.UP, dot.turn), middle, full))
+	draw_colored_polygon(shape, Color(0.75, 0.27, 0.1, glow * 0.8))
+	draw_polyline(shape + PackedVector2Array([shape[0]]), Color(1.0, 0.5, 0.25, glow), 1.5)
 
 
 ## Луч и его гаснущий след.

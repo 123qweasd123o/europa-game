@@ -17,7 +17,6 @@
   "pautinnik": 20,
   "zvonar": 3,
   "kuril": 14,
-  "skala": 20,
   "trubochnik": 7
  },
  "vent": {
@@ -43,7 +42,7 @@
  },
  "zones": [
   {
-   "to": 336.00000000000006,
+   "to": 336.0,
    "name": "zone_1",
    "growth": [
     {
@@ -53,15 +52,22 @@
     {
      "model": "pero",
      "chance": 0.16
-    },
-    {
-     "model": "skala",
-     "chance": 0.12
     }
-   ]
+   ],
+   "thickets": [
+    1,
+    2
+   ],
+   "cliffs": {
+    "spire": 0.22,
+    "stack": 0.2,
+    "cliff": 0.24,
+    "arch": 0.1
+   },
+   "music": "m_pole"
   },
   {
-   "to": 672.0000000000001,
+   "to": 672.0,
    "name": "zone_2",
    "growth": [
     {
@@ -77,23 +83,26 @@
      "chance": 0.12
     },
     {
-     "model": "skala",
-     "chance": 0.06
-    },
-    {
      "model": "zvonar",
      "chance": 0.05
     }
-   ]
+   ],
+   "thickets": [
+    1,
+    2
+   ],
+   "cliffs": {
+    "spire": 0.12,
+    "stack": 0.3,
+    "cliff": 0.22,
+    "arch": 0.12
+   },
+   "music": "m_plain"
   },
   {
    "to": 1200,
    "name": "zone_3",
    "growth": [
-    {
-     "model": "skala",
-     "chance": 0.34
-    },
     {
      "model": "veer",
      "chance": 0.2
@@ -110,7 +119,18 @@
      "model": "korzina",
      "chance": 0.1
     }
-   ]
+   ],
+   "thickets": [
+    1,
+    3
+   ],
+   "cliffs": {
+    "spire": 0.35,
+    "stack": 0.15,
+    "cliff": 0.3,
+    "arch": 0.12
+   },
+   "music": "m_rifts"
   },
   {
    "to": 1536,
@@ -139,12 +159,19 @@
     {
      "model": "muholovka",
      "chance": 0.12
-    },
-    {
-     "model": "skala",
-     "chance": 0.12
     }
-   ]
+   ],
+   "thickets": [
+    2,
+    4
+   ],
+   "cliffs": {
+    "spire": 0.15,
+    "stack": 0.15,
+    "cliff": 0.12,
+    "arch": 0.25
+   },
+   "music": "m_caves"
   },
   {
    "to": 2160,
@@ -193,12 +220,19 @@
     {
      "model": "kuril",
      "chance": 0.07
-    },
-    {
-     "model": "skala",
-     "chance": 0.08
     }
-   ]
+   ],
+   "thickets": [
+    3,
+    5
+   ],
+   "cliffs": {
+    "spire": 0.12,
+    "stack": 0.12,
+    "cliff": 0.1,
+    "arch": 0.1
+   },
+   "music": "m_life"
   },
   {
    "to": 2400,
@@ -217,19 +251,32 @@
      "chance": 0.22
     },
     {
-     "model": "skala",
-     "chance": 0.2
-    },
-    {
      "model": "trubochnik",
      "chance": 0.1
     }
-   ]
+   ],
+   "thickets": [
+    1,
+    3
+   ],
+   "cliffs": {
+    "spire": 0.3,
+    "stack": 0.1,
+    "cliff": 0.15,
+    "arch": 0.06
+   },
+   "music": "m_heart"
   },
   {
    "to": 3000,
    "name": "zone_7",
-   "growth": []
+   "growth": [],
+   "thickets": [
+    0,
+    0
+   ],
+   "cliffs": {},
+   "music": "m_lake"
   }
  ],
  "wrecks": [
@@ -1160,18 +1207,34 @@
    "reach": 9,
    "dmg": 24,
    "far": 60,
-   "note": "beast_zev_note"
+   "note": "beast_zev_note",
+   "shine": [
+    "#99ffd9",
+    2.6,
+    17,
+    4
+   ],
+   "warn": 120,
+   "tip": "tip_zev"
   },
   "petlya": {
    "name": "beast_petlya",
    "mode": "hunt",
-   "speed": 8.2,
-   "heat": 1.1,
+   "speed": 5.6,
+   "heat": 0.8,
    "reach": 5,
    "dmg": 0,
-   "stick": 1,
+   "stick": 0.4,
    "far": 40,
-   "note": "beast_petlya_note"
+   "note": "beast_petlya_note",
+   "shine": [
+    "#59ff99",
+    0.7,
+    6,
+    1.2
+   ],
+   "warn": 95,
+   "tip": "tip_petlya"
   },
   "viselnik": {
    "name": "beast_viselnik",
@@ -1183,7 +1246,15 @@
    "dmg": 34,
    "above": 46,
    "far": 90,
-   "note": "beast_viselnik_note"
+   "note": "beast_viselnik_note",
+   "shine": [
+    "#59b8ff",
+    4.5,
+    32,
+    12
+   ],
+   "warn": 125,
+   "tip": "tip_viselnik"
   },
   "zhilec": {
    "name": "beast_zhilec",
@@ -1192,7 +1263,15 @@
    "heat": 0.2,
    "reach": 13,
    "dmg": 26,
-   "note": "beast_zhilec_note"
+   "note": "beast_zhilec_note",
+   "shine": [
+    "#cc66ff",
+    1.6,
+    12,
+    2.5
+   ],
+   "warn": 60,
+   "tip": "tip_zhilec"
   },
   "sachok": {
    "name": "beast_sachok",
@@ -1200,7 +1279,15 @@
    "speed": 0,
    "reach": 9,
    "dmg": 2.2,
-   "note": "beast_sachok_note"
+   "note": "beast_sachok_note",
+   "shine": [
+    "#ff9e47",
+    1.6,
+    13,
+    4
+   ],
+   "warn": 75,
+   "tip": "tip_sachok"
   },
   "hodulya": {
    "name": "beast_hodulya",
@@ -1209,16 +1296,22 @@
    "reach": 13,
    "dmg": 14,
    "far": 120,
-   "note": "beast_hodulya_note"
+   "note": "beast_hodulya_note",
+   "warn": 75,
+   "tip": "tip_hodulya"
   },
   "chistilshchik": {
    "name": "beast_chistilshchik",
    "mode": "walk",
    "speed": 1.4,
-   "reach": 7,
-   "dmg": 8,
    "far": 90,
-   "note": "beast_chistilshchik_note"
+   "note": "beast_chistilshchik_note",
+   "shine": [
+    "#4dbfff",
+    1.8,
+    13,
+    3
+   ]
   },
   "kochegar": {
    "name": "beast_kochegar",
@@ -1229,37 +1322,67 @@
    "dmg": 70,
    "far": 120,
    "above": 18,
-   "note": "beast_kochegar_note"
+   "note": "beast_kochegar_note",
+   "shine": [
+    "#ff8033",
+    9,
+    70,
+    26
+   ],
+   "warn": 330,
+   "tip": "tip_kochegar"
   },
   "skrebun": {
    "name": "beast_skrebun",
    "mode": "walk",
    "speed": 1.1,
-   "reach": 3,
-   "dmg": 4,
    "far": 40,
-   "note": "beast_skrebun_note"
+   "note": "beast_skrebun_note",
+   "shine": [
+    "#59ff99",
+    0.8,
+    6,
+    1.2
+   ]
   },
   "hvat": {
    "name": "beast_hvat",
    "mode": "drift",
    "speed": 3.4,
    "far": 45,
-   "note": "beast_hvat_note"
+   "note": "beast_hvat_note",
+   "shine": [
+    "#4dbfff",
+    1.0,
+    8,
+    1.6
+   ]
   },
   "plasch": {
    "name": "beast_plasch",
    "mode": "drift",
    "speed": 3,
    "far": 160,
-   "note": "beast_plasch_note"
+   "note": "beast_plasch_note",
+   "shine": [
+    "#4dbfff",
+    3.2,
+    24,
+    8
+   ]
   },
   "grebnevik": {
    "name": "beast_grebnevik",
    "mode": "drift",
    "speed": 0.8,
    "far": 25,
-   "note": "beast_grebnevik_note"
+   "note": "beast_grebnevik_note",
+   "shine": [
+    "#4dbfff",
+    1.4,
+    10,
+    2.2
+   ]
   },
   "kupol": {
    "name": "beast_kupol",
@@ -1267,7 +1390,13 @@
    "speed": 0.7,
    "far": 30,
    "up": 1,
-   "note": "beast_kupol_note"
+   "note": "beast_kupol_note",
+   "shine": [
+    "#cc66ff",
+    3.2,
+    19,
+    5
+   ]
   },
   "fonariki": {
    "name": "beast_fonariki",
@@ -1275,14 +1404,28 @@
    "speed": 0.5,
    "far": 20,
    "up": 1,
-   "note": "beast_fonariki_note"
+   "note": "beast_fonariki_note",
+   "shine": [
+    "#ff9e47",
+    1.6,
+    10,
+    1.6
+   ],
+   "warn": 45,
+   "tip": "tip_fonariki"
   },
   "iney": {
    "name": "beast_iney",
    "mode": "drift",
    "speed": 0.8,
    "far": 50,
-   "note": "beast_iney_note"
+   "note": "beast_iney_note",
+   "shine": [
+    "#99f2d9",
+    4.5,
+    30,
+    12
+   ]
   },
   "pancirnik": {
    "name": "beast_pancirnik",
@@ -1296,14 +1439,26 @@
    "mode": "walk",
    "speed": 0.15,
    "far": 8,
-   "note": "beast_ulitka_note"
+   "note": "beast_ulitka_note",
+   "shine": [
+    "#ff9e47",
+    0.5,
+    4,
+    0.6
+   ]
   },
   "rachki": {
    "name": "beast_rachki",
    "mode": "school",
    "speed": 1.4,
    "far": 40,
-   "note": "beast_rachki_note"
+   "note": "beast_rachki_note",
+   "shine": [
+    "#ffb366",
+    1.0,
+    9,
+    3
+   ]
   }
  },
  "life": [
@@ -1373,7 +1528,7 @@
   },
   {
    "id": "petlya",
-   "count": 4,
+   "count": 3,
    "x": 588,
    "z": 840,
    "spread": 30,
@@ -1517,7 +1672,7 @@
   },
   {
    "id": "petlya",
-   "count": 4,
+   "count": 3,
    "x": 1440,
    "z": 744,
    "spread": 30,
@@ -1565,7 +1720,7 @@
   },
   {
    "id": "petlya",
-   "count": 7,
+   "count": 4,
    "x": 1843.2,
    "z": 648,
    "spread": 35,
@@ -1661,7 +1816,7 @@
   },
   {
    "id": "petlya",
-   "count": 4,
+   "count": 3,
    "x": 2208,
    "z": 672.0000000000001,
    "spread": 30,
@@ -1905,6 +2060,26 @@
   "up_route": {
    "who": "log",
    "text": "say_up_route"
+  },
+  "hunt_petlya": {
+   "who": "log",
+   "text": "say_hunt_petlya"
+  },
+  "hunt_zev": {
+   "who": "log",
+   "text": "say_hunt_zev"
+  },
+  "hunt_viselnik": {
+   "who": "log",
+   "text": "say_hunt_viselnik"
+  },
+  "shaken": {
+   "who": "log",
+   "text": "say_shaken"
+  },
+  "blind": {
+   "who": "log",
+   "text": "say_blind"
   }
  },
  "who": {

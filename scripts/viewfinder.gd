@@ -81,11 +81,12 @@ func _draw_sounder(font: Font) -> void:
 		var far := AHEAD * i / (columns - 1)
 		var x := here.x + way.x * far
 		var z := here.z + way.y * far
-		var bottom := Map.floor_at(x, z)
+		var rock := Map.rock_at(x, z)
+		var bottom := rock.x
 		var tall := clampf((bottom - here.y + TALL) / TALL / 2.0, 0.02, 1.0) * SOUNDER.y
 		var colour := Color(0.95, 0.3, 0.15, 0.85) if bottom > here.y - 3.0 else (Color(0.85, 0.65, 0.2, 0.7) if bottom > here.y - 9.0 else Color(0.25, 0.7, 0.6, 0.5))
 		draw_rect(Rect2(frame.position.x + i * wide, frame.end.y - tall, wide - 1.0, tall), colour)
-		var top := (minf(Map.limit_at(x, z), Map.roof_at(x, z)) - here.y + TALL) / TALL / 2.0
+		var top := (minf(Map.limit_at(x, z), rock.y) - here.y + TALL) / TALL / 2.0
 		if top < 1.0 and i % 2 == 0:
 			draw_rect(Rect2(frame.position.x + i * wide, frame.end.y - maxf(top, 0.0) * SOUNDER.y, wide, 1.5), MARK)
 	var level := frame.get_center().y

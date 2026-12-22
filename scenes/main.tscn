@@ -22,15 +22,15 @@
 
 [sub_resource type="Environment" id="water"]
 background_mode = 1
-background_color = Color(0.0065, 0.0194, 0.022, 1)
+background_color = Color(0.0002, 0.0004, 0.0005, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.3, 0.55, 0.65, 1)
-ambient_light_energy = 0.04
+ambient_light_energy = 0.012
 glow_enabled = true
 glow_intensity = 0.6
 fog_enabled = true
-fog_light_color = Color(0.004, 0.014, 0.016, 1)
-fog_density = 0.034
+fog_light_color = Color(0.0003, 0.0007, 0.0008, 1)
+fog_density = 0.021
 
 [sub_resource type="Environment" id="air"]
 background_mode = 1
@@ -80,6 +80,7 @@ unique_name_in_owner = true
 script = ExtResource("3")
 boat = NodePath("../Boat")
 smoke = SubResource("smoke")
+stone = SubResource("ground")
 water = SubResource("lake")
 
 [node name="Arm" type="Node3D" parent="." node_paths=PackedStringArray("boat")]

@@ -85,6 +85,8 @@ locale/fallback="en"
 textures/canvas_textures/default_texture_filter=0
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+limits/opengl/max_renderable_lights=64
+limits/opengl/max_lights_per_object=16
 environment/defaults/default_clear_color=Color(0, 0, 0, 1)
 
 [shader_globals]
@@ -98,14 +100,6 @@ haze_way={
 "value": Vector4(0, 0, -1, 0)
 }
 air={
-"type": "float",
-"value": 0.0
-}
-ping={
-"type": "vec4",
-"value": Vector4(0, 0, 0, 0)
-}
-ping_power={
 "type": "float",
 "value": 0.0
 }

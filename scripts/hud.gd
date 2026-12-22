@@ -112,7 +112,9 @@ func reading() -> bool:
 	return %Sheet.visible or %Map.visible
 
 
-func show_sheet(title: String, text: String) -> void:
+## small: лист исписан мелко, туда влезает больше.
+func show_sheet(title: String, text: String, small := false) -> void:
+	%SheetText.add_theme_font_size_override("font_size", 24 if small else 32)
 	%SheetTitle.text = title
 	%SheetText.text = text
 	%Sheet.visible = true

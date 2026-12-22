@@ -51,9 +51,10 @@ var _box_home: Transform3D
 
 func _ready() -> void:
 	_rebuild_night_button()
+	_hang_fauna_sheet()
 	var names := "btn_fwd btn_back btn_left btn_right lever_depth btn_camera btn_lamp btn_night btn_shock btn_decoy \
 btn_arm arm_left arm_right arm_up arm_down arm_out arm_in arm_grip lever_power fuse chart seat tape_player tray_door pull_buoy".split(" ", false)
-	for i in range(1, 9):
+	for i in range(1, 10):
 		names.append("note_%d" % i)
 	for i in range(1, 20):
 		names.append("slot_%d" % i)
@@ -109,6 +110,14 @@ func _rebuild_night_button() -> void:
 		dead.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
 		dead.albedo_color = Color(0.25, 0.25, 0.22)
 		mesh.material_override = dead
+
+
+## Лист доктора Вэнс о животных висит на правой стене рубки. В модели его не было, берём копию соседнего.
+func _hang_fauna_sheet() -> void:
+	var sheet: Node3D = part("note_7").duplicate()
+	sheet.name = "note_9"
+	part("note_7").get_parent().add_child(sheet)
+	sheet.position = Vector3(1.55, 1.4, -2.62)
 
 
 func part(id: String) -> Node3D:
@@ -228,7 +237,7 @@ func _draw_screens() -> void:
 		var light: OmniLight3D = _shine[id]
 		var on: bool = powered() and (id != "screen_arm" or %Reach.visible or player.global_position.z > FRONT)
 		light.light_energy = lerpf(light.light_energy, SCREENS[id][0] * (1.0 - 0.7 * float(_blackout > 0.0) * randf()) * (1.0 + sin(Time.get_ticks_msec() * 0.013) * 0.03) if on else 0.0, 0.3)
-	_shine.screen.light_color = Color(0.3, 1.0, 0.45) if boat.night else Color(0.5, 0.9, 0.95)
+	_shine.screen.light_color = Color(0.42, 0.62, 0.5) if boat.night else Color(0.5, 0.9, 0.95)
 
 
 func _draw_lamps(delta: float) -> void:

@@ -176,6 +176,14 @@ beast_ulitka,Iron Snail,Железная улитка
 beast_ulitka_note,Wears iron. Older than anything we have built.,"Носит железо. Старше всего, что мы построили."
 beast_rachki,Shrimp,Рачки
 beast_rachki_note,Food for everyone else.,Еда для всех остальных.
+tip_fonariki,"Lanterns. Harmless. If they all go out at once, something big is near.","Фонарики. Безобидны. Если гаснут все разом, рядом кто-то большой."
+tip_petlya,"Latches. They come to heat: keep the reactor on one. If they stick to the hull, press the lightning.","Петли. Плывут на тепло: держи реактор на один. Прилипнут к обшивке, жми молнию."
+tip_zev,"A Maw. It comes to heat and to the lamp. Put the light out, reactor to one, pass below or behind: it is blind there.","Зев. Плывёт на тепло и на фару. Погаси свет, реактор на один и обойди снизу или сзади: там он слеп."
+tip_viselnik,A Hanger. It hangs high up and sees the lamp from far away. Put the light out and stay by the bottom.,Висельник. Висит высоко и видит фару издалека. Погаси свет и держись у самого дна.
+tip_zhilec,A Lurker. It sits in the rocks and grabs whoever comes close. Keep twenty metres away.,"Жилец. Сидит в скалах и хватает тех, кто близко. Держись от него в двадцати метрах."
+tip_sachok,"A Snare, a living net. It doesn't chase, just go around it. If it closes, press the lightning.","Сачок, живая сеть. Ни за кем не гонится, просто обойди. Если закроется, жми молнию."
+tip_hodulya,"A Stilt. It looks like pillars, and one of them walks. Go higher and keep away from the legs.","Ходуля. Похожа на столбы, и один из них шагает. Пройди выше и подальше от ног."
+tip_kochegar,"The Brooder. Feels heat from three hundred metres. Reactor to one well in advance, and don't come close.","Брудер. Чует тепло за триста метров. Реактор на один заранее, и близко не подходи."
 up_decoy,Heat decoy,Тепловая приманка
 up_decoy_text,A hot float. They chase it for fifteen seconds.,Горячий поплавок. За ним гонятся пятнадцать секунд.
 up_cooling,Water jacket,Водяная рубашка
@@ -193,14 +201,19 @@ up_route_text,The way to Ark 1.,Путь к ковчегу 1.
 intro_1,Boat 20. Crew: 1. A hundred kilometres of water above us. Then thirty kilometres of ice.,Лодка 20. Экипаж: 1. Над нами сто километров воды. Потом тридцать километров льда.
 intro_2,Drop complete. Return is not planned.,Сброс завершён. Возврат не предусмотрен.
 intro_3,The crew of Boat 19 left sheets by the instruments.,У приборов листы. Их оставил экипаж лодки 19.
-say_petlya,Latches on the hull.,На обшивке петли.
+say_petlya,"Latches on the hull. Press the lightning, it shakes them off.","Петли на обшивке. Жми молнию, она их сбросит."
+say_shaken,They let go. They will keep away for a minute.,Отцепились. Минуту не вернутся.
 say_bite,Hull hit.,Удар по корпусу.
 say_bite2,Second hit. Leak.,Второй удар. Течь.
-say_sachok,Caught in a net. A jolt will open it.,Лодка в сети. Разряд её откроет.
+say_sachok,"Caught in a net. Press the lightning, it will open.","Лодка в сети. Жми молнию, и сеть раскроется."
 say_cold,Battery low.,Батарея садится.
 say_dark,Battery empty. Lamp and radar off.,Батарея пуста. Фара и радар отключены.
-say_hunt,Contact. Coming closer.,Контакт. Приближается.
-say_light,It is coming to the lamp.,Плывёт на фару.
+say_hunt,Contact. Coming closer. Cool down.,Контакт. Приближается. Остывай.
+say_hunt_petlya,Latches feel our heat. Reactor to one.,Петли чуют наше тепло. Реактор на один.
+say_hunt_zev,"The Maw has felt us. Lamp out, reactor to one.","Зев нас почуял. Погаси фару, реактор на один."
+say_hunt_viselnik,"The Hanger has felt us. Lamp out, stay by the bottom.","Висельник нас почуял. Погаси фару, прижмись ко дну."
+say_light,It is coming to the lamp. Put it out.,Плывёт на фару. Погаси её.
+say_blind,Not enough charge for night sight.,На ночное зрение не хватает заряда.
 say_brood,Very large contact. Cool down.,Очень крупный контакт. Остывай.
 say_stone,Bow touched rock.,Нос коснулся скалы.
 say_decoy,Decoy away.,Приманка вышла.
@@ -233,6 +246,7 @@ say_up_route,Bearing from Ark 3 loaded. Ark 1 is on the chart.,Пеленг ко
 who_cole,"Cole, tape","Коул, кассета"
 who_brooks,"Brooks, tape","Брукс, кассета"
 who_vance,"Dr. Vance, recording","Доктор Вэнс, запись"
+who_guide,"Dr. Vance, field notes","Доктор Вэнс, заметки о фауне"
 who_log,Recorder,Самописец
 end_signal_0,SIGNAL RECEIVED,СИГНАЛ ПРИНЯТ
 end_signal_1,On Mars they open the ninth level. A girl named Maya asks why the air doesn't scratch here.,"На Марсе открывают девятый ярус. Девочка по имени Майя спрашивает, почему здесь воздух не царапает."
@@ -241,8 +255,9 @@ end_signal_3,Expedition 21 doesn't have to look for anything. It has an address.
 end_dead_0,Boat 20 does not answer,Лодка 20 не отвечает
 end_dead_1,They will write it down as an accident. Then they will weld the twenty-first.,Наверху запишут аварию. Потом сварят двадцать первую.
 end_dead_2,You can go back to the last quiet place.,Можно вернуться в последнее тихое место.
+end_dead_by,Last contact: %s.,Последний контакт: %s.
 box_18_1,"Dr. Claire Vance, biologist, Boat Eighteen. We went all the way down and came back. Almost back.","Доктор Клэр Вэнс, биолог, лодка восемнадцать. Мы дошли до конца и вернулись. Почти вернулись."
-box_18_2,"They come to heat. The Maw and the Hanger come to light as well. Shut down the reactor and the lamp before you need to.","Они идут на тепло. Зев и Висельник ещё и на свет. Гасите реактор и фару раньше, чем понадобится."
+box_18_2,They come to heat. The Maw and the Hanger come to light as well. Shut down the reactor and the lamp before you need to.,"Они идут на тепло. Зев и Висельник ещё и на свет. Гасите реактор и фару раньше, чем понадобится."
 box_18_3,I left recordings in the quiet places on the way. You can sleep there.,По дороге я оставила записи в тихих местах. Там можно спать.
 box_17_1,"Drawing six. A heater, a float, a charge. Fire it from the tube. They follow it for fifteen seconds, sometimes twenty.","Чертёж шесть. Нагреватель, поплавок, заряд. Стрелять из трубы. Они уходят за ним секунд на пятнадцать, иногда на двадцать."
 box_17_2,It works. We had three. We needed four.,Работает. У нас было три. Нужно было четыре.
@@ -338,7 +353,7 @@ note_3_1,"The camera is in the bow and it is always on. Sit down, the screen is 
 note_3_2,The little windows are for the soul. You can't steer by them.,Окошки для души. По ним не порулишь.
 note_4_title,"Lamp, night sight, radar","Фара, ночное зрение, радар"
 note_4_1,"Lamp: short, but honest. Some of the big ones swim straight at it.","Фара: недалеко, зато честно. Кое-кто из больших плывёт прямо на неё."
-note_4_2,"The eye is night sight. It sees further and nobody sees it. Eats the battery faster than the lamp.","Глаз: ночное зрение. Видит дальше, а его не видит никто. Заряд ест быстрее фары."
+note_4_2,"The eye is night sight. It sees further and nobody sees it. But the charge melts away: look, then switch it off.","Глаз: ночное зрение. Видит дальше, а его не видит никто. Но заряд тает на глазах: глянул и выключил."
 note_4_3,"Radar draws the bottom. Dark is deep, red is higher than us. Crosses are iron, dots are alive.","Радар рисует дно. Тёмное глубоко, красное выше нас. Крестики железо, точки живые."
 note_5_title,Shock and decoy,Разряд и приманка
 note_5_1,Lightning: a jolt through the hull. For whatever has stuck to you. Costs a lot of battery.,"Молния: разряд по обшивке. Для тех, кто прилип. Съедает много батареи."
@@ -354,6 +369,14 @@ note_8_title,Chart,Карта
 note_8_1,"The circles are rough. Somewhere in there, give or take. The red one is next: click it and the instruments will take you.","Круги тут примерные. Где-то там, плюс-минус. Красный следующий: ткни в него, и приборы поведут."
 note_8_2,A cross is a boat we have found. A circle is a quiet place. You can sleep there.,Крест это найденная лодка. Круг это тихое место. Там можно спать.
 note_8_3,Our cross isn't here. Let's keep it that way.,Нашего креста тут нет. Пусть так и будет.
+note_9_title,Who lives here,Кто здесь живёт
+note_9_1,Latch: comes to heat. Reactor on one. Stuck to the hull? Lightning.,Петля: плывёт на тепло. Реактор на один. Прилипла: молния.
+note_9_2,"Maw: comes to heat and light. Lamp out, pass below or behind.","Зев: плывёт на тепло и свет. Фару погасить, обойти снизу или сзади."
+note_9_3,"Hanger: up high, sees the lamp. Lamp out, stay by the bottom.","Висельник: сидит высоко, видит фару. Погасить её и держаться дна."
+note_9_4,Lurker: grabs from the rocks. Twenty metres away.,Жилец: хватает из скал. Держаться в двадцати метрах.
+note_9_5,Snare: a net. Go around. Closed on us? Lightning.,Сачок: сеть. Обойти. Закрылся: молния.
+note_9_6,Stilt: walking pillars. Pass above the legs.,Ходуля: шагающие столбы. Пройти выше ног.
+note_9_7,Lanterns went out? Something big is close. In a cave nobody can feel us.,Фонарики погасли: рядом большой. В пещере нас не чует никто.
 fin_bomb_ready_1,"Boat 19, reactor: ready. Waiting for a charge.","Лодка 19, реактор: готов. Ждёт разряда."
 fin_bomb_lit_1,"Boat 19, reactor: 300 degrees. 600. No pumps.","Лодка 19, реактор: 300 градусов. 600. Насосов нет."
 fin_bomb_lit_2,Leave.,Уходи.

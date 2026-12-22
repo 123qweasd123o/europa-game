@@ -1,23 +1,45 @@
 extends Node3D
-## Расставляет всё, что есть в океане: обломки, карманы, кладку, животных.
-## Кораллы и скалы появляются вокруг лодки и убираются, когда она уходит.
+## Расставляет всё, что есть в океане: обломки, горы с пещерами, кладку, животных.
+## Скалы, камни и светящиеся растения появляются вокруг лодки и убираются, когда она уходит.
+## Камни и горы лепит tools/make_land.py, здесь они только случайно раскладываются по дну.
 
 const CHUNK := 60.0
 const SIGHT := 170.0
-const CAVE := 2.0 ## во сколько раз пещера просторнее модели
 const QUIET := 46.0 ## радиус тихого места
+const PLANT_SEEN := 115.0 ## дальше от растения остаётся один ореол
+const VIOLET := Color(0.8, 0.4, 1.0)
+const BLUE := Color(0.3, 0.75, 1.0)
+const GREEN := Color(0.35, 1.0, 0.6)
+const AMBER := Color(1.0, 0.62, 0.28)
+## Каким светом горит растение. Остальные не светятся.
+const SHINE := {
+	veer = VIOLET, puzyrnik = VIOLET, shtopor = BLUE, bambuk = BLUE, blyudce = BLUE, palcy = BLUE, organ = GREEN, pero = GREEN,
+	pautinnik = GREEN, trubochnik = GREEN, korzina = AMBER, muholovka = AMBER, zvonar = AMBER, rzhavec = AMBER, mozgovik = AMBER,
+}
+const SIZES: Array[float] = [0.8, 1.0, 1.3] ## во сколько раз скала больше своей модели
+const BIG := ["spire", "stack", "arch", "cliff"] ## в эти можно врезаться, и они есть на радаре
 
 @export var boat: Boat
 @export var smoke: Material
+@export var stone: Material ## тот же материал, что у дна
 @export var water: Material ## гладь озера в Кармане
 
 var pockets: Array[Dictionary] = []
 var wrecks := {} ## id обломка -> модель
-var _growth := {} # клетка карты -> узел с кораллами
+var glow := Glow.new()
+var luck := 0 ## расклад скал и растений: в каждой новой игре свой, хранится в сохранении
+var _growth := {} # клетка карты -> узел с растениями и камнями
 var _sizes := {} # модель -> габариты
+var _rocks := {} # имя скалы -> Mesh
+var _shapes := {} # имя скалы и размер -> форма для столкновений
+var _caves := {} # имя горы -> Mesh
 
 
 func _ready() -> void:
+	glow.boat = boat
+	add_child(glow)
+	_rocks = _meshes("rocks")
+	_caves = _meshes("caves")
 	for wreck: Dictionary in Map.data.wrecks:
 		_place_wreck(wreck)
 		if wreck.has("box"):
@@ -45,6 +67,7 @@ func _ready() -> void:
 			var beast := Beast.new()
 			beast.setup(group.id, Map.data.beasts[group.id], group, boat, rng)
 			add_child(beast)
+			beast.shine(glow)
 
 
 func _process(_delta: float) -> void:
@@ -63,22 +86,44 @@ func _process(_delta: float) -> void:
 					return # по одной клетке за кадр, чтобы игра не дёргалась
 
 
-## Тихое место: просторная пещера, сквозь которую можно проплыть. Старый отсек стоит у стены,
+func _meshes(file: String) -> Dictionary:
+	var found := {}
+	var scene: Node = load("res://models/%s.glb" % file).instantiate()
+	for part: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+		found[String(part.name)] = part.mesh
+	scene.free()
+	return found
+
+
+## Тихое место: гора, сквозь которую идёт пещера. Старый отсек стоит у стены,
 ## середина свободна, вход смотрит туда, откуда приплывает игрок.
 func _open_cave(pocket: Dictionary) -> Node3D:
-	var cave := _model("karman")
-	cave.scale = Vector3.ONE * CAVE
+	var cave := Node3D.new()
 	cave.position = Map.on_floor(pocket, 19.0)
 	var from := _place_before(pocket.id)
 	cave.rotation.y = atan2(from.x - pocket.x, from.z - pocket.z)
-	for mesh: MeshInstance3D in cave.find_children("*", "MeshInstance3D", true, false):
-		if not mesh.name.contains("strata"):
-			mesh.position.x += 15.0
 	add_child(cave)
-	for mesh: MeshInstance3D in cave.find_children("*", "MeshInstance3D", true, false):
-		if mesh.name.contains("strata") or mesh.name.contains("karman_hull"):
+	var hill := MeshInstance3D.new()
+	hill.mesh = _caves["cave_" + pocket.id]
+	hill.material_override = stone
+	hill.visibility_range_end = 240.0
+	cave.add_child(hill)
+	hill.create_trimesh_collision()
+	var rooms := _model("karman")
+	rooms.scale = Vector3.ONE * 2.0
+	rooms.position.x = 27.0
+	rooms.find_child("karman_strata").free() # стены теперь у горы свои
+	cave.add_child(rooms)
+	for mesh: MeshInstance3D in rooms.find_children("*", "MeshInstance3D", true, false):
+		if mesh.name.contains("karman_hull"):
 			mesh.create_trimesh_collision()
 	_glow(cave, Vector3(4.0, 2.0, 0.0), Color(1.0, 0.72, 0.4), 4.0, 46.0) # чтобы пещеру было видно издалека
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(pocket.id)
+	for side: float in [1.0, -1.0]: # светящиеся кусты по краям обоих входов
+		for i in 4:
+			var spot := cave.transform * Vector3((14.0 + rng.randf() * 7.0) * (1.0 if i % 2 else -1.0), 0, side * rng.randf_range(44.0, 76.0))
+			_plant(self, ["organ", "blyudce", "korzina", "veer"][i], Map.on_floor({ x = spot.x, z = spot.z }), rng.randf() * TAU, rng.randf_range(0.8, 1.2), i < 2)
 	return cave
 
 
@@ -100,25 +145,128 @@ func pocket_at(point: Vector3) -> Dictionary:
 	return {}
 
 
+## Раскладывает скалы и растения заново.
+func shuffle(number: int) -> void:
+	if number == luck:
+		return
+	luck = number
+	for cell: Vector2i in _growth:
+		_growth[cell].queue_free()
+	_growth.clear()
+
+
+## Одна клетка дна: случайная, но до конца игры одинаковая для этого места.
 func _grow(cell: Vector2i) -> void:
 	var patch := Node3D.new()
 	_growth[cell] = patch
 	add_child(patch)
+	var corner := Vector2(cell) * CHUNK
+	if corner.x < -1.0 or corner.y < -1.0 or corner.x >= Map.data.width or corner.y >= Map.data.depth:
+		return
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(cell)
-	for attempt in 7:
-		var x := (cell.x + rng.randf()) * CHUNK
-		var z := (cell.y + rng.randf()) * CHUNK
-		var roll := rng.randf()
-		var turn := rng.randf() * TAU
-		var grow := rng.randf_range(0.7, 1.3)
-		if x < 0 or z < 0 or x > Map.data.width or z > Map.data.depth or _taken(x, z):
-			continue
-		for plant: Dictionary in Map.zone_at(x).growth:
-			roll -= plant.chance
-			if roll < 0:
-				_plant(patch, plant.model, Vector3(x, Map.floor_at(x, z), z), turn, grow)
-				break
+	rng.seed = hash([cell, luck])
+	var spot := func() -> Vector2: return corner + Vector2(rng.randf(), rng.randf()) * CHUNK
+	var zone := Map.zone_at(corner.x + CHUNK / 2.0)
+	for kind: String in zone.get("cliffs", {}):
+		if rng.randf() < zone.cliffs[kind]:
+			_raise(patch, kind, spot.call(), rng)
+	for i in rng.randi_range(2, 5):
+		var at: Vector2 = spot.call()
+		if not _taken(at.x, at.y):
+			_lay(patch, "boulder_%d" % rng.randi_range(1, 3), at, rng, rng.randf_range(0.5, 1.2))
+	_scatter(patch, corner, rng)
+	var shine: Array = [PackedVector3Array(), PackedColorArray(), PackedFloat32Array()]
+	for group in rng.randi_range(int(zone.thickets[0]), int(zone.thickets[1])): # заросли: рядом светло, между ними черно
+		var middle: Vector2 = spot.call()
+		for i in rng.randi_range(2, 5):
+			var at := middle + Vector2.from_angle(rng.randf() * TAU) * (sqrt(rng.randf()) * 8.0 if i else 0.0)
+			var id := _pick(zone.growth, rng)
+			if id and not _taken(at.x, at.y):
+				_plant(patch, id, Map.on_floor({ x = at.x, z = at.y }), rng.randf() * TAU, rng.randf_range(0.7, 1.3), i < 2, shine)
+	if not shine[0].is_empty():
+		patch.add_child(Glow.halos(shine[0], shine[1], shine[2]))
+
+
+func _pick(growth: Array, rng: RandomNumberGenerator) -> String:
+	var sum := 0.0
+	for plant: Dictionary in growth:
+		sum += plant.chance
+	var roll := rng.randf() * sum
+	for plant: Dictionary in growth:
+		roll -= plant.chance
+		if roll < 0.0:
+			return plant.model
+	return ""
+
+
+## Большая скала. Ставится по самой низкой точке под собой, поэтому ни один край не висит.
+func _raise(patch: Node3D, kind: String, at: Vector2, rng: RandomNumberGenerator) -> void:
+	var names: Array = _rocks.keys().filter(func(id: String) -> bool: return id.begins_with(kind))
+	var id: String = names[rng.randi() % names.size()]
+	var size := SIZES[rng.randi() % SIZES.size()]
+	var box: AABB = (_rocks[id] as Mesh).get_aabb()
+	var half := Vector2(box.size.x, box.size.z) * size / 2.0
+	if _taken(at.x, at.y, maxf(half.x, half.y) + 6.0):
+		return
+	var rock := _lay(patch, id, at, rng, size)
+	var key := "%s %s" % [id, size]
+	if not _shapes.has(key):
+		var faces := (_rocks[id] as Mesh).get_faces()
+		for i in faces.size():
+			faces[i] *= size
+		var shape := ConcavePolygonShape3D.new()
+		shape.set_faces(faces)
+		_shapes[key] = shape
+	var body := StaticBody3D.new()
+	body.transform = rock.transform.orthonormalized()
+	var part := CollisionShape3D.new()
+	part.shape = _shapes[key]
+	body.add_child(part)
+	body.add_to_group("rocks") # радар рисует их отдельно от дна
+	body.set_meta("top", rock.position.y + box.end.y * size)
+	body.set_meta("half", half * 0.8)
+	patch.add_child(body)
+
+
+## Кладёт камень на дно и чуть вдавливает в него.
+func _lay(patch: Node3D, id: String, at: Vector2, rng: RandomNumberGenerator, size: float) -> MeshInstance3D:
+	var rock := MeshInstance3D.new()
+	rock.mesh = _rocks[id]
+	rock.material_override = stone
+	rock.visibility_range_end = 185.0
+	rock.basis = Basis.from_euler(Vector3(rng.randfn() * 0.06, rng.randf() * TAU, rng.randfn() * 0.06)).scaled(Vector3.ONE * size)
+	var box: AABB = rock.mesh.get_aabb()
+	var low := Map.floor_at(at.x, at.y)
+	for i in 4:
+		var foot := rock.basis * Vector3(box.size.x * (0.35 if i % 2 else -0.35), 0, box.size.z * (0.35 if i < 2 else -0.35))
+		low = minf(low, Map.floor_at(at.x + foot.x, at.y + foot.z))
+	rock.position = Vector3(at.x, low - box.size.y * size * 0.03, at.y)
+	patch.add_child(rock)
+	return rock
+
+
+## Мелкие камни одной картинкой на каждый вид.
+func _scatter(patch: Node3D, corner: Vector2, rng: RandomNumberGenerator) -> void:
+	for kind in range(1, 4):
+		var places: Array[Transform3D] = []
+		for i in rng.randi_range(8, 18):
+			var at := corner + Vector2(rng.randf(), rng.randf()) * CHUNK
+			if _in_hill(at.x, at.y):
+				continue
+			var size := rng.randf_range(0.35, 1.7) * rng.randf_range(0.6, 1.2)
+			var tilt := Basis.from_euler(Vector3(rng.randfn() * 0.3, rng.randf() * TAU, rng.randfn() * 0.3)).scaled(Vector3(1, rng.randf_range(0.5, 1.1), 1) * size)
+			places.append(Transform3D(tilt, Map.on_floor({ x = at.x, z = at.y }, -0.15 * size)))
+		var many := MultiMesh.new()
+		many.transform_format = MultiMesh.TRANSFORM_3D
+		many.mesh = _rocks["stone_%d" % kind]
+		many.instance_count = places.size()
+		for i in places.size():
+			many.set_instance_transform(i, places[i])
+		var node := MultiMeshInstance3D.new()
+		node.multimesh = many
+		node.material_override = stone
+		node.visibility_range_end = 120.0
+		patch.add_child(node)
 
 
 ## Столб чёрного дыма над курильщиком.
@@ -185,7 +333,7 @@ func _dress_lake() -> void:
 		var spot := Vector2(rng.randf_range(34, 74), rng.randf_range(-62, 62))
 		if spot.length() < 78.0:
 			_plant(self, ["veer", "blyudce", "puzyrnik", "bambuk", "trubochnik", "pero"].pick_random(),
-				Map.on_floor({ x = middle.x + spot.x, z = middle.z + spot.y }), rng.randf() * TAU, rng.randf_range(0.6, 1.2))
+				Map.on_floor({ x = middle.x + spot.x, z = middle.z + spot.y }), rng.randf() * TAU, rng.randf_range(0.6, 1.2), i % 4 == 0)
 	for i in 26: # светлячки в проходе, чтобы было видно, куда ползти
 		var x := Map.GATE.x + 14.0 + i * 11.0
 		var side := 9.0 if i % 2 else -9.0
@@ -202,51 +350,76 @@ func _stand(id: String, at: Vector3, size := 1.0) -> Node3D:
 	return model
 
 
-func _plant(patch: Node3D, id: String, point: Vector3, turn: float, grow: float) -> void:
+## Сажает растение. lamp: ему положена настоящая лампа. shine: куда записать его ореол.
+func _plant(patch: Node3D, id: String, point: Vector3, turn: float, grow: float, lamp := false, shine: Array = []) -> void:
 	var path: String = id if ResourceLoader.exists("res://models/%s.glb" % id) else "k_" + id
 	var model := _model(path)
 	if not _sizes.has(path):
 		_sizes[path] = Map.bounds(model)
 	var box: AABB = _sizes[path]
 	var size: float = Map.data.sizes[id] * grow / box.size.y
+	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		mesh.visibility_range_end = PLANT_SEEN
+		if mesh.name.ends_with("moss") and id != "kuril":
+			mesh.visible = false # ровная подставка из модели, на неровном дне она торчала
 	model.scale = Vector3.ONE * size
 	model.rotation.y = turn
 	model.position = point - Vector3.UP * (box.position.y + box.size.y * 0.06) * size
 	patch.add_child(model)
+	var tall := box.size.y * size
+	if SHINE.has(id):
+		var colour: Color = SHINE[id]
+		if lamp:
+			glow.add(model, Vector3(0, box.end.y + 0.8, 0), colour, 70.0 + tall * 7.0, 15.0 + tall * 2.0)
+		if not shine.is_empty():
+			shine[0].append(point + Vector3.UP * tall * 0.6)
+			shine[1].append(Color(colour, 0.9))
+			shine[2].append(2.5 + tall * 0.8)
 	if id == "kuril":
-		_smoke(patch, point + Vector3.UP * box.size.y * size * 0.85, 26.0)
+		_smoke(patch, point + Vector3.UP * tall * 0.85, 26.0)
 		var heat := OmniLight3D.new()
 		heat.light_color = Color(1.0, 0.4, 0.12)
 		heat.light_energy = 4.0
 		heat.omni_range = 18.0
-		heat.position = point + Vector3.UP * box.size.y * size
+		heat.position = point + Vector3.UP * tall
 		patch.add_child(heat)
-	if id == "skala" or id == "kuril":
 		var body := StaticBody3D.new()
 		var shape := CollisionShape3D.new()
 		var pillar := CylinderShape3D.new()
-		pillar.height = box.size.y * size
+		pillar.height = tall
 		pillar.radius = box.size.x * size * 0.3
 		shape.shape = pillar
 		body.position = point + Vector3.UP * pillar.height * 0.4
 		body.add_child(shape)
-		body.add_to_group("rocks") # радар рисует их квадратиками
+		body.add_to_group("rocks")
 		body.set_meta("top", point.y + pillar.height * 0.9)
+		body.set_meta("half", Vector2.ONE * pillar.radius)
 		patch.add_child(body)
 
 
-## Не сажаем кораллы внутрь обломков, карманов и кладки.
-func _taken(x: float, z: float) -> bool:
+## Место внутри горы с пещерой.
+func _in_hill(x: float, z: float) -> bool:
+	var rock := Map.rock_at(x, z)
+	return rock.x > Map.floor_at(x, z) + 0.6 or rock.y < 1000.0
+
+
+## Не ставим ничего внутрь обломков, пещер и кладки. room: сколько места надо вокруг.
+func _taken(x: float, z: float, room := 0.0) -> bool:
 	var here := Vector2(x, z)
-	for wreck: Dictionary in Map.data.wrecks:
-		if here.distance_to(Vector2(wreck.x, wreck.z)) < wreck.length * 0.6:
+	for wreck: Dictionary in Map.data.wrecks + [Map.data.probe]:
+		if here.distance_to(Vector2(wreck.x, wreck.z)) < wreck.length * 0.6 + room * 1.3:
 			return true
 	for pocket in pockets:
-		if here.distance_to(Vector2(pocket.position.x, pocket.position.z)) < QUIET + 6.0:
+		var gap := here.distance_to(Vector2(pocket.position.x, pocket.position.z))
+		if gap < QUIET + 6.0 or (room > 0.0 and gap < 95.0 + room):
 			return true
-	if x > Map.GATE.x - 80.0 and absf(z - Map.GATE.y) < 45.0:
+	if _in_hill(x, z):
+		return true
+	if room > 0.0 and here.distance_to(Vector2(Map.data.width * 0.045, Map.data.depth * 0.48)) < 26.0 + room:
+		return true # здесь начинается игра
+	if x > Map.GATE.x - 80.0 - room and absf(z - Map.GATE.y) < 45.0 + room:
 		return true # вход в Рубикон
-	return here.distance_to(Vector2(Map.data.nest.x, Map.data.nest.z)) < 30.0
+	return here.distance_to(Vector2(Map.data.nest.x, Map.data.nest.z)) < 30.0 + room
 
 
 func _place_wreck(wreck: Dictionary) -> void:

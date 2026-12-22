@@ -2,7 +2,7 @@ extends Node
 ## Карта мира. Читает data/world.json (места, животные, реплики) и карту высот.
 ## Доступна из любого скрипта как Map.
 
-const HEIGHT := 119.7 ## метров от самой низкой точки дна до самой высокой
+const HEIGHT := 140.0 ## метров в карте высот от чёрного до белого, то же число в tools/make_land.py
 
 const DEEP := 98400.0 ## глубина у самой низкой точки дна: над ней сто километров воды и лёд
 const COARSE := 60.0 ## шаг грубой сетки, по которой считается опасная высота
@@ -57,7 +57,21 @@ func _sea_floor(x: float, z: float) -> float:
 	return lerpf(lerpf(_raw(i, j), _raw(i + 1, j), fu), lerpf(_raw(i, j + 1), _raw(i + 1, j + 1), fu), fv)
 
 
-## Дно и свод одной картинкой, для радара. Считаем один раз.
+## Горы с пещерами стоят на дне отдельными моделями, карта знает о них из синего канала.
+## Первое число: верх камня над уровнем моря карты. Второе: свод, если под горой можно пройти.
+func rock_at(x: float, z: float) -> Vector2:
+	var bottom := floor_at(x, z)
+	if x < 0.0 or z < 0.0 or x >= data.width or z >= data.depth:
+		return Vector2(bottom, roof_at(x, z))
+	var mark := _bytes[(int(z / data.depth * (_h - 1)) * _w + int(x / data.width * (_w - 1))) * 3 + 2]
+	if mark == 0:
+		return Vector2(bottom, roof_at(x, z))
+	if mark < 128:
+		return Vector2(bottom + mark * 0.5, NO_ROOF)
+	return Vector2(bottom, bottom + (mark - 128) * 0.5)
+
+
+## Дно вместе с горами и свод одной картинкой, для радара. Считаем один раз.
 func depths() -> ImageTexture:
 	if not _depths:
 		var image := Image.create(int(END / DEPTH_CELL), int(data.depth / DEPTH_CELL), false, Image.FORMAT_RGH)
@@ -65,7 +79,8 @@ func depths() -> ImageTexture:
 			for i in image.get_width():
 				var x := (i + 0.5) * DEPTH_CELL
 				var z := (j + 0.5) * DEPTH_CELL
-				image.set_pixel(i, j, Color(floor_at(x, z), minf(roof_at(x, z), 1000.0), 0.0))
+				var rock := rock_at(x, z)
+				image.set_pixel(i, j, Color(rock.x, minf(rock.y, 1000.0), 0.0))
 		_depths = ImageTexture.create_from_image(image)
 	return _depths
 
@@ -119,9 +134,9 @@ func on_floor(spot: Dictionary, above := 0.0) -> Vector3:
 
 func zone_at(x: float) -> Dictionary:
 	if x > LAKE.x - 90.0:
-		return { name = "ui_zone_lake", growth = [] }
+		return { name = "ui_zone_lake", growth = [], music = "m_lake" }
 	if x > GATE.x:
-		return { name = "ui_zone_rubicon", growth = [] }
+		return { name = "ui_zone_rubicon", growth = [], music = "m_rubicon" }
 	for zone: Dictionary in data.zones:
 		if x < zone.to:
 			return zone

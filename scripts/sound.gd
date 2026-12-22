@@ -5,7 +5,7 @@ extends Node
 ## Чтобы поставить свой звук, замени файл в sounds/ другим с тем же именем.
 
 const RATE := 22050
-const HEARING := 160.0 ## с какого расстояния слышны щелчки хищника
+const HEARING := 90.0 ## с какого расстояния слышны щелчки хищника
 
 @export var boat: Boat
 @export var inside: Interior
@@ -16,7 +16,6 @@ var _hiss: AudioStreamPlayer
 var _dread: AudioStreamPlayer
 var _once := {}
 var _next_click := 1.0
-var _next_creak := 12.0
 var _next_beat := 0.0
 var _next_beep := 0.0
 var _silence := {} ## звук -> его обычная громкость
@@ -133,10 +132,6 @@ func _process(delta: float) -> void:
 	_dread.volume_db = move_toward(_dread.volume_db, -10.0 if chased else -60.0, delta * (30.0 if chased else 8.0))
 	_clicks(delta, closest, 1.0 - gap / HEARING)
 	_beeps(delta)
-	_next_creak -= delta
-	if _next_creak < 0.0:
-		_next_creak = randf_range(14.0, 40.0)
-		play("creak", 0.35)
 	_next_beat -= delta
 	if _next_beat < 0.0 and boat.hull < 35.0 and boat.hull > 0.0:
 		_next_beat = lerpf(0.55, 1.0, boat.hull / 35.0)
@@ -161,10 +156,10 @@ func _clicks(delta: float, beast: Beast, near: float) -> void:
 		return
 	_next_click = 0.3
 	if beast:
-		_once.click.volume_db = lerpf(-34.0, -8.0, near)
+		_once.click.volume_db = lerpf(-36.0, -13.0, near)
 		play("click", 0.03)
-		inside.echo.wave(beast.global_position, 0.25 + near * 0.6)
-		_next_click = lerpf(1.8, 0.1, near)
+		inside.echo.flash(beast.global_position, 0.25 + near * 0.6)
+		_next_click = lerpf(2.6, 0.22, near)
 
 
 func _add(id: String, length: float, volume: float, wave: Callable) -> void:

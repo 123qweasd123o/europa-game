@@ -10,7 +10,7 @@ void vertex() {
 void fragment() {
 	vec4 c = texture(skin, UV) * colour * COLOR;
 	ALBEDO = c.rgb;
-	EMISSION = texture(shine, UV).rgb * shine_power;
+	EMISSION = texture(shine, UV).rgb * shine_power * lit;
 	ROUGHNESS = 1.0;
 	ALPHA = c.a;
 }

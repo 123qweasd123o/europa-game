@@ -10,6 +10,7 @@ uniform float half_length = 5.0; // половина тела в метрах
 uniform float amount = 0.4; // сила изгиба
 uniform float waves = 0.8; // сколько волн помещается на теле
 instance uniform float beat = 0.0; // бежит со временем, быстрее на охоте
+instance uniform float lit = 1.0; // светится ли сейчас
 instance uniform float curve = 0.0; // изгиб на повороте
 
 float lean(float s) {

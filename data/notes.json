@@ -74,5 +74,20 @@
    "note_8_2",
    "note_8_3"
   ]
+ },
+ {
+  "id": "note_9",
+  "who": "vance",
+  "title": "note_9_title",
+  "small": true,
+  "lines": [
+   "note_9_1",
+   "note_9_2",
+   "note_9_3",
+   "note_9_4",
+   "note_9_5",
+   "note_9_6",
+   "note_9_7"
+  ]
  }
 ]

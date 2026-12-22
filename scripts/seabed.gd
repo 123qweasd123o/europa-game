@@ -1,7 +1,7 @@
 extends Node3D
-## Строит по карте дно или каменный свод Рубикона кусками по 120 метров, вместе со столкновениями.
+## Строит по карте дно или каменный свод Рубикона кусками по 60 метров, вместе со столкновениями.
 
-const CHUNK := 120.0
+const CHUNK := 60.0 ## мельче не надо, крупнее нельзя: на один кусок попадает не больше 16 огней
 
 @export var material: Material
 @export var ceiling := false ## свод вместо дна
@@ -11,7 +11,7 @@ const CHUNK := 120.0
 func _ready() -> void:
 	for cz in int(Map.data.depth / CHUNK):
 		for cx in int(Map.END / CHUNK):
-			if cx * CHUNK >= Map.data.width and absf((cz + 0.5) * CHUNK - Map.GATE.y) > CHUNK * 1.5:
+			if cx * CHUNK >= Map.data.width and absf((cz + 0.5) * CHUNK - Map.GATE.y) > 180.0:
 				continue # восточнее карты есть только Рубикон и озеро
 			if ceiling and (cx + 1) * CHUNK < Map.GATE.x:
 				continue # над открытой водой свода нет
@@ -47,6 +47,6 @@ func _build(origin: Vector3) -> void:
 	chunk.mesh = mesh
 	chunk.material_override = material
 	chunk.position = origin
-	chunk.visibility_range_end = 210.0
+	chunk.visibility_range_end = 190.0
 	add_child(chunk)
 	chunk.create_trimesh_collision()

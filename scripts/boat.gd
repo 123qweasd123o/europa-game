@@ -9,6 +9,7 @@ signal damaged(amount: float, kind: String)
 signal shocked
 signal sunk
 signal dazzled(beast: String) ## животное увидело фару
+signal blinded ## на ночное зрение не хватило заряда
 signal lured(done: bool) ## приманка пошла или их больше нет
 
 const SPEED: Array[float] = [1.2, 1.9, 2.8, 3.9] ## м/с для ступеней реактора 0..3
@@ -16,7 +17,8 @@ const HEAT: Array[float] = [6.0, 42.0, 80.0, 140.0] ## на сколько ме�
 const CHARGE: Array[float] = [0.0, 0.12, 0.3, 0.6] ## заряд батареи, % в секунду
 const SHOCK_COST := 18.0
 const LAMP_COST := 0.12 ## % в секунду
-const NIGHT_COST := 0.2
+const NIGHT_COST := 1.1 ## полной батареи хватает на полторы минуты: глянул и выключил
+const NIGHT_LOW := 12.0 ## при таком заряде ночное зрение гаснет само, чтобы хватило доплыть
 const GLARE := 95.0 ## с какого расстояния видят фару те, кто идёт на свет. Сбоку и сзади вдвое ближе
 const EASE := 12.0 ## столько метров выше безопасного корпус только скрипит
 const ZOOM := [74.0, 34.0] ## угол носовой камеры: обычный и вблизи
@@ -36,6 +38,8 @@ var hull := 100.0
 var battery := 80.0
 var hidden := false ## лодка в тихом кармане
 var netted := false
+var foe := "" ## кто ударил последним, помним сорок секунд
+var _foe_left := 0.0
 var leaks := 0 ## сколько пробоин сейчас течёт
 var loud := 0.0 ## сколько секунд лодку ещё слышно после пилы
 var trauma := 0.0 ## тряска, 0..1
@@ -54,6 +58,7 @@ var _turn := 0.0
 var _flicker := 0.0
 var _touching := 0.0 ## сколько секунд ещё считаем, что лодка трётся о камень
 var _lamp_power: float
+var _near := 1.0
 var _night := 0.0 ## насколько ночное зрение уже разгорелось
 var _probe := 0
 
@@ -80,15 +85,16 @@ func _process(delta: float) -> void:
 	head.rotation = Vector3(-0.07 + sin(t * 31.0) * 0.05 * shake, sin(t * 27.0) * 0.05 * shake,
 		-_turn * 0.2 + sin(t * 0.55) * 0.012 + sin(t * 23.0) * 0.06 * shake)
 	var weak := 0.55 if battery < 15.0 else 1.0
-	lamp.light_energy = _lamp_power * weak * (randf_range(0.1, 0.9) if _flicker > 0.0 else 1.0)
+	_near = lerpf(_near, lerpf(0.22, 1.0, walls[0]), minf(delta * 3.0, 1.0)) # у самой скалы фара приглушается, чтобы не слепить
+	lamp.light_energy = _lamp_power * weak * _near * (randf_range(0.1, 0.9) if _flicker > 0.0 else 1.0)
 	%Beam.visible = lamp.visible and _flicker == 0.0
 	%SideLight.visible = lamp.visible
 	var ahead := -basis.z
-	RenderingServer.global_shader_parameter_set("haze_way", Vector4(ahead.x, ahead.y, ahead.z, lamp.light_energy / _lamp_power if lamp.visible else 0.0))
+	RenderingServer.global_shader_parameter_set("haze_way", Vector4(ahead.x, ahead.y, ahead.z, weak if lamp.visible else 0.0))
 	_night = move_toward(_night, float(night), delta * 1.8)
 	RenderingServer.global_shader_parameter_set("night", _night)
 	%Infra.visible = _night > 0.0
-	%Infra.light_energy = _night * 26.0
+	%Infra.light_energy = _night * 150.0
 	arc.light_energy = move_toward(arc.light_energy, 0.0, delta * 60.0)
 	camera.fov = lerpf(camera.fov, ZOOM[int(zoomed)], minf(delta * 3.0, 1.0))
 	var depth := position.y - Map.floor_at(position.x, position.z)
@@ -100,6 +106,9 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	heat = move_toward(heat, reactor, delta * (0.4 if cooling and heat > reactor else 0.2))
 	loud = maxf(loud - delta, 0.0)
+	_foe_left -= delta
+	if _foe_left < 0.0:
+		foe = ""
 	_touching = maxf(_touching - delta, 0.0)
 	var charge := CHARGE[reactor]
 	if adrift:
@@ -111,7 +120,9 @@ func _physics_process(delta: float) -> void:
 	spend(-charge * delta)
 	if battery == 0.0:
 		lamp.visible = false
+	if night and battery < NIGHT_LOW:
 		night = false
+		blinded.emit()
 	_swell(delta)
 	_sense()
 	var ahead := drive if dock == Vector3.INF else 0.0
@@ -246,6 +257,9 @@ func switch_lamp() -> void:
 
 
 func switch_night() -> void:
+	if not night and battery < NIGHT_LOW:
+		blinded.emit()
+		return
 	night = not night
 	lamp.visible = false
 
@@ -277,9 +291,14 @@ func shock() -> bool:
 	trauma = minf(trauma + 0.3, 1.0)
 	shocked.emit()
 	for beast: Beast in get_tree().get_nodes_in_group("beasts"):
-		if beast.stuck or beast.global_position.distance_to(global_position) < 30.0:
+		if beast.stuck or beast.global_position.distance_to(global_position) < (60.0 if beast.id == "petlya" else 30.0):
 			beast.zap()
 	return true
+
+
+func blame(beast: String) -> void:
+	foe = beast
+	_foe_left = 40.0
 
 
 func hurt(amount: float, kind: String) -> void:

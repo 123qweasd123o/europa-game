@@ -165,7 +165,7 @@ remote_path = NodePath("../../BowView/BowCamera")
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 1.1, 0)
 light_color = Color(0.95, 0.95, 0.8, 1)
-light_energy = 110.0
+light_energy = 200.0
 spot_range = 85.0
 spot_attenuation = 0.9
 spot_angle = 34.0
@@ -190,8 +190,8 @@ visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, 4)
 light_color = Color(0.7, 1, 0.8, 1)
 light_energy = 0.0
-omni_range = 190.0
-omni_attenuation = 0.7
+omni_range = 140.0
+omni_attenuation = 0.75
 
 [node name="Arc" type="OmniLight3D" parent="."]
 unique_name_in_owner = true

@@ -97,6 +97,9 @@ func _test_walk() -> void:
 	_check("лист открывается и ходить нельзя", game.hud.reading() and game.player.frozen)
 	await _click()
 	_check("лист убирается", not game.hud.reading() and not game.player.frozen)
+	await _press("note_9")
+	_check("лист о животных открывается", game.hud.reading())
+	await _click()
 	await _press("btn_night")
 	_check("ночное зрение включается вместо фары", boat.night and not boat.lamp.visible)
 	var charge: float = boat.battery
@@ -138,6 +141,7 @@ func _test_walk() -> void:
 	_check("ящик в своём гнезде", game.archive.found.has("boat18") and game.goal == 2)
 	await _press("tape_player")
 	_check("кассета играет", game.hud.busy())
+	_check("в новом месте прозвучала его музыка", game.get_node("%Dread")._song == "m_pole")
 
 	game.inside.open_leak()
 	var hole: String = "leak_%d" % game.inside._leaks.keys()[0]
@@ -157,8 +161,12 @@ func _test_danger() -> void:
 	boat.battery = 100.0
 	await _wait(14.0)
 	_check("петля чует тепло и присасывается", petlya.stuck)
+	_check("о петле предупредили", game._warned.has("petlya"))
 	await _press("btn_shock")
 	_check("разряд сбрасывает петлю", not petlya.stuck)
+	await _wait(8.0)
+	_check("после разряда петля уплывает и не возвращается", not petlya.stuck and not petlya.hunting() and petlya.position.distance_to(boat.position) > 20.0)
+	boat.position = petlya.position + Vector3(0, 0, 25)
 	game.archive.installed.decoy = true
 	boat.reactor = 1
 	boat.lures = 1
@@ -195,7 +203,9 @@ func _test_danger() -> void:
 	game.inside.fill_tray("boat17")
 	game._tape = 18
 	game._keep()
+	var luck: int = game.ocean.luck
 	await _start(false)
+	_check("скалы после загрузки на тех же местах", luck != 0 and game.ocean.luck == luck)
 	_check("сохранение загружается: ящик в стойке, второй ждёт в шлюзе", game.archive.found.has("boat18")
 		and game.inside.part("slot_18").has_node("box") and game.offer("tray_door") != "" and game.offer("tape_player") != "")
 

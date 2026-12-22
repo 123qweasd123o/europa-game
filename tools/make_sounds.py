@@ -333,18 +333,189 @@ def _dark():
 sound("quiet", 0.5)(lambda: pad(91, 48.0, [(55.0, 0.8), (82.4, 0.6), (110.0, 0.45), (138.6, 0.22), (164.8, 0.2), (220.0, 0.08)], 500, 1.2))
 
 
+# --- музыка биомов ---
+# Одна грустная тема на всю игру. В каждом биоме её играют другие инструменты, в другой тональности и темпе.
+
+LEAD = 8  # долей вступления
+THEME = [(0, 7, 3), (3, 5, 1), (4, 3, 3), (7, 0, 1), (8, -2, 2), (10, 3, 2), (12, 2, 4), (16, 7, 3), (19, 10, 1),
+    (20, 12, 2), (22, 7, 2), (24, 8, 2), (26, 5, 1), (27, 3, 1), (28, 2, 2), (30, 0, 3)]  # доля, ступень от тоники, длина
+MINOR, SIXTH, THIRD, FIFTH, FOURTH, DOMINANT = (0, 3, 7), (-4, 0, 3, 7), (-9, -5, -2, 3), (-5, -2, 2), (-7, -4, 0, 5), (-5, -1, 2, 5)
+VERSE = [MINOR, SIXTH, THIRD, FIFTH, MINOR, SIXTH, FOURTH, DOMINANT]
+LAMENT = [(0, 3, 7), (-2, 3, 7), (-4, 0, 3), (-5, -1, 2), (0, 3, 7), (-2, 2, 5), (-4, 0, 3, 7), (-5, 0, 2)]
+
+
+def pitch(note):
+    return 440.0 * 2 ** ((note - 69) / 12)
+
+
+class Tape:
+    """Стереозапись: сюда кладут ноты, в конце добавляется большой тёмный зал."""
+
+    def __init__(self, length, seed):
+        self.rng = np.random.default_rng(seed)
+        self.wave = np.zeros((int((length + 1) * RATE), 2))
+
+    def put(self, wave, at, power, side=0.0):
+        at = max(at + self.rng.normal(0, 0.012), 0) # живой человек чуть опаздывает
+        start = int(at * RATE)
+        end = min(len(self.wave), start + len(wave))
+        for ear, share in enumerate((np.sqrt(0.5 - side / 2), np.sqrt(0.5 + side / 2))):
+            self.wave[start:end, ear] += wave[: end - start] * power * share
+
+    def finish(self, wet=0.55, dark=2600, seconds=6.0):
+        ears = []
+        for ear in range(2):
+            dry = self.wave[:, ear]
+            tail = noise(seconds, self.rng) * np.exp(-time(seconds) * 6.5 / seconds) * np.minimum(time(seconds) * 30, 1)
+            tail = band(tail, 90, dark)
+            tail /= np.sqrt(np.sum(tail ** 2))
+            ears.append(np.pad(dry, (0, len(tail) - 1)) + wet * fftconvolve(dry, tail))
+        out = np.stack(ears, axis=1)
+        fade = int(5 * RATE)
+        out[-fade:] *= np.linspace(1, 0, fade)[:, None] ** 2
+        return out
+
+
+def felt(note, length, touch=0.6):
+    """Пианино с войлоком на струнах."""
+    f = pitch(note)
+    t = time(min(length + 2.6, 7.0))
+    wave = np.zeros(len(t))
+    for k in range(1, 9):
+        real = f * k * np.sqrt(1 + 0.0004 * k * k)
+        if real < RATE * 0.4:
+            wave += np.sin(2 * np.pi * real * t + k) * np.exp(-t * (0.55 + 0.33 * k) * (f / 260) ** 0.4) * touch ** (k - 1) / k ** 0.6
+    thump = band(np.random.default_rng(note).standard_normal(len(t)), 60, 420) * np.exp(-t * 60) * 0.25
+    damp = np.clip((length + 2.6 - t) / 2.0, 0, 1)
+    return (wave + thump) * np.minimum(t * 220, 1) * damp
+
+
+def bowed(note, length, dark=1400, shake=1.0):
+    """Виолончель: медленная атака, живое дрожание."""
+    f = pitch(note)
+    t = time(length + 1.2)
+    rng = np.random.default_rng(note * 7 + int(length * 10))
+    vibrato = 0.0045 * shake * np.sin(2 * np.pi * 4.7 * t + 1) * np.clip(t - 0.5, 0, 1)
+    phase = 2 * np.pi * np.cumsum(f * (1 + vibrato + 0.0015 * (slow(length + 1.2, rng, 3) - 0.5))) / RATE
+    wave = sum(np.sin(phase * k + k * k) / k ** 1.25 for k in range(1, 13) if f * k < RATE * 0.4)
+    wave += band(noise(length + 1.2, rng), 500, 2200) * 0.03
+    shape = np.clip(t / 0.9, 0, 1) ** 1.4 * np.clip((length + 1.2 - t) / 1.2, 0, 1) ** 1.5 * (0.8 + 0.2 * np.sin(np.pi * np.clip(t / length, 0, 1)))
+    return band(wave, 60, dark) * shape
+
+
+def glass(note, length):
+    """Стеклянная гармоника и колокольчики: чистый тон с призвуками."""
+    f = pitch(note)
+    t = time(length + 3.0)
+    return sum(np.sin(2 * np.pi * f * m * t) * np.exp(-t * d) * p for m, d, p in ((1, 1.1, 1.0), (2.0, 1.7, 0.22), (2.76, 2.6, 0.18), (5.4, 5.0, 0.07))) * np.minimum(t * 90, 1)
+
+
+def choir(note, length, open_mouth=0.4):
+    """Далёкий хор без слов."""
+    rng = np.random.default_rng(note * 3 + 1)
+    t = time(length + 1.8)
+    voices = np.zeros(len(t))
+    for _ in range(5):
+        f = pitch(note) * (1 + rng.normal(0, 0.0028))
+        phase = 2 * np.pi * f * t + 0.05 * f / 5 * np.sin(2 * np.pi * rng.uniform(4.2, 5.6) * t + rng.uniform(0, 6)) * 0.35
+        voices += sum(np.sin(phase * k + rng.uniform(0, 6)) / k for k in range(1, 15) if f * k < RATE * 0.4)
+    vowel = sum(band(voices, c * 0.82, c * 1.2, 1) * p for c, p in ((420 + 260 * open_mouth, 1.0), (850 + 300 * open_mouth, 0.5), (2500, 0.08)))
+    return vowel * np.clip(t / 1.6, 0, 1) ** 1.3 * np.clip((length + 1.8 - t) / 1.8, 0, 1) ** 1.5 * 0.5
+
+
+def chord_at(chords, at):
+    """Первые LEAD долей стоит один аккорд, потом они идут по кругу. Тема входит вместе с кругом."""
+    return chords[int(max(at - LEAD, 0) // 4) % len(chords)]
+
+
+def score(name, beats, chords, key, beat, voices, seed, wet=0.55, dark=2600):
+    def make():
+        tape = Tape(beats * beat, seed)
+        for voice in voices:
+            voice(tape, chords, key, beat, beats)
+        return tape.finish(wet, dark)
+    SOUNDS[name] = (make, 0.75)
+
+
+def melody(play, power, start=0, up=0, notes=THEME, side=0.0, only=None, hold=1.0):
+    def voice(tape, chords, key, beat, beats):
+        for at, step_up, length in notes:
+            if only and not only[0] <= at < only[1]:
+                continue
+            if start + at < beats:
+                tape.put(play(key + step_up + up, length * beat * hold), (start + at) * beat, power * tape.rng.uniform(0.85, 1.05), side)
+    return voice
+
+
+def harp(play, power, order, step_beats, up=0, start=0, stop=999, rest=0.0, side=0.25):
+    """Ломаные аккорды: order это номера нот аккорда."""
+    def voice(tape, chords, key, beat, beats):
+        at = start
+        k = 0
+        while at < min(beats, stop):
+            chord = chord_at(chords, at)
+            n = order[k % len(order)]
+            if n is not None and tape.rng.random() >= rest:
+                note = chord[n % len(chord)] + 12 * (n // len(chord))
+                tape.put(play(key + note + up, step_beats * beat * 2), at * beat, power * tape.rng.uniform(0.7, 1.05), side * np.sin(k * 1.3))
+            at += step_beats
+            k += 1
+    return voice
+
+
+def hold(play, power, parts, up=0, start=0, stop=999, bars=1):
+    """Долгие ноты: parts это номера голосов аккорда."""
+    def voice(tape, chords, key, beat, beats):
+        for bar in range(start // 4, int(min(beats, stop) // 4), bars):
+            chord = chord_at(chords, bar * 4)
+            for i, n in enumerate(parts):
+                note = chord[n % len(chord)] + 12 * (n // len(chord))
+                tape.put(play(key + note + up, 4 * bars * beat * 0.98), bar * 4 * beat, power, -0.4 + 0.8 * i / max(len(parts) - 1, 1))
+    return voice
+
+
+deep_bow = lambda note, length: band(bowed(note, length, 620, 0.4), 70)
+soft_bow = lambda note, length: bowed(note, length, 1000, 0.7)
+FIRST, AGAIN = LEAD, LEAD + 32  # где тема звучит в первый и во второй раз
+
+# Полюс: одинокое пианино, почти тишина.
+score("m_pole", 68, VERSE, 69, 1.02, [harp(felt, 0.2, (0, None, 2, None, 4, None, None, None), 0.5, -12), melody(felt, 0.55, FIRST), melody(felt, 0.5, AGAIN, only=(0, 28)),
+    hold(soft_bow, 0.07, (0, 2), -12, 24), melody(glass, 0.12, AGAIN, 12, only=(0, 28), side=0.4)], 201, 0.7, 2400)
+# Тихая равнина: виолончель над долгим гулом.
+score("m_plain", 60, LAMENT, 62, 1.12, [hold(deep_bow, 0.09, (0,), -12), hold(soft_bow, 0.05, (1, 2), 0), melody(bowed, 0.3, FIRST, -12, side=-0.2), harp(felt, 0.22, (3, None, None, 5, None, None, None, None), 0.5, 0, 4),
+    melody(bowed, 0.26, AGAIN, 0, only=(0, 20), side=0.2)], 202, 0.6, 2300)
+# Разломы: низкие шаги пианино, сверху холодный свист струн.
+score("m_rifts", 64, LAMENT, 60, 0.96, [harp(felt, 0.22, (0, None, 1, None, 2, None, 1, None), 0.5, -12), hold(deep_bow, 0.08, (0,), -12, 16), melody(soft_bow, 0.22, FIRST, 12, side=0.35), hold(choir, 0.06, (1, 2), 0, 32),
+    melody(felt, 0.42, AGAIN, 0, only=(0, 23), side=-0.2)], 203, 0.65, 2200)
+# Живые пещеры: стеклянные капли и далёкий хор.
+score("m_caves", 72, VERSE, 64, 0.84, [harp(glass, 0.14, (0, 2, 4, 3, 5, 4, 2, 3), 0.5, 12, 0, rest=0.25), hold(choir, 0.09, (0, 2), 0, 8), melody(glass, 0.36, FIRST, 12, side=0.15), hold(deep_bow, 0.06, (0,), -12, 16),
+    melody(choir, 0.2, AGAIN, 0)], 204, 0.7, 3200)
+# Пояс жизни: струнные, самая тёплая из всех и самая печальная.
+score("m_life", 72, VERSE, 65, 0.98, [hold(soft_bow, 0.06, (0, 1, 2, 4), 0), hold(deep_bow, 0.09, (0,), -12, 8), melody(felt, 0.5, FIRST), harp(felt, 0.16, (0, 2, 3, 4, 5, 4, 3, 2), 0.5, 0, 24), melody(bowed, 0.3, AGAIN, side=-0.15),
+    melody(choir, 0.1, AGAIN, 12, side=0.3)], 205, 0.6, 2800)
+# Сердце: хор внизу и удары, будто кто-то спит.
+score("m_heart", 60, LAMENT, 61, 1.16, [hold(choir, 0.11, (0, 2), -12), hold(deep_bow, 0.07, (0,), -12), melody(soft_bow, 0.27, FIRST, side=0.2), harp(felt, 0.26, (0, None, None, None, None, None, 0, None), 0.5, -24), melody(glass, 0.16, AGAIN, 12, only=(0, 20), side=-0.4)], 206, 0.75, 1900)
+# Рубикон: от темы осталось только пианино.
+score("m_rubicon", 64, VERSE, 67, 1.14, [melody(felt, 0.55, FIRST), melody(felt, 0.45, AGAIN, -12, only=(0, 23)), harp(felt, 0.16, (0, None, None, None, None, None, None, None), 0.5, -12), hold(soft_bow, 0.05, (2,), 0, 32)], 207, 0.8, 2200)
+# Карман: та же тема, но в мажоре.
+WARM = [(0, 4, 7), (-5, -1, 2, 7), (-3, 0, 4), (-7, -3, 0, 4), (0, 4, 7), (-5, -1, 2, 7), (-7, -3, 0, 4), (0, 4, 7, 14)]
+HOPE = [(0, 7, 3), (3, 4, 1), (4, 2, 3), (7, 7, 1), (8, 4, 2), (10, 0, 2), (12, 0, 4), (16, 7, 3), (19, 9, 1), (20, 11, 2), (22, 7, 2), (24, 9, 2), (26, 5, 1), (27, 4, 1), (28, 4, 4)]
+score("m_lake", 72, WARM, 65, 1.0, [hold(soft_bow, 0.06, (0, 1, 2), 0, 8), harp(felt, 0.18, (0, 2, 3, 4, 5, 4, 3, 2), 0.5), melody(felt, 0.5, FIRST, notes=HOPE), melody(bowed, 0.28, AGAIN, notes=HOPE, side=-0.2), hold(deep_bow, 0.08, (0,), -12, 16), hold(choir, 0.05, (1, 2), 12, 32)], 208, 0.65, 3000)
+
+
 def save(name):
     make, volume = SOUNDS[name]
     wave = np.asarray(make(), dtype=np.float64)
-    if name not in ("dark", "quiet"):
+    ears = 1 if wave.ndim == 1 else 2
+    if name not in ("dark", "quiet") and ears == 1:
         loud = np.flatnonzero(np.abs(wave) > np.abs(wave).max() * 0.002)
         wave = wave[: loud[-1] + 1]
         fade = min(len(wave), int(0.05 * RATE))
         wave[-fade:] *= np.linspace(1, 0, fade)
     wave = (wave / np.abs(wave).max() * volume * 32767).astype("<i2")
     path = os.path.join(OUT, name + ".ogg")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", str(RATE), "-ac", "1", "-i", "-",
-        "-c:a", "libvorbis", "-q:a", "4", path], input=wave.tobytes(), check=True)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", str(RATE), "-ac", str(ears), "-i", "-",
+        "-c:a", "libvorbis", "-q:a", "4" if ears == 1 else "3", path], input=wave.tobytes(), check=True)
     level = np.sqrt(np.mean((wave / 32767) ** 2))
     print(f"{name:10} {len(wave) / RATE:5.1f} с  средняя громкость {20 * np.log10(level + 1e-9):6.1f} дБ")
 

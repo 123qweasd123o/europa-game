@@ -16,10 +16,15 @@ const BEND := {
 	ulitka = [0, 0.10, 0.8, 0.7], rachki = [1, 0.40, 0.8, 7.0],
 }
 
+const CROWD := 3 ## больше петель разом на лодке не помещается
+const AFRAID := 60.0 ## столько секунд после разряда животное держится подальше
+const GIANTS := ["zev", "viselnik", "kochegar", "hodulya"] ## рядом с ними фонарики гаснут
+
 static var _skins := {} ## материал модели -> такой же, но с изгибом
 var id: String
 var mode: String
 var stuck := false ## присосалось к лодке
+var lit := 1.0 ## насколько ярко светится, 0..1
 
 var _stats: Dictionary
 var _boat: Boat
@@ -32,6 +37,10 @@ var _belly := 1.0
 var _rest := 0.0 ## сколько секунд ещё не нападает
 var _stick_at: Vector3
 var _hunting := false
+var _scared := 0.0 ## сколько секунд ещё удирает
+var _halo: Node3D
+var _next_look := randf()
+var _dark := false
 var _away := Vector3.INF
 var _wave := randf() * TAU ## где сейчас волна на теле
 var _curve := 0.0
@@ -67,6 +76,32 @@ func setup(kind: String, stats: Dictionary, group: Dictionary, boat: Boat, rng: 
 	visible = false
 
 
+## Своё свечение: лампа, пока лодка рядом, и ореол, который видно издалека.
+func shine(glow: Glow) -> void:
+	var light: Array = _stats.get("shine", [])
+	if light.is_empty():
+		return
+	var colour := Color(String(light[0]))
+	glow.add(self, Vector3(0, minf(_top, 6.0) + 0.6, -minf(_top, 4.0)), colour, light[1] * 20.0, light[2])
+	_halo = Glow.halos(PackedVector3Array([Vector3.ZERO]), PackedColorArray([Color(colour, 0.9)]), PackedFloat32Array([light[3]]))
+	add_child(_halo)
+
+
+## Фонарики гаснут все разом, когда рядом кто-то большой.
+func _look_around(delta: float) -> void:
+	_next_look -= delta
+	if _next_look < 0.0:
+		_next_look = 0.6
+		_dark = get_tree().get_nodes_in_group("beasts").any(func(other: Beast) -> bool:
+			return other.id in GIANTS and other.global_position.distance_to(global_position) < 60.0)
+	var before := lit
+	lit = move_toward(lit, 0.0 if _dark else 1.0, delta * 1.5)
+	if lit != before:
+		_halo.visible = lit > 0.5
+		for part in _parts:
+			part.set_instance_shader_parameter("lit", lit)
+
+
 ## Только модель для заставки: само не плавает, никого не ищет.
 func pose(kind: String) -> void:
 	id = kind
@@ -96,7 +131,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	var gap := global_position.distance_to(_boat.global_position)
 	var awake := gap < ACTIVE
-	var near := gap < SEEN * (3.0 if id == "kochegar" else (1.4 if _boat.night else 1.0))
+	var near := gap < SEEN * (3.0 if id == "kochegar" else 1.35)
 	if near != visible:
 		visible = near
 		for player in _players:
@@ -109,6 +144,9 @@ func _physics_process(delta: float) -> void:
 	if near:
 		_flex(delta)
 	_rest = maxf(_rest - delta, 0.0)
+	_scared = maxf(_scared - delta, 0.0)
+	if near and id == "fonariki" and _halo:
+		_look_around(delta)
 	if _away != Vector3.INF:
 		_swim(_away, 26.0, delta)
 		return
@@ -117,6 +155,7 @@ func _physics_process(delta: float) -> void:
 		_rest = 3.0
 	if stuck:
 		global_position = _boat.to_global(_stick_at)
+		_boat.blame(id)
 		_boat.hurt(_stats.get("stick", 1.0) * delta, "")
 		return
 	match mode:
@@ -185,12 +224,14 @@ func go_home() -> void:
 	position = _home
 
 
-## Удар током: отпускает лодку и на время уходит.
+## Удар током: отпускает лодку, удирает и минуту не возвращается.
 func zap() -> void:
 	stuck = false
-	_rest = 14.0
+	_rest = AFRAID
+	_scared = 9.0
 	_hunting = false
-	_target = _home
+	var away := global_position - _boat.global_position
+	_target = _settle(global_position + (away.normalized() if away.length() > 0.5 else Vector3.RIGHT) * 75.0)
 	_play("move" if _stats.speed > 0 else "idle")
 
 
@@ -205,6 +246,7 @@ func _hunt(delta: float, gap: float) -> void:
 		if _rest == 0.0: # вход в Рубикон он сторожит даже от холодной лодки
 			_boat.noticed.emit(id)
 			_attack()
+			_boat.blame(id)
 			_boat.hurt(_stats.dmg, "bite")
 			_rest = 6.0
 		return
@@ -239,7 +281,11 @@ func _warmest_lure() -> Node3D:
 func _bite() -> void:
 	_attack()
 	_hunting = false
+	_boat.blame(id)
 	if _stats.has("stick"):
+		if get_tree().get_nodes_in_group("beasts").filter(func(other: Beast) -> bool: return other.stuck).size() >= CROWD:
+			_rest = 15.0 # места нет, плавает рядом
+			return
 		stuck = true
 		var side := Vector3.RIGHT.rotated(Vector3.FORWARD, randf() * TAU)
 		_stick_at = side * 3.2 + Vector3.BACK * randf_range(-3.0, 5.0)
@@ -254,6 +300,7 @@ func _bite() -> void:
 func _wait(delta: float, gap: float) -> void:
 	if _boat.hidden or _rest > 0.0 or gap > _reach():
 		return
+	_boat.blame(id)
 	if mode == "net":
 		if not _boat.netted:
 			_attack()
@@ -271,9 +318,10 @@ func _wander(delta: float, gap: float) -> void:
 	if flat.length() < 3.0:
 		var angle := randf() * TAU
 		_target = _settle(_home + Vector3(cos(angle), 0, sin(angle)) * randf_range(0.3, 1.0) * _stats.get("far", 30.0))
-	_swim(_target, _stats.speed * 0.6, delta)
+	_swim(_target, _stats.speed * (1.6 if _scared > 0.0 else 0.6), delta)
 	if _stats.has("dmg") and mode == "walk" and gap < _reach() and _rest == 0.0 and not _boat.hidden:
 		_attack()
+		_boat.blame(id)
 		_boat.hurt(_stats.dmg, "bite")
 		_rest = 7.0
 
@@ -294,15 +342,19 @@ func _swim(to: Vector3, speed: float, delta: float) -> void:
 	position += ahead * speed * PACE * stroke * delta
 	var ground := Map.floor_at(position.x, position.z)
 	if _height == 0.0:
-		position.y = ground + _foot
+		position.y = lerpf(position.y, ground + _foot, minf(delta * 3.0, 1.0)) # по уступам шагает, а не прыгает
 	else:
-		position.y = maxf(minf(position.y, Map.roof_at(position.x, position.z) - _top), ground + minf(3.0, _belly))
+		var rock := Map.rock_at(position.x, position.z)
+		var bottom := rock.x + minf(3.0, _belly)
+		if position.y < bottom: # впереди скала: всплываем вдоль неё
+			position.y = minf(position.y + maxf(speed, 3.0) * delta * 2.0, bottom)
+		position.y = maxf(minf(position.y, rock.y - _top), ground + minf(3.0, _belly))
 
 
 func _settle(point: Vector3) -> Vector3:
 	point.x = clampf(point.x, 5.0, Map.data.width - 5.0)
 	point.z = clampf(point.z, 5.0, Map.data.depth - 5.0)
-	var ground := Map.floor_at(point.x, point.z)
+	var ground := Map.floor_at(point.x, point.z) if _height == 0.0 else Map.rock_at(point.x, point.z).x
 	if _height == 0.0:
 		point.y = ground + _foot
 	else:

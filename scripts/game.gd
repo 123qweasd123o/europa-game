@@ -9,8 +9,9 @@ const FILM_RANGE := 48.0 ## с какого расстояния животно�
 const FILM_TIME := 1.6 ## сколько секунд оно должно быть в кадре
 const HELM_FOV := 68.0 ## угол зрения в кресле: экран занимает почти всё
 const LEVER_PULL := 0.011 ## сколько рычаг проходит за точку движения мыши
-const DARK_SEA := Color(0.004, 0.014, 0.016) ## во что уходит даль без ночного зрения
-const NIGHT_SEA := Color(0.03, 0.095, 0.052)
+const SEA_MURK := 0.021 ## муть воды, то же число в sea.gdshaderinc
+const DARK_SEA := Color(0.0003, 0.0007, 0.0008) ## во что уходит даль: там черно
+const NIGHT_SEA := Color(0.0016, 0.004, 0.0026)
 const LAKE_SEA := Color(0.03, 0.098, 0.108)
 const FUSE_TIME := [420.0, 760.0] ## раз во сколько секунд само выбивает предохранитель
 
@@ -37,6 +38,8 @@ var _back := "" ## куда вернуться из настроек и альб
 var _was_hidden := false
 var _air := 0.0
 var _night := 0.0
+var _warned := {} ## о ком из животных уже рассказали
+var _next_warn := 3.0
 var _marked := false ## игрок поставил на карте верную отметку
 var _filming := {} ## животное -> сколько секунд оно уже в кадре
 var _fuse_left := 600.0
@@ -61,7 +64,9 @@ func _ready() -> void:
 	inside.echo.attach(boat)
 	inside.finder.attach(boat)
 	inside.echo.iron = (Map.data.wrecks + [Map.data.probe]).map(func(wreck: Dictionary) -> Vector2: return Vector2(wreck.x, wreck.z))
-	inside.echo.touched.connect(func(danger: bool) -> void: sound.play("contact" if danger else "blip", 0.02))
+	inside.echo.touched.connect(func(danger: bool) -> void: # не на каждый оборот, иначе это просто шум
+		if _once_in("contact" if danger else "blip", 20.0 if danger else 9.0):
+			sound.play("contact" if danger else "blip", 0.02))
 	chart.picked.connect(_on_pick)
 	%Dread.busy = hud.busy
 	%Prologue.done.connect(begin.bind(true))
@@ -80,11 +85,12 @@ func _ready() -> void:
 			sound.play("bite", 0.3)
 		_say_once("decoy" if done else "decoy_none", 6.0))
 	player.stepped.connect(sound.play.bind("step"))
-	boat.noticed.connect(func(beast: String) -> void: _say_once("brood" if beast == "kochegar" else "hunt", 25.0))
+	boat.noticed.connect(func(beast: String) -> void: _say_once("brood" if beast == "kochegar" else ("hunt_" + beast if Map.data.say.has("hunt_" + beast) else "hunt"), 25.0))
 	boat.dazzled.connect(func(_beast: String) -> void: _say_once("light", 25.0))
 	boat.grabbed.connect(func(beast: String) -> void: _say_once("sachok" if beast == "sachok" else "petlya", 15.0))
 	boat.damaged.connect(_on_damaged)
 	boat.shocked.connect(func() -> void: hud.flash(Color(0.55, 0.85, 1.0), 0.3))
+	boat.blinded.connect(_say_once.bind("blind", 8.0))
 	boat.sunk.connect(finish.bind("dead"))
 	inside.leaked.connect(_say_once.bind("leak", 5.0))
 	inside.patched.connect(func() -> void:
@@ -131,6 +137,7 @@ func _process(delta: float) -> void:
 	_watch_boat(delta)
 	hud.name_thing(tr(offer(inside.hover)) if inside.hover and not hud.reading() else "")
 	_film_beasts(delta)
+	_warn_beasts(delta)
 	if player.seated and Input.get_vector("left", "right", "forward", "back").length() > 0.5:
 		_get_up()
 	var target := heading()
@@ -305,6 +312,29 @@ func _hold(delta: float) -> void:
 	hud.patch_bar.visible = done > 0.0
 
 
+## Гидрофон узнаёт животное раньше, чем его видно, и бортовой архив читает заметку доктора Вэнс:
+## на что оно плывёт и что делать. Про каждый вид один раз.
+func _warn_beasts(delta: float) -> void:
+	_next_warn -= delta
+	if _next_warn > 0.0 or boat.hidden:
+		return
+	_next_warn = 0.5
+	var urgent := ""
+	var close := INF
+	for beast: Beast in get_tree().get_nodes_in_group("beasts"):
+		var stats: Dictionary = Map.data.beasts[beast.id]
+		if _warned.has(beast.id) or not stats.has("tip"):
+			continue
+		var gap := beast.global_position.distance_to(boat.global_position)
+		if gap < stats.warn and gap - (60.0 if beast.dangerous() else 0.0) < close:
+			urgent = beast.id
+			close = gap - (60.0 if beast.dangerous() else 0.0)
+	if urgent == "" or (hud.busy() and not Map.data.beasts[urgent].mode in ["hunt", "net", "ambush"]):
+		return
+	_warned[urgent] = true
+	hud.say([{ who = "vance", name = "who_guide", text = Map.data.beasts[urgent].tip, wait = 1.0 }])
+
+
 ## Самописец сам записывает животное, если оно немного побыло на большом экране.
 func _film_beasts(delta: float) -> void:
 	if not inside.powered() or player.eyes.global_position.z > Interior.FRONT:
@@ -338,6 +368,10 @@ func _film(id: String) -> void:
 
 
 func _shock() -> void:
+	var held := get_tree().get_nodes_in_group("beasts").any(func(beast: Beast) -> bool: return beast.stuck)
+	if boat.battery >= Boat.SHOCK_COST and held:
+		hud.hush()
+		log_line("shaken")
 	if not boat.shock():
 		_say_once("cold", 5.0)
 	elif goal_kind() == "bomb" and near(Map.place("boat19"), Finale.SPARK):
@@ -445,7 +479,7 @@ func _read(id: String) -> void:
 	for line: String in sheet.lines:
 		words.append(tr(line))
 	words.append("— " + tr(Map.data.who[sheet.who].name).get_slice(",", 0))
-	hud.show_sheet(tr(sheet.title), "\n\n".join(words))
+	hud.show_sheet(tr(sheet.title), ("\n" if sheet.get("small", false) else "\n\n").join(words), sheet.get("small", false))
 	_lift_paper()
 
 
@@ -637,10 +671,10 @@ func _clear_air(delta: float) -> void:
 	var sea: Environment = (%Water as WorldEnvironment).environment
 	var night := move_toward(_night, float(boat.night), delta * 1.8)
 	_night = night
-	sea.fog_density = lerpf(lerpf(0.034, 0.012, night), 0.006, _air)
+	sea.fog_density = lerpf(SEA_MURK, 0.006, _air)
 	sea.fog_light_color = DARK_SEA.lerp(NIGHT_SEA, night).lerp(LAKE_SEA, _air)
 	sea.background_color = sea.fog_light_color * 0.6
-	sea.ambient_light_energy = lerpf(lerpf(0.04, 0.5, night), 1.5, _air)
+	sea.ambient_light_energy = lerpf(lerpf(0.012, 0.05, night), 1.5, _air)
 
 
 func _on_damaged(amount: float, kind: String) -> void:
@@ -683,6 +717,7 @@ func begin(fresh: bool) -> void:
 	fresh = fresh or not _load()
 	if fresh:
 		DirAccess.remove_absolute(SAVE)
+		ocean.shuffle(randi())
 	title.stop()
 	hud.feed.visible = false
 	hud.open("")
@@ -740,7 +775,7 @@ func save() -> void:
 	var file := FileAccess.open(SAVE, FileAccess.WRITE)
 	file.store_string(JSON.stringify({
 		goal = _safe_goal, at = [place.x, place.y, place.z], turn = _safe.basis.get_euler().y,
-		seen = _seen, shots = shots, pin = [chart.pin.x, chart.pin.y] if _marked else [], boxes = archive.found, upgrades = archive.installed,
+		rocks = ocean.luck, seen = _seen, shots = shots, warned = _warned, pin = [chart.pin.x, chart.pin.y] if _marked else [], boxes = archive.found, upgrades = archive.installed,
 		tray = _loose_box(), tape = _tape, adrift = _adrift_saved, story = STORY,
 	}))
 
@@ -755,6 +790,7 @@ func _load() -> bool:
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
 	if not data is Dictionary or data.get("story") != STORY:
 		return false
+	ocean.shuffle(int(data.get("rocks", 0)))
 	archive.found = data.boxes
 	archive.installed = data.upgrades
 	for id: String in archive.found:
@@ -775,9 +811,21 @@ func _load() -> bool:
 	if _marked:
 		chart.set_pin(Vector2(pin[0], pin[1]), Map.place(Map.data.goals[goal].target).name if at_sea() else "")
 	shots = data.shots
+	_warned = data.get("warned", {})
 	boat.transform = Transform3D(Basis(Vector3.UP, data.turn), Vector3(data.at[0], data.at[1], data.at[2]))
+	if not data.has("rocks") and at_sea():
+		_lift_from_rock()
 	_safe = boat.transform
 	return true
+
+
+## Сохранение от альфы 5: дно с тех пор другое, лодка могла оказаться внутри горы.
+func _lift_from_rock() -> void:
+	for cave: Dictionary in ocean.pockets:
+		if Vector2(cave.position.x - boat.position.x, cave.position.z - boat.position.z).length() < 90.0:
+			boat.position = cave.position
+			return
+	boat.position = Map.on_floor({ x = boat.position.x, z = boat.position.z }, 16.0)
 
 
 ## Взрыв позади, реактора нет. Отсюда и начнём, если не дотянем.
@@ -822,6 +870,9 @@ func finish(ending: String) -> void:
 	var words: Array = Map.data.endings[ending]
 	var text: String = "\n\n".join(words.slice(1).map(func(key: String) -> String: return tr(key)))
 	if ending == "dead":
+		if boat.foe: # кто погубил и как от него спасаться
+			var foe: Dictionary = Map.data.beasts[boat.foe]
+			text = (tr("end_dead_by") % tr(foe.name)) + "\n" + tr(foe.get("tip", foe.note)) + "\n\n" + text
 		hud.show_ending(tr(words[0]), text, tr("ui_return_pocket"))
 		return
 	DirAccess.remove_absolute(SAVE)
@@ -850,6 +901,7 @@ func _after_ending() -> void:
 	boat.reactor = 1
 	boat.heat = 1.0
 	boat.netted = false
+	boat.foe = ""
 	boat.lamp.visible = true
 	boat.night = false
 	finale.reset(_adrift_saved)
