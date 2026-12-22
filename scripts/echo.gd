@@ -9,6 +9,8 @@ const FADE := 5.0 ## секунд гаснет точка
 const SPEED := 75.0 ## м/с, с этой скоростью бежит волна
 
 var goal := Vector3.INF ## куда показывает стрелка у края
+var names := false ## гидрофон настроен: подписываем, кто щёлкает
+var blind := false ## показываем слепые зоны хищников
 
 var _boat: Boat
 var _dots: Array[Dictionary] = []
@@ -42,7 +44,7 @@ func wave(from: Vector3, power: float) -> void:
 	for beast: Beast in get_tree().get_nodes_in_group("beasts"):
 		var gap := beast.global_position.distance_to(here)
 		if gap < RANGE and beast.mode != "school":
-			_dots.append({ at = beast.global_position, power = power, age = -gap / SPEED, kind = 2 if beast.dangerous() else 1 })
+			_dots.append({ at = beast.global_position, power = power, age = -gap / SPEED, kind = 2 if beast.dangerous() else 1, id = beast.id, back = beast.basis.z })
 
 
 func _process(delta: float) -> void:
@@ -72,6 +74,11 @@ func _draw() -> void:
 		if dot.kind == 0:
 			draw_rect(Rect2(spot - Vector2(2, 2), Vector2(4, 4)), Color(0.45, 0.95, 0.88, glow))
 		else:
+			if dot.kind == 2 and blind:
+				var back := (_to_screen(dot.at + dot.back * 30.0, middle, full) - spot).normalized()
+				draw_colored_polygon([spot, spot + back.rotated(-1.0) * 26.0, spot + back * 30.0, spot + back.rotated(1.0) * 26.0], Color(0.3, 0.9, 0.5, glow * 0.3))
+			if dot.kind == 2 and names:
+				draw_string(get_theme_default_font(), spot + Vector2(8, 4), tr(Map.data.beasts[dot.id].name), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1.0, 0.75, 0.5, glow))
 			draw_circle(spot, 5.0 if dot.kind == 2 else 3.0, Color(1.0, 0.35, 0.15, glow) if dot.kind == 2 else Color(0.9, 0.85, 0.5, glow * 0.7))
 	draw_colored_polygon([middle + Vector2(0, -8), middle + Vector2(5, 6), middle + Vector2(-5, 6)], Color(0.8, 0.95, 0.9))
 	if goal != Vector3.INF:

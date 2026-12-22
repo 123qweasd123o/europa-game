@@ -4,6 +4,9 @@ extends Node
 signal changed
 
 const FILE := "user://settings.cfg"
+const KEYS: Array[String] = ["mouse", "invert", "volume", "bright", "shake", "fullscreen", "lang"]
+## Языки игры. Новый язык: колонка в locale/*.csv и строка здесь.
+const LANGUAGES := { en = "English", ru = "Русский" }
 
 var mouse := 1.0 ## чувствительность
 var invert := false
@@ -11,12 +14,15 @@ var volume := 0.8
 var bright := 1.0
 var shake := 1.0
 var fullscreen := false
+var lang := "en"
 
 
 func _ready() -> void:
+	if LANGUAGES.has(OS.get_locale_language()):
+		lang = OS.get_locale_language()
 	var file := ConfigFile.new()
 	if file.load(FILE) == OK:
-		for id: String in ["mouse", "invert", "volume", "bright", "shake", "fullscreen"]:
+		for id: String in KEYS:
 			set(id, file.get_value("game", id, get(id)))
 	apply()
 
@@ -24,13 +30,14 @@ func _ready() -> void:
 func change(id: String, value: Variant) -> void:
 	set(id, value)
 	var file := ConfigFile.new()
-	for key: String in ["mouse", "invert", "volume", "bright", "shake", "fullscreen"]:
+	for key: String in KEYS:
 		file.set_value("game", key, get(key))
 	file.save(FILE)
 	apply()
 
 
 func apply() -> void:
+	TranslationServer.set_locale(lang)
 	AudioServer.set_bus_mute(0, volume <= 0.0)
 	if volume > 0.0:
 		AudioServer.set_bus_volume_linear(0, volume)

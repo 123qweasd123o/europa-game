@@ -1,0 +1,94 @@
+keys,en,ru
+ui_title,EUROPA,ЕВРОПА
+ui_subtitle,Expedition 20. Alpha 2,Экспедиция 20. Альфа 2
+ui_continue,Continue,Продолжить
+ui_new,New game,Новая игра
+ui_options,Options,Настройки
+ui_quit,Quit,Выйти
+ui_pause,Paused,Пауза
+ui_pause_tip,The game saves by itself in Quiet Pockets,Игра сохраняется сама в тихих карманах
+ui_resume,Resume,Вернуться
+ui_photos,Photos,Снимки
+ui_archive,Archive,Архив
+ui_to_title,Main menu,В главное меню
+ui_mouse,Mouse sensitivity,Чувствительность мыши
+ui_volume,Volume,Громкость
+ui_bright,Brightness,Яркость
+ui_shake,Screen shake,Тряска
+ui_language,Language,Язык
+ui_invert,Invert mouse vertically,Перевернуть мышь по вертикали
+ui_fullscreen,Fullscreen,Во весь экран
+ui_back,Back,Назад
+ui_talk_end,E  done,E  закончить
+ui_photo_count,Photos: %d of %d,Снимки: %d из %d
+ui_photo_empty,Nothing in frame,В кадре никого
+ui_photo_again,%s: already on film,%s: уже снято
+ui_photo_new,"On film: %s, %d of %d","Снято: %s, %d из %d"
+ui_archive_count,Archive. Black boxes: %d of %d,Архив. Чёрные ящики: %d из %d
+ui_archive_tip,"Pick a black box on the left to read it again.
+
+Bring boxes aboard with the manipulator: G next to a wreck.","Выбери ящик слева, чтобы перечитать запись.
+
+Ящики достаёт манипулятор: G рядом с обломком."
+ui_upgrades,Upgrades. Pick one to install,"Улучшения. Выбери, что поставить"
+ui_upgrades_away,Upgrades. Installed only in a Quiet Pocket,Улучшения. Ставятся только в тихом кармане
+ui_installed,installed,стоит
+ui_kind_eng,engineering,инженерные
+ui_kind_bio,biology,биология
+ui_kind_ark,arks,ковчеги
+ui_box_taken,%s: black box aboard (%s),%s: чёрный ящик на борту (%s)
+ui_lure_away,Decoy away. %d left,Приманка ушла. Осталось %d
+ui_leak_at,Breach: %s,Пробоина: %s
+ui_cabin,cabin,рубка
+ui_engineering,engineering,инженерный отсек
+ui_reactor_room,reactor room,реакторный отсек
+ui_eye_bow,bow,нос
+ui_eye_belly,belly,брюхо
+ui_eye_stern,stern,корма
+ui_reactor_order,Brooks sets the reactor to %d,Брукс переводит реактор: %d
+ui_hint_arm,"MOUSE aim   W S extend and retract   G stow the arm
+Claw to the box: %.1f m","МЫШЬ навести   W S вытянуть и убрать   G сложить манипулятор
+От клешни до ящика: %.1f м"
+ui_hint_cut,Hold LEFT MOUSE to cut the plate,"Держи ЛЕВУЮ КНОПКУ МЫШИ, чтобы срезать крышку"
+ui_hint_grab,LEFT MOUSE  grab the black box,ЛЕВАЯ КНОПКА МЫШИ  схватить чёрный ящик
+ui_hint_box,G  manipulator: a black box is within reach,G  манипулятор: рядом чёрный ящик
+ui_hint_pilot,"WASD move   Space C up and down   Shift boost   T cruise   Z X reactor   1 2 3 cameras   F lamp
+Q shock   R decoy   G manipulator   LMB photo   RMB pulse   Tab archive   E stand up","WASD ход   Пробел C вверх и вниз   Shift рывок   T круиз   Z X реактор   1 2 3 камеры   F фара
+Q ток   R приманка   G манипулятор   ЛКМ снимок   ПКМ импульс   Tab архив   E встать"
+ui_hint_drift,"WASD move   Space C up and down   F lamp, drains the battery","WASD ход   Пробел C вверх и вниз   F фара, она ест батарею"
+ui_hint_buoy,G  launch the thermal drill buoy,G  запустить термобуровой буй
+ui_hint_stand,E  stand up and go to the reactor lever,E  встать и идти к рычагу реактора
+ui_hint_leak,Hold E to patch the breach,"Держи E, чтобы заделать пробоину"
+ui_hint_seat,E  take the pilot seat,E  сесть за пульт
+ui_hint_archive,E  archive,E  архив
+ui_hint_new,(something new),(есть новое)
+ui_hint_lever,"E  reactor lever, now at %d","E  рычаг реактора, сейчас %d"
+ui_hint_overheat,E  overload the reactor,E  разогнать реактор до перегрева
+ui_hint_talk,E  talk,E  поговорить
+ui_goal_lever,Go to the stern and overload the reactor,Иди на корму и разгони реактор до перегрева
+ui_goal_run,Run to the cabin! %d s,Беги в рубку! %d с
+ui_goal_upload,Hold on,Держись
+ui_ahead,ahead,прямо
+ui_to_right,%d° right,вправо %d°
+ui_to_left,%d° left,влево %d°
+ui_gauge_goal,"Target    %d m, %s","Цель      %d м, %s"
+ui_gauge_camera,Camera    %s,Камера    %s
+ui_gauge_speed,Speed     %.1f m/s,Скорость  %.1f м/с
+ui_gauge_floor,To floor  %d m,До дна    %d м
+ui_gauge_ice,To ice    %d m,До льда   %d м
+ui_gauge_hull,Hull      %d%%,Корпус    %d%%
+ui_gauge_battery,Battery   %d%%,Батарея   %d%%
+ui_gauge_reactor,Reactor   %d,Реактор   %d
+ui_gauge_heat,Heat      %d m,Тепло     %d м
+ui_gauge_lures,Decoys    %d,Приманки  %d
+ui_gauge_pocket,"Pocket    %d m, %s","Карман    %d м, %s"
+ui_state_hidden,They can't sense us,Нас не чуют
+ui_state_cruise,Cruise,Круиз
+ui_state_held,Something holds us! Q shock,Держат! Q ток
+ui_zone_rubicon,The Rubicon,Рубикон
+ui_zone_lake,The Pocket,Карман
+ui_upload_melt,Drilling through the ice...,Буй плавит лёд...
+ui_upload_map,Uploading coordinates...,Передаю координаты...
+ui_upload_boxes,Uploading black boxes: %d of %d,Передаю чёрные ящики: %d из %d
+ui_return_pocket,Back to the last safe place,Вернуться в последнее безопасное место
+ui_ending_sent,Black boxes sent to Mars: %d of %d. Photos: %d of %d.,Чёрных ящиков ушло на Марс: %d из %d. Снимков: %d из %d.

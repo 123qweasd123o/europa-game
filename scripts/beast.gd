@@ -21,6 +21,7 @@ var _belly := 1.0
 var _rest := 0.0 ## сколько секунд ещё не нападает
 var _stick_at: Vector3
 var _hunting := false
+var _away := Vector3.INF
 var _players: Array[AnimationPlayer] = []
 
 
@@ -71,6 +72,12 @@ func _physics_process(delta: float) -> void:
 			_hunting = false
 		return
 	_rest = maxf(_rest - delta, 0.0)
+	if _away != Vector3.INF:
+		_swim(_away, 26.0, delta)
+		return
+	if stuck and _warmest_lure():
+		stuck = false
+		_rest = 3.0
 	if stuck:
 		global_position = _boat.to_global(_stick_at)
 		_boat.hurt(_stats.get("stick", 1.0) * delta, "")
@@ -86,8 +93,20 @@ func dangerous() -> bool:
 	return mode in ["hunt", "ambush", "net"]
 
 
+## Слепая зона: сзади животное чует тепло вдвое хуже.
+func behind(point: Vector3) -> bool:
+	return basis.z.normalized().dot((point - global_position).normalized()) > 0.5
+
+
 func hunting() -> bool:
 	return _hunting
+
+
+## Уйти в точку и больше не возвращаться: так Брудер бросается за реактором.
+func chase_away(point: Vector3) -> void:
+	stuck = false
+	_hunting = false
+	_away = point
 
 
 ## Удар током: отпускает лодку и на время уходит.
@@ -100,7 +119,20 @@ func zap() -> void:
 
 
 func _hunt(delta: float, gap: float) -> void:
-	var feels: float = _boat.heat_radius() * _stats.heat
+	var lure := _warmest_lure()
+	if lure:
+		_hunting = false
+		if position.distance_to(lure.global_position) > _reach() * 0.7:
+			_swim(lure.global_position, _stats.speed, delta)
+		return
+	if id == "kochegar" and _boat.global_position.x > Map.GATE.x - 42.0 and not _boat.hidden:
+		if _rest == 0.0: # вход в Рубикон он сторожит даже от холодной лодки
+			_boat.noticed.emit(id)
+			_attack()
+			_boat.hurt(_stats.dmg, "bite")
+			_rest = 6.0
+		return
+	var feels: float = _boat.heat_radius() * _stats.heat * (0.45 if behind(_boat.global_position) else 1.0)
 	if _hunting and (gap > feels * 1.3 or _boat.hidden):
 		_hunting = false
 	elif not _hunting and _rest == 0.0 and gap < feels and not _boat.hidden:
@@ -113,6 +145,14 @@ func _hunt(delta: float, gap: float) -> void:
 		_bite()
 		return
 	_swim(_boat.global_position, _stats.speed, delta)
+
+
+## Приманка греет сильнее лодки, поэтому хищник выбирает её.
+func _warmest_lure() -> Node3D:
+	for lure: Node3D in get_tree().get_nodes_in_group("lures"):
+		if lure.global_position.distance_to(global_position) < Lure.REACH:
+			return lure
+	return null
 
 
 func _bite() -> void:

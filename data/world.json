@@ -1,10 +1,33 @@
 {
  "width": 2400,
  "depth": 1200,
+ "sizes": {
+  "veer": 5,
+  "shtopor": 7,
+  "bambuk": 4.5,
+  "puzyrnik": 3.5,
+  "organ": 4,
+  "mozgovik": 6,
+  "blyudce": 5,
+  "pero": 4,
+  "korzina": 2.5,
+  "rzhavec": 3,
+  "palcy": 2,
+  "muholovka": 3,
+  "pautinnik": 20,
+  "zvonar": 3,
+  "kuril": 14,
+  "skala": 20,
+  "trubochnik": 7
+ },
+ "vent": {
+  "x": 2323.2,
+  "z": 480
+ },
  "zones": [
   {
    "to": 336.00000000000006,
-   "name": "Полюс",
+   "name": "zone_1",
    "growth": [
     {
      "model": "korzina",
@@ -22,7 +45,7 @@
   },
   {
    "to": 672.0000000000001,
-   "name": "Тихая равнина",
+   "name": "zone_2",
    "growth": [
     {
      "model": "rzhavec",
@@ -48,7 +71,7 @@
   },
   {
    "to": 1200,
-   "name": "Разломы",
+   "name": "zone_3",
    "growth": [
     {
      "model": "skala",
@@ -74,7 +97,7 @@
   },
   {
    "to": 1536,
-   "name": "Живые пещеры",
+   "name": "zone_4",
    "growth": [
     {
      "model": "shtopor",
@@ -108,7 +131,7 @@
   },
   {
    "to": 2160,
-   "name": "Пояс жизни",
+   "name": "zone_5",
    "growth": [
     {
      "model": "bambuk",
@@ -161,8 +184,8 @@
    ]
   },
   {
-   "to": 2424,
-   "name": "Сердце",
+   "to": 2400,
+   "name": "zone_6",
    "growth": [
     {
      "model": "kuril",
@@ -185,619 +208,1075 @@
      "chance": 0.1
     }
    ]
-  }
- ],
- "sizes": {
-  "veer": 5,
-  "shtopor": 7,
-  "bambuk": 4.5,
-  "puzyrnik": 3.5,
-  "organ": 4,
-  "mozgovik": 6,
-  "blyudce": 5,
-  "pero": 4,
-  "korzina": 2.5,
-  "rzhavec": 3,
-  "palcy": 2,
-  "muholovka": 3,
-  "pautinnik": 20,
-  "zvonar": 3,
-  "kuril": 14,
-  "skala": 20,
-  "trubochnik": 7
- },
- "wrecks": [
-  {
-   "model": "lodka",
-   "length": 18,
-   "x": 211.2,
-   "z": 480,
-   "radius": 26,
-   "name": "Лодка 12",
-   "lines": [
-    {
-     "who": "к",
-     "text": "Лодка двенадцать. Такая же, как наша. Прямо сестра."
-    },
-    {
-     "who": "м",
-     "text": "Реактора нет. Вырезан. Аккуратно так вырезан."
-    },
-    {
-     "who": "з",
-     "text": "«Говорит Вера Лунь, биолог двенадцатой. Они идут на тепло. Слышите? Только на тепло»."
-    },
-    {
-     "who": "к",
-     "text": "Полгода назад записано. Ну что, поехали дальше, пока весело."
-    }
-   ]
   },
   {
+   "to": 3000,
+   "name": "zone_7",
+   "growth": []
+  }
+ ],
+ "wrecks": [
+  {
+   "id": "boat19",
+   "n": 19,
+   "era": "boat",
+   "model": "lodka",
+   "length": 18,
+   "x": 211,
+   "z": 480,
+   "turn": 1.571,
+   "radius": 26,
+   "name": "wreck_boat19",
+   "when": "wreck_boat19_when",
+   "lines": [
+    {
+     "who": "cole",
+     "text": "wreck_boat19_1"
+    },
+    {
+     "who": "brooks",
+     "text": "wreck_boat19_2"
+    },
+    {
+     "who": "brooks",
+     "text": "wreck_boat19_3"
+    }
+   ],
+   "box": {
+    "n": 19,
+    "kind": "bio",
+    "seals": 0,
+    "x": 224.0,
+    "z": 480.0
+   }
+  },
+  {
+   "id": "boat18",
+   "n": 18,
+   "era": "boat",
+   "model": "lodka",
+   "length": 18,
+   "x": 372,
+   "z": 840,
+   "turn": 2.618,
+   "radius": 26,
+   "name": "wreck_boat18",
+   "when": "wreck_boat18_when",
+   "lines": [
+    {
+     "who": "brooks",
+     "text": "wreck_boat18_1"
+    },
+    {
+     "who": "cole",
+     "text": "wreck_boat18_2"
+    }
+   ],
+   "box": {
+    "n": 18,
+    "kind": "eng",
+    "seals": 1,
+    "x": 378.5,
+    "z": 828.7
+   }
+  },
+  {
+   "id": "boat17",
+   "n": 17,
+   "era": "boat",
    "model": "lodka",
    "length": 18,
    "x": 612,
    "z": 936,
+   "turn": 1.309,
    "radius": 26,
-   "name": "Лодка 11",
+   "name": "wreck_boat17",
+   "when": "wreck_boat17_when",
    "lines": [
     {
-     "who": "м",
-     "text": "Изоляцию сожрали. Всю. Это петли."
+     "who": "brooks",
+     "text": "wreck_boat17_1"
     },
     {
-     "who": "з",
-     "text": "«Дневник механика. Ток по корпусу. Одного удара хватает, чтобы они отпустили»."
-    },
-    {
-     "who": "м",
-     "text": "Слышишь, тихоня? В камере клавиша Q. Батарею жрёт, но жить хочется."
+     "who": "cole",
+     "text": "wreck_boat17_2"
     }
-   ]
+   ],
+   "box": {
+    "n": 17,
+    "kind": "eng",
+    "seals": 1,
+    "x": 624.6,
+    "z": 939.4
+   }
   },
   {
+   "id": "boat16",
+   "n": 16,
+   "era": "boat",
    "model": "lodka",
    "length": 18,
-   "x": 491.99999999999994,
-   "z": 336.00000000000006,
+   "x": 492,
+   "z": 336,
+   "turn": 4.974,
    "radius": 26,
-   "name": "Лодка 10",
+   "name": "wreck_boat16",
+   "when": "wreck_boat16_when",
    "lines": [
     {
-     "who": "м",
-     "text": "Реактор на полной. Грелись, бедолаги."
+     "who": "brooks",
+     "text": "wreck_boat16_1"
     },
     {
-     "who": "к",
-     "text": "А к ним на огонёк и зашли."
+     "who": "cole",
+     "text": "wreck_boat16_2"
     }
-   ]
+   ],
+   "box": {
+    "n": 16,
+    "kind": "eng",
+    "seals": 1,
+    "x": 479.4,
+    "z": 339.4
+   }
   },
   {
+   "id": "boat15",
+   "n": 15,
+   "era": "boat",
+   "model": "lodka",
+   "length": 18,
+   "x": 552,
+   "z": 648,
+   "turn": 4.712,
+   "radius": 26,
+   "name": "wreck_boat15",
+   "when": "wreck_boat15_when",
+   "lines": [
+    {
+     "who": "brooks",
+     "text": "wreck_boat15_1"
+    },
+    {
+     "who": "cole",
+     "text": "wreck_boat15_2"
+    },
+    {
+     "who": "brooks",
+     "text": "wreck_boat15_3"
+    }
+   ],
+   "box": {
+    "n": 15,
+    "kind": "eng",
+    "seals": 2,
+    "x": 539.0,
+    "z": 648.0
+   }
+  },
+  {
+   "id": "boat14",
+   "n": 14,
+   "era": "boat",
+   "model": "lodka",
+   "length": 18,
+   "x": 700,
+   "z": 144,
+   "turn": 4.451,
+   "radius": 26,
+   "name": "wreck_boat14",
+   "when": "wreck_boat14_when",
+   "lines": [
+    {
+     "who": "cole",
+     "text": "wreck_boat14_1"
+    },
+    {
+     "who": "brooks",
+     "text": "wreck_boat14_2"
+    }
+   ],
+   "box": {
+    "n": 14,
+    "kind": "eng",
+    "seals": 2,
+    "x": 687.4,
+    "z": 140.6
+   }
+  },
+  {
+   "id": "ship13",
+   "n": 13,
+   "era": "ship",
+   "model": "korabl",
+   "length": 60,
+   "x": 708,
+   "z": 492,
+   "turn": 3.142,
+   "radius": 45,
+   "name": "wreck_ship13",
+   "when": "wreck_ship13_when",
+   "lines": [
+    {
+     "who": "cole",
+     "text": "wreck_ship13_1"
+    },
+    {
+     "who": "brooks",
+     "text": "wreck_ship13_2"
+    }
+   ],
+   "box": {
+    "n": 13,
+    "kind": "bio",
+    "seals": 1,
+    "x": 708.0,
+    "z": 474.0
+   }
+  },
+  {
+   "id": "ship12",
+   "n": 12,
+   "era": "ship",
+   "model": "korabl",
+   "length": 60,
+   "x": 1080,
+   "z": 1140,
+   "turn": 0.524,
+   "radius": 45,
+   "name": "wreck_ship12",
+   "when": "wreck_ship12_when",
+   "lines": [
+    {
+     "who": "brooks",
+     "text": "wreck_ship12_1"
+    },
+    {
+     "who": "cole",
+     "text": "wreck_ship12_2"
+    }
+   ],
+   "box": {
+    "n": 12,
+    "kind": "bio",
+    "seals": 1,
+    "x": 1089.0,
+    "z": 1155.6
+   }
+  },
+  {
+   "id": "ship11",
+   "n": 11,
+   "era": "ship",
+   "model": "korabl",
+   "length": 60,
+   "x": 1440,
+   "z": 168,
+   "turn": 5.498,
+   "radius": 45,
+   "name": "wreck_ship11",
+   "when": "wreck_ship11_when",
+   "lines": [
+    {
+     "who": "brooks",
+     "text": "wreck_ship11_1"
+    },
+    {
+     "who": "cole",
+     "text": "wreck_ship11_2"
+    }
+   ],
+   "box": {
+    "n": 11,
+    "kind": "bio",
+    "seals": 2,
+    "x": 1427.3,
+    "z": 180.7
+   }
+  },
+  {
+   "id": "ship10",
+   "n": 10,
+   "era": "ship",
+   "model": "korabl",
+   "length": 60,
+   "x": 1056,
+   "z": 960,
+   "turn": 0.262,
+   "radius": 45,
+   "name": "wreck_ship10",
+   "when": "wreck_ship10_when",
+   "lines": [
+    {
+     "who": "cole",
+     "text": "wreck_ship10_1"
+    },
+    {
+     "who": "brooks",
+     "text": "wreck_ship10_2"
+    }
+   ],
+   "box": {
+    "n": 10,
+    "kind": "bio",
+    "seals": 2,
+    "x": 1060.7,
+    "z": 977.4
+   }
+  },
+  {
+   "id": "ship9",
+   "n": 9,
+   "era": "ship",
+   "model": "korabl",
+   "length": 60,
+   "x": 816,
+   "z": 744,
+   "turn": 3.142,
+   "radius": 45,
+   "name": "wreck_ship9",
+   "when": "wreck_ship9_when",
+   "lines": [
+    {
+     "who": "brooks",
+     "text": "wreck_ship9_1"
+    },
+    {
+     "who": "cole",
+     "text": "wreck_ship9_2"
+    }
+   ],
+   "box": {
+    "n": 9,
+    "kind": "bio",
+    "seals": 1,
+    "x": 816.0,
+    "z": 726.0
+   }
+  },
+  {
+   "id": "ship8",
+   "n": 8,
+   "era": "ship",
    "model": "korabl",
    "length": 60,
    "x": 1164,
-   "z": 683.9999999999999,
+   "z": 684,
+   "turn": 3.927,
    "radius": 45,
-   "name": "Корабль 8",
+   "name": "wreck_ship8",
+   "when": "wreck_ship8_when",
    "lines": [
     {
-     "who": "к",
-     "text": "Полный трюм клеток. Пустых."
+     "who": "brooks",
+     "text": "wreck_ship8_1"
     },
     {
-     "who": "м",
-     "text": "Живых образцов возили. Довозились."
+     "who": "cole",
+     "text": "wreck_ship8_2"
+    },
+    {
+     "who": "brooks",
+     "text": "wreck_ship8_3"
     }
-   ]
+   ],
+   "box": {
+    "n": 8,
+    "kind": "bio",
+    "seals": 1,
+    "x": 1151.3,
+    "z": 671.3
+   }
   },
   {
+   "id": "ship7",
+   "n": 7,
+   "era": "ship",
    "model": "korabl",
    "length": 60,
-   "x": 1084.8,
+   "x": 1085,
    "z": 324,
+   "turn": 6.021,
    "radius": 45,
-   "name": "Корабль 7",
+   "name": "wreck_ship7",
+   "when": "wreck_ship7_when",
    "lines": [
     {
-     "who": "з",
-     "text": "«Выводок петель вырос за неделю. В трюме было так тепло…»"
-    },
-    {
-     "who": "к",
-     "text": "Никаких домашних животных. Все запомнили?"
+     "who": "cole",
+     "text": "wreck_ship7_1"
     }
-   ]
+   ],
+   "box": {
+    "n": 7,
+    "kind": "bio",
+    "seals": 1,
+    "x": 1080.3,
+    "z": 341.4
+   }
   },
   {
+   "id": "ship6",
+   "n": 6,
+   "era": "ship",
    "model": "korabl",
    "length": 60,
    "x": 960,
    "z": 528,
+   "turn": 4.712,
    "radius": 45,
-   "name": "Корабль 6",
+   "name": "wreck_ship6",
+   "when": "wreck_ship6_when",
    "lines": [
     {
-     "who": "к",
-     "text": "Висит над обрывом. И кто-то держит его за корму."
+     "who": "cole",
+     "text": "wreck_ship6_1"
     },
     {
-     "who": "м",
-     "text": "Не свети туда. Просто не свети."
+     "who": "brooks",
+     "text": "wreck_ship6_2"
     }
-   ]
+   ],
+   "box": {
+    "n": 6,
+    "kind": "bio",
+    "seals": 2,
+    "x": 942.0,
+    "z": 528.0
+   }
   },
   {
+   "id": "ship5",
+   "n": 5,
+   "era": "ship",
    "model": "korabl",
    "length": 60,
-   "x": 844.8,
+   "x": 845,
    "z": 264,
+   "turn": 1.833,
    "radius": 45,
-   "name": "Корабль 5",
+   "name": "wreck_ship5",
+   "when": "wreck_ship5_when",
    "lines": [
     {
-     "who": "з",
-     "text": "«Приманка на тепло работает. Они приходят. Они все приходят»."
+     "who": "cole",
+     "text": "wreck_ship5_1"
     },
     {
-     "who": "м",
-     "text": "Вот кто их научил. Спасибо, коллеги."
+     "who": "brooks",
+     "text": "wreck_ship5_2"
     }
-   ]
+   ],
+   "box": {
+    "n": 5,
+    "kind": "bio",
+    "seals": 1,
+    "x": 862.4,
+    "z": 259.3
+   }
   },
   {
+   "id": "station4",
+   "n": 4,
+   "era": "ark",
    "model": "kovcheg",
    "length": 130,
    "x": 1308,
    "z": 888,
+   "turn": 6.021,
    "radius": 80,
-   "name": "Станция 4",
+   "name": "wreck_station4",
+   "when": "wreck_station4_when",
    "lines": [
     {
-     "who": "к",
-     "text": "Двести человек жило. Ни одного тела снаружи."
+     "who": "cole",
+     "text": "wreck_station4_1"
     },
     {
-     "who": "з",
-     "text": "«Мы нашли зонд. Он не сломан. Он перекушен»."
-    },
-    {
-     "who": "м",
-     "text": "Один отсек ещё держит тепло. Он выше по склону, там можно отсидеться."
+     "who": "brooks",
+     "text": "wreck_station4_2"
     }
-   ]
+   ],
+   "box": {
+    "n": 4,
+    "kind": "ark",
+    "seals": 2,
+    "x": 1299.2,
+    "z": 920.8
+   }
   },
   {
+   "id": "ark3",
+   "n": 3,
+   "era": "ark",
    "model": "kovcheg",
    "length": 130,
    "x": 2004,
-   "z": 408.00000000000006,
+   "z": 408,
+   "turn": 4.712,
    "radius": 80,
-   "name": "Ковчег 3",
+   "name": "wreck_ark3",
+   "when": "wreck_ark3_when",
    "lines": [
     {
-     "who": "к",
-     "text": "Тысяча человек. Они выжгли тут километр кораллов под огороды."
+     "who": "cole",
+     "text": "wreck_ark3_1"
     },
     {
-     "who": "м",
-     "text": "А кораллы вернулись. Прямо сквозь палубы."
+     "who": "brooks",
+     "text": "wreck_ark3_2"
     }
-   ]
+   ],
+   "box": {
+    "n": 3,
+    "kind": "ark",
+    "seals": 2,
+    "x": 1970.0,
+    "z": 408.0
+   }
   },
   {
+   "id": "ark2",
+   "n": 2,
+   "era": "ark",
+   "model": "kovcheg",
+   "length": 130,
+   "x": 1848,
+   "z": 876,
+   "turn": 4.712,
+   "radius": 80,
+   "name": "wreck_ark2",
+   "when": "wreck_ark2_when",
+   "lines": [
+    {
+     "who": "brooks",
+     "text": "wreck_ark2_1"
+    },
+    {
+     "who": "cole",
+     "text": "wreck_ark2_2"
+    }
+   ],
+   "box": {
+    "n": 2,
+    "kind": "ark",
+    "seals": 2,
+    "x": 1814.0,
+    "z": 876.0
+   }
+  },
+  {
+   "id": "ark1",
+   "n": 1,
+   "era": "ark",
    "model": "kovcheg",
    "length": 130,
    "x": 2172,
    "z": 768,
+   "turn": 5.498,
    "radius": 80,
-   "name": "Ковчег 1",
+   "name": "wreck_ark1",
+   "when": "wreck_ark1_when",
    "lines": [
     {
-     "who": "к",
-     "text": "Первый ковчег. Одиннадцать лет продержались. Школа, сад, танцы по субботам."
+     "who": "cole",
+     "text": "wreck_ark1_1"
     },
     {
-     "who": "м",
-     "text": "Дальше Сердце. Глуши реактор заранее."
+     "who": "brooks",
+     "text": "wreck_ark1_2"
+    },
+    {
+     "who": "cole",
+     "text": "wreck_ark1_3"
     }
-   ]
+   ],
+   "box": {
+    "n": 1,
+    "kind": "ark",
+    "seals": 3,
+    "x": 2148.0,
+    "z": 792.0
+   }
   }
  ],
  "probe": {
+  "id": "probe",
   "model": "zond",
   "length": 9,
   "x": 1212,
   "z": 552,
   "radius": 30,
-  "name": "Зонд",
+  "name": "wreck_probe",
   "lines": [
    {
-    "who": "к",
-    "text": "Восемьдесят лет назад решили, что это авария."
+    "who": "cole",
+    "text": "wreck_probe_1"
    },
    {
-    "who": "м",
-    "text": "Ага. Авария. С отпечатками зубов."
+    "who": "brooks",
+    "text": "wreck_probe_2"
+   },
+   {
+    "who": "cole",
+    "text": "wreck_probe_3"
    }
   ]
  },
  "pockets": [
   {
-   "id": "А",
+   "id": "a",
    "x": 300,
    "z": 720,
-   "name": "Ледяная щель",
+   "hidden": false,
+   "name": "pocket_a",
    "lines": [
     {
-     "who": "к",
-     "text": "Тихий карман. Камень глушит и тепло, и звук. Отдыхаем."
+     "who": "brooks",
+     "text": "pocket_a_1"
     },
     {
-     "who": "к",
-     "text": "На моей карте он тоже есть. То есть… на нашей. Забудь."
-    },
-    {
-     "who": "м",
-     "text": "Какой ещё карте?"
+     "who": "cole",
+     "text": "pocket_a_2"
     }
    ]
   },
   {
-   "id": "Б",
+   "id": "b",
    "x": 696,
    "z": 744,
-   "name": "Грот лодки 11",
+   "hidden": false,
+   "name": "pocket_b",
    "lines": [
     {
-     "who": "м",
-     "text": "Тут можно выдохнуть. Подлатаю корпус."
+     "who": "brooks",
+     "text": "pocket_b_1"
     },
     {
-     "who": "к",
-     "text": "Анекдот. Заходят в карман капитан, механик и тихоня… а дальше все живы. Хороший анекдот."
+     "who": "cole",
+     "text": "pocket_b_2"
     }
    ]
   },
   {
-   "id": "В",
+   "id": "v",
    "x": 1032,
    "z": 192,
-   "name": "Полка с буем",
+   "hidden": false,
+   "name": "pocket_v",
    "lines": [
     {
-     "who": "з",
-     "text": "«…Дрозд, Кравец, Лунь, Орлов, Сабо…»"
+     "who": "log",
+     "text": "pocket_v_1"
     },
     {
-     "who": "м",
-     "text": "Дрозд. Это мой отец. Восьмая ходка."
+     "who": "brooks",
+     "text": "pocket_v_2"
     },
     {
-     "who": "к",
-     "text": "Савва… Посидим тут. Сколько надо."
+     "who": "cole",
+     "text": "pocket_v_3"
+    },
+    {
+     "who": "brooks",
+     "text": "pocket_v_4"
     }
    ]
   },
   {
-   "id": "Г",
-   "x": 1372.8,
+   "id": "g",
+   "x": 1373,
    "z": 624,
-   "name": "Отсек станции 4",
+   "hidden": false,
+   "name": "pocket_g",
    "lines": [
     {
-     "who": "м",
-     "text": "Лампа горит. Шестьдесят лет горит, зараза."
+     "who": "brooks",
+     "text": "pocket_g_1"
     },
     {
-     "who": "з",
-     "text": "«Не воюйте с ними. Глушите тепло, идите медленно, и вас не заметят»."
+     "who": "cole",
+     "text": "pocket_g_2"
     }
    ]
   },
   {
-   "id": "Д",
+   "id": "d",
    "x": 1680,
    "z": 744,
-   "name": "Сад ковчега 3",
+   "hidden": false,
+   "name": "pocket_d",
    "lines": [
     {
-     "who": "к",
-     "text": "Теплица. Живая. Её тут едят, и ничего, вкусно."
+     "who": "brooks",
+     "text": "pocket_d_1"
     },
     {
-     "who": "м",
-     "text": "Вот это и надо было везти на Марс. А не яйца в банках."
-    },
-    {
-     "who": "к",
-     "text": "Ты про мою банку? Она сувенирная."
+     "who": "cole",
+     "text": "pocket_d_2"
     }
    ]
   },
   {
-   "id": "Ж",
+   "id": "zh",
    "x": 1572,
    "z": 288,
-   "name": "Сухой зал",
+   "hidden": true,
+   "name": "pocket_zh",
    "lines": [
     {
-     "who": "к",
-     "text": "Слышишь эхо? Под сводом воздух. Тут поместится человек сорок."
+     "who": "brooks",
+     "text": "pocket_zh_1"
     },
     {
-     "who": "м",
-     "text": "Тут можно жить. Господи, тут можно жить."
+     "who": "cole",
+     "text": "pocket_zh_2"
     }
    ]
   },
   {
-   "id": "З",
+   "id": "z",
    "x": 1836,
    "z": 264,
-   "name": "Тёплая щель",
+   "hidden": true,
+   "name": "pocket_z",
    "lines": [
     {
-     "who": "м",
-     "text": "Тепло. Без реактора тепло! И снаружи не видно."
-    },
-    {
-     "who": "к",
-     "text": "Записываю. Комната с видом на вулкан."
+     "who": "brooks",
+     "text": "pocket_z_1"
     }
    ]
   },
   {
-   "id": "Е",
-   "x": 2095.2,
+   "id": "e",
+   "x": 2095,
    "z": 552,
-   "name": "Школа",
+   "hidden": false,
+   "name": "pocket_e",
    "lines": [
     {
-     "who": "к",
-     "text": "Рисунок на стене. Ребёнок нарисовал Брудера. Он улыбается."
+     "who": "cole",
+     "text": "pocket_e_1"
     },
     {
-     "who": "к",
-     "text": "Ладно. Слушай. У меня приказ: взорвать весь вулкан. Вместе с поясом."
+     "who": "brooks",
+     "text": "pocket_e_2"
     },
     {
-     "who": "м",
-     "text": "Там сорок карманов, где можно жить! Всё же замёрзнет!"
-    },
-    {
-     "who": "к",
-     "text": "Знаю. Поэтому за экраном сидишь ты, а не я."
+     "who": "cole",
+     "text": "pocket_e_3"
     }
    ]
   },
   {
-   "id": "И",
-   "x": 2068.8,
-   "z": 983.9999999999999,
-   "name": "Дальний грот",
+   "id": "i",
+   "x": 2069,
+   "z": 984,
+   "hidden": false,
+   "name": "pocket_i",
    "lines": [
     {
-     "who": "м",
-     "text": "Последний карман. Взрыв лучше пережидать здесь."
+     "who": "brooks",
+     "text": "pocket_i_1"
     }
    ]
   }
  ],
  "nest": {
-  "x": 2268,
-  "z": 576
+  "x": 2372,
+  "z": 634
  },
- "vent": {
-  "x": 2323.2,
-  "z": 480
+ "rift": {
+  "x": 2300,
+  "z": 430
+ },
+ "gate": {
+  "x": 2400,
+  "z": 600
+ },
+ "lake": {
+  "x": 2790,
+  "z": 600,
+  "y": 84
  },
  "goals": [
   {
    "kind": "booth",
    "target": "",
-   "text": "Зайди в камеру. Она загорится, когда подойдёшь"
+   "text": "goal_00"
   },
   {
    "kind": "wreck",
-   "target": "Лодка 12",
-   "text": "Найди лодку 12"
+   "target": "boat19",
+   "text": "goal_01"
+  },
+  {
+   "kind": "box",
+   "target": "boat19",
+   "text": "goal_02"
   },
   {
    "kind": "pocket",
-   "target": "А",
-   "text": "Укройся в кармане А, «Ледяная щель»"
+   "target": "a",
+   "text": "goal_03"
   },
   {
    "kind": "wreck",
-   "target": "Лодка 11",
-   "text": "Осмотри лодку 11"
+   "target": "boat17",
+   "text": "goal_04"
+  },
+  {
+   "kind": "box",
+   "target": "boat17",
+   "text": "goal_05"
   },
   {
    "kind": "pocket",
-   "target": "Б",
-   "text": "Укройся в кармане Б"
+   "target": "b",
+   "text": "goal_06"
+  },
+  {
+   "kind": "pocket",
+   "target": "v",
+   "text": "goal_07"
+  },
+  {
+   "kind": "talk",
+   "target": "brooks_father",
+   "text": "goal_08"
   },
   {
    "kind": "wreck",
-   "target": "Корабль 6",
-   "text": "Пройди Разломы до корабля 6"
+   "target": "ship8",
+   "text": "goal_09"
   },
   {
-   "kind": "probe",
-   "target": "Зонд",
-   "text": "Найди зонд"
+   "kind": "box",
+   "target": "ship8",
+   "text": "goal_10"
   },
   {
    "kind": "wreck",
-   "target": "Станция 4",
-   "text": "Осмотри станцию 4"
+   "target": "probe",
+   "text": "goal_11"
+  },
+  {
+   "kind": "wreck",
+   "target": "station4",
+   "text": "goal_12"
+  },
+  {
+   "kind": "box",
+   "target": "station4",
+   "text": "goal_13"
   },
   {
    "kind": "pocket",
-   "target": "Г",
-   "text": "Отдышись в отсеке станции, карман Г"
+   "target": "g",
+   "text": "goal_14"
+  },
+  {
+   "kind": "box",
+   "target": "ark3",
+   "text": "goal_15"
+  },
+  {
+   "kind": "wreck",
+   "target": "ark1",
+   "text": "goal_16"
+  },
+  {
+   "kind": "box",
+   "target": "ark1",
+   "text": "goal_17"
   },
   {
    "kind": "pocket",
-   "target": "Д",
-   "text": "Доберись до сада, карман Д"
+   "target": "e",
+   "text": "goal_18"
   },
   {
-   "kind": "pocket",
-   "target": "З",
-   "text": "Найди тёплую щель, карман З"
+   "kind": "talk",
+   "target": "cole_truth",
+   "text": "goal_19"
   },
   {
-   "kind": "pocket",
-   "target": "Е",
-   "text": "Дойди до школы, карман Е"
+   "kind": "talk",
+   "target": "cole_plan",
+   "text": "goal_20"
   },
   {
-   "kind": "nest",
+   "kind": "rift",
    "target": "",
-   "text": "Подойди к кладке Брудера. Заглуши реактор заранее"
+   "text": "goal_21"
   },
   {
-   "kind": "escape",
-   "target": "И",
-   "text": "Уходи в карман И, пока не рвануло"
+   "kind": "gate",
+   "target": "",
+   "text": "goal_22"
+  },
+  {
+   "kind": "lake",
+   "target": "",
+   "text": "goal_23"
+  },
+  {
+   "kind": "buoy",
+   "target": "",
+   "text": "goal_24"
   }
  ],
  "beasts": {
   "zev": {
-   "name": "Зев",
+   "name": "beast_zev",
    "mode": "hunt",
    "speed": 6.4,
    "heat": 0.9,
    "reach": 9,
    "dmg": 24,
-   "far": 60
+   "far": 60,
+   "note": "beast_zev_note"
   },
   "petlya": {
-   "name": "Петля",
+   "name": "beast_petlya",
    "mode": "hunt",
    "speed": 8.2,
    "heat": 1.1,
    "reach": 5,
    "dmg": 0,
    "stick": 1,
-   "far": 40
+   "far": 40,
+   "note": "beast_petlya_note"
   },
   "viselnik": {
-   "name": "Висельник",
+   "name": "beast_viselnik",
    "mode": "hunt",
    "speed": 7,
    "heat": 0.8,
    "reach": 40,
    "dmg": 34,
    "above": 46,
-   "far": 90
+   "far": 90,
+   "note": "beast_viselnik_note"
   },
   "zhilec": {
-   "name": "Жилец",
+   "name": "beast_zhilec",
    "mode": "ambush",
    "speed": 0,
    "heat": 0.2,
    "reach": 13,
-   "dmg": 26
+   "dmg": 26,
+   "note": "beast_zhilec_note"
   },
   "sachok": {
-   "name": "Сачок",
+   "name": "beast_sachok",
    "mode": "net",
    "speed": 0,
    "reach": 9,
-   "dmg": 2.2
+   "dmg": 2.2,
+   "note": "beast_sachok_note"
   },
   "hodulya": {
-   "name": "Ходуля",
+   "name": "beast_hodulya",
    "mode": "walk",
    "speed": 2.4,
    "reach": 13,
    "dmg": 14,
-   "far": 120
+   "far": 120,
+   "note": "beast_hodulya_note"
   },
   "chistilshchik": {
-   "name": "Чистильщик",
+   "name": "beast_chistilshchik",
    "mode": "walk",
    "speed": 1.4,
    "reach": 7,
    "dmg": 8,
-   "far": 90
+   "far": 90,
+   "note": "beast_chistilshchik_note"
   },
   "kochegar": {
-   "name": "Брудер",
+   "name": "beast_kochegar",
    "mode": "hunt",
    "speed": 6.6,
    "heat": 1.35,
    "reach": 52,
    "dmg": 70,
    "far": 120,
-   "above": 18
+   "above": 18,
+   "note": "beast_kochegar_note"
   },
   "skrebun": {
-   "name": "Скребун",
+   "name": "beast_skrebun",
    "mode": "walk",
    "speed": 1.1,
    "reach": 3,
    "dmg": 4,
-   "far": 40
+   "far": 40,
+   "note": "beast_skrebun_note"
   },
   "hvat": {
-   "name": "Хват",
+   "name": "beast_hvat",
    "mode": "drift",
    "speed": 3.4,
-   "far": 45
+   "far": 45,
+   "note": "beast_hvat_note"
   },
   "plasch": {
-   "name": "Плащ",
+   "name": "beast_plasch",
    "mode": "drift",
    "speed": 3,
-   "far": 160
+   "far": 160,
+   "note": "beast_plasch_note"
   },
   "grebnevik": {
-   "name": "Гребневик",
+   "name": "beast_grebnevik",
    "mode": "drift",
    "speed": 0.8,
-   "far": 25
+   "far": 25,
+   "note": "beast_grebnevik_note"
   },
   "kupol": {
-   "name": "Купол",
+   "name": "beast_kupol",
    "mode": "drift",
    "speed": 0.7,
    "far": 30,
-   "up": 1
+   "up": 1,
+   "note": "beast_kupol_note"
   },
   "fonariki": {
-   "name": "Фонарики",
+   "name": "beast_fonariki",
    "mode": "drift",
    "speed": 0.5,
    "far": 20,
-   "up": 1
+   "up": 1,
+   "note": "beast_fonariki_note"
   },
   "iney": {
-   "name": "Иней",
+   "name": "beast_iney",
    "mode": "drift",
    "speed": 0.8,
-   "far": 50
+   "far": 50,
+   "note": "beast_iney_note"
   },
   "pancirnik": {
-   "name": "Панцирник",
+   "name": "beast_pancirnik",
    "mode": "walk",
    "speed": 0.7,
-   "far": 25
+   "far": 25,
+   "note": "beast_pancirnik_note"
   },
   "ulitka": {
-   "name": "Железная улитка",
+   "name": "beast_ulitka",
    "mode": "walk",
    "speed": 0.15,
-   "far": 8
+   "far": 8,
+   "note": "beast_ulitka_note"
   },
   "rachki": {
-   "name": "Рачки",
+   "name": "beast_rachki",
    "mode": "school",
    "speed": 1.4,
-   "far": 40
+   "far": 40,
+   "note": "beast_rachki_note"
   }
  },
  "life": [
@@ -1148,10 +1627,10 @@
   {
    "id": "kochegar",
    "count": 1,
-   "x": 2268,
-   "z": 576,
-   "spread": 30,
-   "height": 70
+   "x": 2390,
+   "z": 600,
+   "spread": 8,
+   "height": 30
   },
   {
    "id": "petlya",
@@ -1170,139 +1649,250 @@
    "height": 30
   }
  ],
+ "upgrades": [
+  {
+   "id": "decoy",
+   "kind": "eng",
+   "needs": 1,
+   "name": "up_decoy",
+   "text": "up_decoy_text"
+  },
+  {
+   "id": "cooling",
+   "kind": "eng",
+   "needs": 3,
+   "name": "up_cooling",
+   "text": "up_cooling_text"
+  },
+  {
+   "id": "battery",
+   "kind": "eng",
+   "needs": 5,
+   "name": "up_battery",
+   "text": "up_battery_text"
+  },
+  {
+   "id": "hydrophone",
+   "kind": "bio",
+   "needs": 2,
+   "name": "up_hydrophone",
+   "text": "up_hydrophone_text"
+  },
+  {
+   "id": "blindspots",
+   "kind": "bio",
+   "needs": 5,
+   "name": "up_blindspots",
+   "text": "up_blindspots_text"
+  },
+  {
+   "id": "pockets",
+   "kind": "ark",
+   "needs": 1,
+   "name": "up_pockets",
+   "text": "up_pockets_text"
+  },
+  {
+   "id": "route",
+   "kind": "ark",
+   "needs": 2,
+   "name": "up_route",
+   "text": "up_route_text"
+  }
+ ],
  "intro": [
   {
-   "who": "к",
-   "text": "О, с добрым утром. Мы на дне. Поздравляю всех, кто в это верил."
+   "who": "cole",
+   "text": "intro_1"
   },
   {
-   "who": "м",
-   "text": "Шахту над нами уже затянуло. Назад дороги нет."
+   "who": "brooks",
+   "text": "intro_2"
   },
   {
-   "who": "к",
-   "text": "Окон у нас нет, зато есть камеры. По одной в каждом отсеке. Зайди в любую, она загорится."
+   "who": "cole",
+   "text": "intro_3"
   },
   {
-   "who": "м",
-   "text": "Реактор на первой ступени. Рычаг в машинном. Больше тепла, больше гостей."
+   "who": "brooks",
+   "text": "intro_4"
   }
  ],
  "jokes": [
   {
-   "who": "к",
-   "text": "Знаешь, почему я капитан? Китель нашёл. Он по размеру."
+   "who": "cole",
+   "text": "joke_1"
   },
   {
-   "who": "к",
-   "text": "Если услышишь стук снаружи, не открывай. Хотя открывать и нечего."
+   "who": "cole",
+   "text": "joke_2"
   },
   {
-   "who": "к",
-   "text": "Тринадцатая лодка. Хорошо, что я не суеверный. Тьфу-тьфу."
+   "who": "cole",
+   "text": "joke_3"
   },
   {
-   "who": "к",
-   "text": "Ты всё молчишь. Идеальный экипаж."
+   "who": "cole",
+   "text": "joke_4"
   },
   {
-   "who": "к",
-   "text": "Яйцо? Какое яйцо? А, это. Это просто… питомец."
+   "who": "cole",
+   "text": "joke_5"
+  },
+  {
+   "who": "cole",
+   "text": "joke_6"
+  },
+  {
+   "who": "cole",
+   "text": "joke_7"
   }
  ],
  "grumble": [
   {
-   "who": "м",
-   "text": "Не трогай ничего. А, это ты. Тем более не трогай."
+   "who": "brooks",
+   "text": "grumble_1"
   },
   {
-   "who": "м",
-   "text": "Видишь ящик за реактором? Его нет ни в одной схеме."
+   "who": "brooks",
+   "text": "grumble_2"
   },
   {
-   "who": "м",
-   "text": "Заглушишь реактор, и нас никто не увидит. Но батарея сядет, и мы замёрзнем. Выбирай."
+   "who": "brooks",
+   "text": "grumble_3"
   },
   {
-   "who": "м",
-   "text": "Гудит. Слышишь? Не гудит? Вот и мне не нравится, что не гудит."
+   "who": "brooks",
+   "text": "grumble_4"
   },
   {
-   "who": "м",
-   "text": "Рычаг справа. Три ступени. На третьей нас чует всё живое."
+   "who": "brooks",
+   "text": "grumble_5"
+  },
+  {
+   "who": "brooks",
+   "text": "grumble_6"
+  },
+  {
+   "who": "brooks",
+   "text": "grumble_7"
   }
  ],
  "say": {
   "petlya": {
-   "who": "м",
-   "text": "Присосались! Бей током, клавиша Q!"
+   "who": "brooks",
+   "text": "say_petlya"
   },
   "bite": {
-   "who": "м",
-   "text": "Корпус! Держите корпус!"
+   "who": "brooks",
+   "text": "say_bite"
   },
   "bite2": {
-   "who": "к",
-   "text": "Это было больно. Мне, лодке, всем."
+   "who": "cole",
+   "text": "say_bite2"
   },
   "sachok": {
-   "who": "к",
-   "text": "Нас поймали! Ток, быстро, Q!"
+   "who": "cole",
+   "text": "say_sachok"
   },
   "cold": {
-   "who": "м",
-   "text": "Батарея садится. Подними реактор, рычаг у меня."
+   "who": "brooks",
+   "text": "say_cold"
   },
   "dark": {
-   "who": "к",
-   "text": "Темно. Темно, холодно, зато честно."
+   "who": "cole",
+   "text": "say_dark"
   },
   "hunt": {
-   "who": "к",
-   "text": "За нами кто-то идёт. Глуши тепло или жми."
+   "who": "cole",
+   "text": "say_hunt"
   },
   "brood": {
-   "who": "м",
-   "text": "Это он. Глуши реактор. Глуши немедленно!"
+   "who": "brooks",
+   "text": "say_brood"
   },
   "stone": {
-   "who": "м",
-   "text": "Аккуратнее! Это скала, а не подушка!"
+   "who": "brooks",
+   "text": "say_stone"
   },
   "photo": {
-   "who": "к",
-   "text": "Хороший кадр. Повесим на холодильник. Когда будет холодильник."
+   "who": "cole",
+   "text": "say_photo"
+  },
+  "decoy": {
+   "who": "brooks",
+   "text": "say_decoy"
+  },
+  "decoy_none": {
+   "who": "brooks",
+   "text": "say_decoy_none"
+  },
+  "decoy_first": {
+   "who": "brooks",
+   "text": "say_decoy_first"
+  },
+  "arm": {
+   "who": "brooks",
+   "text": "say_arm"
+  },
+  "seal": {
+   "who": "brooks",
+   "text": "say_seal"
+  },
+  "box": {
+   "who": "cole",
+   "text": "say_box"
+  },
+  "upgrade": {
+   "who": "brooks",
+   "text": "say_upgrade"
+  },
+  "leak": {
+   "who": "brooks",
+   "text": "say_leak"
+  },
+  "patched": {
+   "who": "brooks",
+   "text": "say_patched"
+  },
+  "cooling": {
+   "who": "brooks",
+   "text": "say_cooling"
+  },
+  "crush": {
+   "who": "brooks",
+   "text": "say_crush"
   }
  },
  "who": {
-  "к": {
-   "name": "Капитан",
+  "cole": {
+   "name": "who_cole",
    "color": "#e7c46a"
   },
-  "м": {
-   "name": "Савва",
+  "brooks": {
+   "name": "who_brooks",
    "color": "#e08a4a"
   },
-  "з": {
-   "name": "Запись",
+  "vance": {
+   "name": "who_vance",
+   "color": "#c9a2ff"
+  },
+  "log": {
+   "name": "who_log",
    "color": "#7fd6cf"
   }
  },
  "endings": {
-  "nest": [
-   "Кладка взорвана",
-   "Вулкан греет дальше. Пояс жизни цел, карманы цели. В «Тёплой щели» горит первая лампа. Брудеров осталось много, и теперь люди выходят на охоту сами. По одному, по списку, пока список не кончится.",
-   "Капитан повесил китель в школе. Савва ворчит, что вешалка кривая. Ты молчишь."
-  ],
-  "vent": [
-   "Вулкан взорван",
-   "Приказ выполнен. Брудеров больше нет. Через год гаснут последние гейзеры, и пояс жизни затягивает льдом. Кораллы стоят белые и пустые.",
-   "На Марс ушло одно слово: «Чисто». Капитан больше не шутит. Ты молчишь."
+  "signal": [
+   "end_signal_0",
+   "end_signal_1",
+   "end_signal_2",
+   "end_signal_3"
   ],
   "dead": [
-   "Лодка 13 не отвечает",
-   "Наверху запишут аварию. Потом построят четырнадцатую.",
-   "Можно вернуться в последний тихий карман."
+   "end_dead_0",
+   "end_dead_1",
+   "end_dead_2"
   ]
  }
 }

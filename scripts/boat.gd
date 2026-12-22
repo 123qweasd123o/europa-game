@@ -8,6 +8,7 @@ signal damaged(amount: float, kind: String)
 signal shocked
 signal pulsed ## игрок послал импульс эха
 signal sunk
+signal lured(done: bool) ## приманка пошла или их больше нет
 
 const SPEED: Array[float] = [5.2, 6.8, 8.4, 10.0] ## м/с для ступеней реактора 0..3
 const HEAT: Array[float] = [6.0, 62.0, 105.0, 175.0] ## на сколько метров чувствуют тепло
@@ -15,12 +16,15 @@ const CHARGE: Array[float] = [-0.3, 0.15, 0.55, 1.1] ## заряд батаре�
 const SHOCK_COST := 18.0
 const PULSE_COST := 3.0
 const BOOST := 1.6 ## во сколько раз быстрее на рывке
+const DRIFT_SPEED := 4.2 ## рубка без реактора, на аварийной батарее
+const DOCK_SPEED := 3.5
+const LURES := 3 ## сколько приманок помещается в трубу
 const BOOST_COST := 2.5 ## % батареи в секунду
 ## Куда смотрит каждая из трёх камер: место на корпусе, поворот и наклон в градусах.
 const EYES: Array[Dictionary] = [
-	{ name = "Нос", at = Vector3(0, 1.2, -9), turn = 0.0, tilt = -4.0 },
-	{ name = "Брюхо", at = Vector3(0, -2.8, -1), turn = 0.0, tilt = -24.0 },
-	{ name = "Корма", at = Vector3(0, 1.6, 9), turn = 180.0, tilt = -4.0 },
+	{ name = "ui_eye_bow", at = Vector3(0, 1.2, -9), turn = 0.0, tilt = -4.0 },
+	{ name = "ui_eye_belly", at = Vector3(0, -2.8, -1), turn = 0.0, tilt = -24.0 },
+	{ name = "ui_eye_stern", at = Vector3(0, 1.6, 9), turn = 180.0, tilt = -4.0 },
 ]
 
 var reactor := 1
@@ -38,6 +42,12 @@ var loud := 0.0 ## сколько секунд лодку ещё слышно п
 var trauma := 0.0 ## тряска, 0..1
 var look := Vector2.ZERO ## куда игрок повернул камеру, в радианах
 var eye := 0
+var adrift := false ## осталась одна рубка: ни реактора, ни двух других модулей
+var lures := 0
+var cooling := false ## улучшения из архива
+var big_battery := false
+var dock := Vector3.INF ## куда лодка встаёт для работы манипулятором
+var dock_at := Vector3.INF ## на что при этом смотрит
 
 var _turn := 0.0
 var _flicker := 0.0
@@ -60,14 +70,21 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not piloted:
 		return
+	for i in EYES.size():
+		if event.is_action_pressed("answer_%d" % (i + 1)) and dock == Vector3.INF:
+			look_from(i)
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_look_by(Settings.aim(event.relative))
 	elif event.is_action_pressed("lamp") and battery > 0.0:
 		lamp.visible = not lamp.visible
 	elif event.is_action_pressed("shock"):
 		shock()
+	elif dock != Vector3.INF:
+		return
 	elif event.is_action_pressed("pulse"):
 		pulse()
+	elif event.is_action_pressed("lure"):
+		drop_lure()
 	elif event.is_action_pressed("cruise"):
 		cruise = not cruise
 
@@ -96,11 +113,16 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	heat = move_toward(heat, reactor, delta * 0.25)
+	heat = move_toward(heat, reactor, delta * (0.5 if cooling and heat > reactor else 0.25))
 	loud = maxf(loud - delta, 0.0)
 	_touching = maxf(_touching - delta, 0.0)
-	battery = clampf(battery + (CHARGE[reactor] - (0.1 if lamp.visible else 0.0)) * delta, 0.0, 100.0)
-	if hull > 0.0 and leaks == 0:
+	var charge := CHARGE[reactor]
+	if adrift:
+		charge = -0.05 - 0.02 * velocity.length() / DRIFT_SPEED
+	if lamp.visible:
+		charge -= 0.1
+	spend(-charge * delta)
+	if hull > 0.0 and leaks == 0 and not adrift:
 		hull = minf(hull + 0.1 * delta, 100.0) # механик понемногу латает
 	if battery == 0.0:
 		lamp.visible = false
@@ -108,21 +130,21 @@ func _physics_process(delta: float) -> void:
 	var rise := 0.0
 	var want_turn := 0.0
 	boosting = false
-	if piloted:
+	if piloted and dock == Vector3.INF:
 		ahead = Input.get_axis("back", "forward")
 		if ahead < -0.1:
 			cruise = false
 		rise = Input.get_axis("down", "up")
 		want_turn = Input.get_axis("right", "left")
-		boosting = Input.is_action_pressed("boost") and battery > 0.0 and absf(ahead) > 0.1
+		boosting = Input.is_action_pressed("boost") and battery > 0.0 and absf(ahead) > 0.1 and not adrift
 	if cruise:
 		ahead = maxf(ahead, 1.0)
-	var top := SPEED[reactor]
+	var top := DRIFT_SPEED if adrift else SPEED[reactor]
 	if battery == 0.0:
 		top = 1.5
 	if boosting:
 		top *= BOOST
-		battery = maxf(battery - BOOST_COST * delta, 0.0)
+		spend(BOOST_COST * delta)
 	if netted:
 		top *= 0.08
 	# Не даём лодке самой зарыться в дно или лёд: у края её мягко отжимает.
@@ -132,6 +154,10 @@ func _physics_process(delta: float) -> void:
 	var ease_off := maxf(0.0, 1.0 - gap_below / 5.0) - maxf(0.0, 1.0 - gap_above / 5.0)
 	var push := -basis.z * (ahead * top * (1.0 if ahead > 0.0 else 0.6))
 	push.y = (rise * 5.0 * (0.15 if netted else 1.0)) + ease_off * 3.0
+	if dock != Vector3.INF:
+		push = ((dock - position) * 0.8).limit_length(DOCK_SPEED)
+		var way := to_local(Vector3(dock_at.x, position.y, dock_at.z))
+		want_turn = clampf(-atan2(way.x, -way.z) * 2.0, -1.0, 1.0)
 	velocity = velocity.lerp(push, 1.0 - exp(-delta * (1.3 if push.length() > 0.1 else 0.9)))
 	_turn = lerpf(_turn, want_turn * (0.15 if netted else 1.0), 1.0 - exp(-delta * 4.0))
 	rotate_y(_turn * 0.75 * delta)
@@ -145,9 +171,60 @@ func _physics_process(delta: float) -> void:
 			hurt(blow * 1.2, "stone")
 			velocity += normal * 2.0
 		_touching = 2.0
-	position.x = clampf(position.x, 10.0, Map.data.width - 10.0)
+	_keep_inside()
+
+
+func _keep_inside() -> void:
+	var east := Map.END - 14.0 if adrift else Map.GATE.x - 14.0
+	position.x = clampf(position.x, 10.0, east)
 	position.z = clampf(position.z, 10.0, Map.data.depth - 10.0)
-	position.y = maxf(minf(position.y, Map.ice_at(position.x, position.z) - 2.0), Map.floor_at(position.x, position.z) + 1.5)
+	if position.x > Map.LAKE.x - 66.0:
+		var out := Vector2(position.x, position.z) - Map.LAKE
+		out = out.limit_length(66.0)
+		position.x = Map.LAKE.x + minf(out.x, 24.0) # дальше берег
+		position.z = Map.LAKE.y + out.y
+	elif position.x > Map.GATE.x:
+		var middle := Map.lane(position.x)
+		position.z = clampf(position.z, middle - 13.0, middle + 13.0)
+	var top := Map.ice_at(position.x, position.z) - 2.0
+	if position.x > Map.LAKE.x - 76.0:
+		top = Map.SURFACE
+	position.y = maxf(minf(position.y, top), Map.floor_at(position.x, position.z) + 1.5)
+
+
+func surfaced() -> bool:
+	return position.x > Map.LAKE.x - 76.0 and position.y > Map.SURFACE - 0.6
+
+
+## Тратит заряд. Усиленной батареи хватает вдвое дольше.
+func spend(amount: float) -> void:
+	if amount > 0.0 and big_battery:
+		amount /= 2.0
+	battery = clampf(battery - amount, 0.0, 100.0)
+
+
+## Горячий буй вбок от лодки: хищники идут на него вместо нас.
+func drop_lure() -> void:
+	if adrift:
+		return
+	if lures <= 0:
+		lured.emit(false)
+		return
+	lures -= 1
+	var lure := Lure.new()
+	get_parent().add_child(lure)
+	lure.launch(global_position - basis.y * 3.0, basis.x * 9.0 - basis.z * 5.0 + velocity)
+	lured.emit(true)
+
+
+## Остаётся одна рубка: прячем чужие модули и живём на батарее.
+func lose_modules() -> void:
+	adrift = true
+	reactor = 0
+	heat = 0.0
+	cruise = false
+	netted = false
+	lamp.visible = false
 
 
 ## Переключает наружную камеру вместе с фарой: 0 нос, 1 брюхо, 2 корма.
@@ -170,7 +247,7 @@ func picture() -> Texture2D:
 func shock() -> void:
 	if battery < SHOCK_COST:
 		return
-	battery -= SHOCK_COST
+	spend(SHOCK_COST)
 	netted = false
 	arc.light_energy = 40.0
 	%Burst.restart()
@@ -185,7 +262,7 @@ func shock() -> void:
 func pulse() -> void:
 	if battery < PULSE_COST:
 		return
-	battery -= PULSE_COST
+	spend(PULSE_COST)
 	loud = 5.0
 	pulsed.emit()
 
@@ -206,3 +283,8 @@ func hurt(amount: float, kind: String) -> void:
 func _look_by(angle: Vector2) -> void:
 	look.x = clampf(look.x - angle.x, -1.3, 1.3)
 	look.y = clampf(look.y - angle.y, -0.9, 0.9)
+
+
+## Модели снаружи: рубка (true) или два модуля, которые мы теряем (false).
+func modules(cabin: bool) -> Node3D:
+	return $Lodka if not cabin else null

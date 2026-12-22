@@ -8,6 +8,7 @@ const SIGHT := 170.0
 @export var boat: Boat
 @export var ice: Material
 @export var smoke: Material
+@export var water: Material ## гладь озера в Кармане
 
 var pockets: Array[Dictionary] = []
 var _growth := {} # клетка карты -> узел с кораллами
@@ -17,17 +18,18 @@ var _sizes := {} # модель -> габариты
 func _ready() -> void:
 	for wreck: Dictionary in Map.data.wrecks:
 		_place_wreck(wreck)
+		if wreck.has("box"):
+			var box := BlackBox.new()
+			box.setup(wreck)
+			box.add_to_group("boxes")
+			add_child(box)
 	_place_wreck(Map.data.probe)
 	for pocket: Dictionary in Map.data.pockets:
 		var cave := _model("karman")
 		cave.position = Map.on_floor(pocket, 12.0)
 		add_child(cave)
-		var glow := OmniLight3D.new() # тёплый огонёк, чтобы карман было видно издалека
-		glow.light_color = Color(1.0, 0.72, 0.4)
-		glow.light_energy = 3.0
-		glow.omni_range = 28.0
-		cave.add_child(glow)
-		pockets.append({ id = pocket.id, name = pocket.name, position = cave.position })
+		_glow(cave, Vector3.ZERO, Color(1.0, 0.72, 0.4), 3.0, 28.0) # чтобы карман было видно издалека
+		pockets.append({ id = pocket.id, name = pocket.name, position = cave.position, hidden = pocket.get("hidden", false) })
 	var nest := _model("kladka")
 	nest.position = Map.on_floor(Map.data.nest, 3.0)
 	add_child(nest)
@@ -36,6 +38,7 @@ func _ready() -> void:
 	vent.position = Map.on_floor(Map.data.vent, 4.0)
 	add_child(vent)
 	_smoke(self, vent.position + Vector3.UP * 30.0, 60.0)
+	_dress_lake()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 13
 	for group: Dictionary in Map.data.life:
@@ -138,6 +141,50 @@ func _smoke(parent: Node3D, point: Vector3, height: float) -> void:
 		parent.add_child(plume)
 
 
+func _glow(parent: Node3D, at: Vector3, colour: Color, energy: float, reach: float) -> OmniLight3D:
+	var light := OmniLight3D.new()
+	light.light_color = colour
+	light.light_energy = energy
+	light.omni_range = reach
+	light.position = at
+	parent.add_child(light)
+	return light
+
+
+## Рубикон и Карман: гладь озера, тёплый источник, живность на берегу и метангидрат на дне.
+func _dress_lake() -> void:
+	var middle := Vector3(Map.LAKE.x, Map.SURFACE, Map.LAKE.y)
+	var sheet := PlaneMesh.new()
+	sheet.size = Vector2(190, 190)
+	sheet.subdivide_width = 60
+	sheet.subdivide_depth = 60
+	var top := MeshInstance3D.new()
+	top.mesh = sheet
+	top.material_override = water
+	top.position = middle
+	add_child(top)
+	_glow(self, middle + Vector3(48, 14, -8), Color(1.0, 0.72, 0.42), 14.0, 110.0)
+	_glow(self, middle + Vector3(10, 34, 30), Color(0.45, 0.85, 1.0), 6.0, 90.0)
+	for id: String in ["rubicon", "lake_dome"]:
+		if ResourceLoader.exists("res://models/%s.glb" % id):
+			var dressing := _model(id)
+			dressing.position = Vector3(Map.GATE.x, Map.floor_at(Map.GATE.x, Map.GATE.y), Map.GATE.y) if id == "rubicon" else middle
+			add_child(dressing)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20
+	for i in 46: # берег зарос тем, что у нас только в глубине
+		var spot := Vector2(rng.randf_range(34, 74), rng.randf_range(-62, 62))
+		if spot.length() < 78.0:
+			_plant(self, ["veer", "blyudce", "puzyrnik", "bambuk", "trubochnik", "pero"].pick_random(),
+				Map.on_floor({ x = middle.x + spot.x, z = middle.z + spot.y }), rng.randf() * TAU, rng.randf_range(0.6, 1.2))
+	for i in 26: # светлячки в проходе, чтобы было видно, куда ползти
+		var x := Map.GATE.x + 14.0 + i * 11.0
+		var side := 9.0 if i % 2 else -9.0
+		_plant(self, "organ" if i % 3 else "zvonar", Map.on_floor({ x = x, z = Map.lane(x) + side }), rng.randf() * TAU, 0.8)
+		if i % 3 == 0:
+			_glow(self, Map.on_floor({ x = x, z = Map.lane(x) + side }, 2.5), Color(0.2, 0.9, 0.8), 1.6, 15.0)
+
+
 func _plant(patch: Node3D, id: String, point: Vector3, turn: float, grow: float) -> void:
 	var path: String = id if ResourceLoader.exists("res://models/%s.glb" % id) else "k_" + id
 	var model := _model(path)
@@ -178,6 +225,8 @@ func _taken(x: float, z: float) -> bool:
 	for pocket in pockets:
 		if here.distance_to(Vector2(pocket.position.x, pocket.position.z)) < 34.0:
 			return true
+	if x > Map.GATE.x - 80.0 and absf(z - Map.GATE.y) < 45.0:
+		return true # вход в Рубикон
 	return here.distance_to(Vector2(Map.data.nest.x, Map.data.nest.z)) < 30.0
 
 
@@ -189,12 +238,19 @@ func _place_wreck(wreck: Dictionary) -> void:
 	var box := Map.bounds(model)
 	var size: float = wreck.length / box.size.x
 	model.scale = Vector3.ONE * size
-	model.rotation = Vector3(0.06, hash(wreck.name) % 628 / 100.0, 0.1)
+	model.rotation = Vector3(0.06, wreck.get("turn", 0.0), 0.1)
 	model.position = Map.on_floor(wreck, -(box.position.y + box.size.y * 0.12) * size)
 	add_child(model)
 	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D"):
 		if mesh.name.contains("hull") or mesh.name.contains("rust"):
 			mesh.create_trimesh_collision()
+
+
+## Чёрный ящик уже на борту: убираем его из моря.
+func take_box(id: String) -> void:
+	for box: BlackBox in get_tree().get_nodes_in_group("boxes"):
+		if box.id == id:
+			box.queue_free()
 
 
 func _model(id: String) -> Node3D:

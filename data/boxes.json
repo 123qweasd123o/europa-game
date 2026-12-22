@@ -1,0 +1,357 @@
+{
+ "boxes": [
+  {
+   "n": 19,
+   "wreck": "boat19",
+   "lines": [
+    {
+     "who": "vance",
+     "text": "box_19_1"
+    },
+    {
+     "who": "vance",
+     "text": "box_19_2"
+    },
+    {
+     "who": "vance",
+     "text": "box_19_3"
+    }
+   ]
+  },
+  {
+   "n": 18,
+   "wreck": "boat18",
+   "lines": [
+    {
+     "who": "log",
+     "text": "box_18_1"
+    },
+    {
+     "who": "log",
+     "text": "box_18_2"
+    }
+   ]
+  },
+  {
+   "n": 17,
+   "wreck": "boat17",
+   "lines": [
+    {
+     "who": "log",
+     "text": "box_17_1"
+    },
+    {
+     "who": "log",
+     "text": "box_17_2"
+    }
+   ]
+  },
+  {
+   "n": 16,
+   "wreck": "boat16",
+   "lines": [
+    {
+     "who": "log",
+     "text": "box_16_1"
+    },
+    {
+     "who": "log",
+     "text": "box_16_2"
+    }
+   ]
+  },
+  {
+   "n": 15,
+   "wreck": "boat15",
+   "lines": [
+    {
+     "who": "log",
+     "text": "box_15_1"
+    },
+    {
+     "who": "log",
+     "text": "box_15_2"
+    }
+   ]
+  },
+  {
+   "n": 14,
+   "wreck": "boat14",
+   "lines": [
+    {
+     "who": "log",
+     "text": "box_14_1"
+    },
+    {
+     "who": "log",
+     "text": "box_14_2"
+    }
+   ]
+  },
+  {
+   "n": 13,
+   "wreck": "ship13",
+   "lines": [
+    {
+     "who": "log",
+     "text": "box_13_1"
+    },
+    {
+     "who": "log",
+     "text": "box_13_2"
+    }
+   ]
+  },
+  {
+   "n": 12,
+   "wreck": "ship12",
+   "lines": [
+    {
+     "who": "log",
+     "text": "box_12_1"
+    }
+   ]
+  },
+  {
+   "n": 11,
+   "wreck": "ship11",
+   "lines": [
+    {
+     "who": "log",
+     "text": "box_11_1"
+    },
+    {
+     "who": "log",
+     "text": "box_11_2"
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "wreck": "ship10",
+   "lines": [
+    {
+     "who": "log",
+     "text": "box_10_1"
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "wreck": "ship9",
+   "lines": [
+    {
+     "who": "log",
+     "text": "box_09_1"
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "wreck": "ship8",
+   "lines": [
+    {
+     "who": "log",
+     "text": "box_08_1"
+    },
+    {
+     "who": "log",
+     "text": "box_08_2"
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "wreck": "ship7",
+   "lines": [
+    {
+     "who": "log",
+     "text": "box_07_1"
+    },
+    {
+     "who": "log",
+     "text": "box_07_2"
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "wreck": "ship6",
+   "lines": [
+    {
+     "who": "log",
+     "text": "box_06_1"
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "wreck": "ship5",
+   "lines": [
+    {
+     "who": "log",
+     "text": "box_05_1"
+    },
+    {
+     "who": "log",
+     "text": "box_05_2"
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "wreck": "station4",
+   "lines": [
+    {
+     "who": "log",
+     "text": "box_04_1"
+    },
+    {
+     "who": "log",
+     "text": "box_04_2"
+    },
+    {
+     "who": "log",
+     "text": "box_04_3"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "wreck": "ark3",
+   "lines": [
+    {
+     "who": "log",
+     "text": "box_03_1"
+    },
+    {
+     "who": "log",
+     "text": "box_03_2"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "wreck": "ark2",
+   "lines": [
+    {
+     "who": "log",
+     "text": "box_02_1"
+    },
+    {
+     "who": "log",
+     "text": "box_02_2"
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "wreck": "ark1",
+   "lines": [
+    {
+     "who": "log",
+     "text": "box_01_1"
+    },
+    {
+     "who": "log",
+     "text": "box_01_2"
+    },
+    {
+     "who": "log",
+     "text": "box_01_3"
+    },
+    {
+     "who": "log",
+     "text": "box_01_4"
+    }
+   ]
+  }
+ ],
+ "tapes": [
+  {
+   "pocket": "a",
+   "lines": [
+    {
+     "who": "vance",
+     "text": "tape_a_1"
+    }
+   ]
+  },
+  {
+   "pocket": "b",
+   "lines": [
+    {
+     "who": "vance",
+     "text": "tape_b_1"
+    }
+   ]
+  },
+  {
+   "pocket": "v",
+   "lines": [
+    {
+     "who": "vance",
+     "text": "tape_v_1"
+    }
+   ]
+  },
+  {
+   "pocket": "g",
+   "lines": [
+    {
+     "who": "vance",
+     "text": "tape_g_1"
+    },
+    {
+     "who": "vance",
+     "text": "tape_g_2"
+    }
+   ]
+  },
+  {
+   "pocket": "d",
+   "lines": [
+    {
+     "who": "vance",
+     "text": "tape_d_1"
+    }
+   ]
+  },
+  {
+   "pocket": "zh",
+   "lines": [
+    {
+     "who": "vance",
+     "text": "tape_zh_1"
+    }
+   ]
+  },
+  {
+   "pocket": "z",
+   "lines": [
+    {
+     "who": "vance",
+     "text": "tape_z_1"
+    }
+   ]
+  },
+  {
+   "pocket": "e",
+   "lines": [
+    {
+     "who": "vance",
+     "text": "tape_e_1"
+    }
+   ]
+  },
+  {
+   "pocket": "i",
+   "lines": [
+    {
+     "who": "vance",
+     "text": "tape_i_1"
+    }
+   ]
+  }
+ ]
+}

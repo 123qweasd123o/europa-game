@@ -8,6 +8,12 @@ const COARSE := 60.0 ## шаг грубой сетки, по которой сч
 ## Сколько метров воды между дном и льдом в каждой зоне, от Полюса до Сердца.
 const WATER: Array[float] = [34.0, 42.0, 60.0, 46.0, 48.0, 120.0]
 
+## Рубикон и озеро дорисованы кодом к востоку от карты высот.
+const GATE := Vector2(2400, 600) ## вход в Рубикон
+const LAKE := Vector2(2790, 600) ## середина озера в Кармане
+const END := 2880.0 ## восточный край мира
+const SURFACE := 84.0 ## высота воды в озере
+
 var data: Dictionary
 var _ice: PackedFloat32Array
 var _columns: int
@@ -30,6 +36,13 @@ func _enter_tree() -> void:
 
 ## Высота дна в метрах в точке мира.
 func floor_at(x: float, z: float) -> float:
+	var passed := smoothstep(GATE.x - 70.0, GATE.x, x)
+	if passed == 0.0:
+		return _sea_floor(x, z)
+	return lerpf(_sea_floor(x, z), _passage_floor(x, z), passed)
+
+
+func _sea_floor(x: float, z: float) -> float:
 	var u := clampf(x / data.width, 0.0, 1.0) * (_w - 1)
 	var v := clampf(z / data.depth, 0.0, 1.0) * (_h - 1)
 	var i := mini(int(u), _w - 2)
@@ -41,13 +54,41 @@ func floor_at(x: float, z: float) -> float:
 
 ## Высота льда над головой. Лёд идёт над дном и опускается вместе с ним.
 func ice_at(x: float, z: float) -> float:
+	var passed := smoothstep(GATE.x - 70.0, GATE.x, x)
+	if passed == 0.0:
+		return _sea_ice(x, z)
+	return lerpf(_sea_ice(x, z), _passage_roof(x, z), passed)
+
+
+## Середина Рубикона: проход петляет между скалами.
+func lane(x: float) -> float:
+	return GATE.y + sin((x - GATE.x) / 55.0) * 26.0 * smoothstep(GATE.x, GATE.x + 40.0, x) * (1.0 - smoothstep(LAKE.x - 130.0, LAKE.x - 90.0, x))
+
+
+func _passage_floor(x: float, z: float) -> float:
+	var out := Vector2(x, z).distance_to(LAKE)
+	var wall := smoothstep(72.0, 90.0, out)
+	if x < LAKE.x - 20.0:
+		wall = minf(wall, smoothstep(11.0, 24.0, absf(z - lane(x))))
+	var bottom := lerpf(44.0, 58.0, smoothstep(55.0, 88.0, out)) + _rough.get_noise_2d(x * 2.0, z * 2.0) * 4.0
+	bottom = lerpf(bottom, SURFACE + 3.0, smoothstep(LAKE.x + 22.0, LAKE.x + 56.0, x)) # берег
+	return lerpf(bottom, 140.0, wall)
+
+
+func _passage_roof(x: float, z: float) -> float:
+	var out := Vector2(x, z).distance_to(LAKE) / 90.0
+	var dome := SURFACE + 55.0 * sqrt(maxf(1.0 - out * out, 0.0))
+	return lerpf(77.0, dome, 1.0 - smoothstep(0.84, 0.97, out)) + _rough.get_noise_2d(x * 2.0, z * 2.0) * 3.0
+
+
+func _sea_ice(x: float, z: float) -> float:
 	var u := clampf(x / COARSE, 0.0, _columns - 1.001)
 	var v := clampf(z / COARSE, 0.0, _rows - 1.001)
 	var i := int(u)
 	var j := int(v)
 	var k := j * _columns + i
 	var smooth := lerpf(lerpf(_ice[k], _ice[k + 1], u - i), lerpf(_ice[k + _columns], _ice[k + _columns + 1], u - i), v - j)
-	return maxf(smooth + _rough.get_noise_2d(x, z) * 9.0, floor_at(x, z) + 22.0)
+	return maxf(smooth + _rough.get_noise_2d(x, z) * 9.0, _sea_floor(x, z) + 22.0)
 
 
 func on_floor(spot: Dictionary, above := 0.0) -> Vector3:
@@ -55,6 +96,10 @@ func on_floor(spot: Dictionary, above := 0.0) -> Vector3:
 
 
 func zone_at(x: float) -> Dictionary:
+	if x > LAKE.x - 90.0:
+		return { name = "ui_zone_lake", growth = [] }
+	if x > GATE.x:
+		return { name = "ui_zone_rubicon", growth = [] }
 	for zone: Dictionary in data.zones:
 		if x < zone.to:
 			return zone
@@ -71,7 +116,7 @@ func _freeze() -> void:
 			var top := 0.0
 			for a in 5:
 				for b in 5:
-					top += floor_at((i + a / 4.0 - 0.5) * COARSE, (j + b / 4.0 - 0.5) * COARSE)
+					top += _sea_floor((i + a / 4.0 - 0.5) * COARSE, (j + b / 4.0 - 0.5) * COARSE)
 			tops.append(top / 25.0)
 	for j in _rows:
 		for i in _columns:
@@ -85,9 +130,17 @@ func _freeze() -> void:
 ## Плавный переход высоты воды между зонами.
 func _water(x: float) -> float:
 	var depth := WATER[0]
-	for i in range(1, data.zones.size()):
+	for i in range(1, WATER.size()):
 		depth = lerpf(depth, WATER[i], smoothstep(-70.0, 70.0, x - data.zones[i - 1].to))
 	return depth
+
+
+## Место из world.json по его id: обломок, зонд или карман.
+func place(id: String) -> Dictionary:
+	for spot: Dictionary in data.wrecks + data.pockets + [data.probe]:
+		if spot.id == id:
+			return spot
+	return {}
 
 
 func _raw(i: int, j: int) -> float:

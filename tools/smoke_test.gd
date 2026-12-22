@@ -1,7 +1,8 @@
 extends SceneTree
-## Быстрая проверка, что игра проходится: ходит по лодке, садится за экран,
-## доплывает до лодки 12, чинит пробоину, говорит с Саввой, снимает животное,
-## проверяет ток, сохранение, гибель и оба финала. Стирает сохранение игры!
+## Быстрая проверка, что игра проходится. Стирает сохранение игры!
+## walk: ходит по лодке, садится за пульт, доплывает до лодки 19, достаёт ящик манипулятором,
+##       чинит пробоину, говорит с Бруксом, проверяет ток, приманку, снимок, гибель и сохранение.
+## story: проходит все задания подряд до сигнала на Марс, лодку переносит по местам сам.
 ## godot --headless --fixed-fps 60 -s res://tools/smoke_test.gd
 ## Можно запустить одну часть, добавив в конце:  -- walk  или  -- story
 
@@ -20,9 +21,8 @@ func _run() -> void:
 	if part.is_empty() or "walk" in part:
 		await _test_walk()
 	if part.is_empty() or "story" in part:
-		for ending: String in ["nest", "vent"]:
-			await _start()
-			await _play_through(ending)
+		await _start()
+		await _play_through()
 	print("ИТОГ: ", "всё работает" if failed == 0 else "не прошло проверок: %d" % failed)
 	quit(failed)
 
@@ -38,14 +38,15 @@ func _test_walk() -> void:
 	await _walk(Vector2(0.1, 0.2))
 	await _walk(Vector2(0, -6.1))
 	await _walk(Vector2(-0.4, -6.1))
-	_check("у камеры загорается экран", game.inside.booths[0].get_node("Screen").visible)
+	_check("у пульта горит экран", game.inside.pilot.get_node("Screen").visible)
 	await _tap("use")
-	_check("игрок сел за экран", boat.piloted and game.goal == 1)
+	_check("игрок сел за пульт", boat.piloted and game.goal == 1)
 
-	var lost: float = boat.hull
-	await _drive(map.data.wrecks[0], 20.0, 90.0)
-	_check("лодка сама доплыла до лодки 12", game.goal == 2)
-	print("    корпус %d%% -> %d%%, батарея %d%%" % [lost, boat.hull, boat.battery])
+	await _drive(map.place("boat19"), 20.0, 90.0)
+	_check("лодка сама доплыла до лодки 19", game.goal == 2)
+	await _drive(map.place("boat19").box, 9.0, 12.0, 26.0)
+	await _grab()
+	_check("манипулятор достал чёрный ящик", game.archive.found.has("boat19") and game.goal == 3)
 
 	game.inside.open_leak()
 	game._sit(false)
@@ -58,12 +59,8 @@ func _test_walk() -> void:
 
 	await _walk(Vector2(0.3, 6.9))
 	await _tap("use")
-	_check("Савва разговаривает", game.hud.talking())
-	for i in 40:
-		if not game.hud.talking():
-			break
-		await _tap("answer_1")
-		await _tap("use")
+	_check("Брукс разговаривает", game.hud.talking())
+	await _answer_all()
 	_check("разговор заканчивается", not game.hud.talking() and not game.player.frozen)
 	await _walk(Vector2(0, 5.0))
 	game._sit(true)
@@ -79,6 +76,12 @@ func _test_walk() -> void:
 	_check("петля чует тепло и присасывается", petlya.stuck)
 	await _tap("shock")
 	_check("ток сбрасывает петлю", not petlya.stuck)
+	boat.reactor = 1
+	boat.lures = 1
+	petlya._rest = 0.0
+	await _tap("lure")
+	await _wait(3.0)
+	_check("приманка уводит петлю", petlya._warmest_lure() != null and not petlya.hunting() and boat.lures == 0)
 	boat.position = petlya.position + Vector3(0, 1, 35)
 	await _wait(0.3)
 	boat.look_at(petlya.position)
@@ -99,25 +102,101 @@ func _test_walk() -> void:
 	_check("после гибели игра продолжается", game._over == "" and boat.hull > 90.0)
 
 
-## Переносит лодку по всем местам сюжета и закладывает заряд.
-func _play_through(ending: String) -> void:
+## Проходит все задания. Ящики берёт настоящим манипулятором, финал играет без пропусков.
+func _play_through() -> void:
 	game._sit(true)
-	for i in map.data.goals.size():
+	var boat: Node3D = game.boat
+	while map.data.goals[game.goal].kind != "rift":
+		var before: int = game.goal
+		var task: Dictionary = map.data.goals[before]
+		boat.reactor = 0
+		boat.heat = 0.0
+		boat.hull = 100.0
+		match task.kind:
+			"box":
+				var place: Dictionary = map.place(task.target)
+				var out := (Vector2(place.box.x, place.box.z) - Vector2(place.x, place.z)).normalized() * 17.0
+				boat.position = map.on_floor({ x = place.box.x + out.x, z = place.box.z + out.y }, 8.0)
+				await _wait(0.1)
+				await _grab()
+			"talk":
+				game._sit(false)
+				game._talk(game._talks.find(task.target).who)
+				await _answer_all()
+				game._sit(true)
+			_:
+				boat.position = map.on_floor(game._goal_spot(), 12.0 if task.kind == "pocket" else 20.0)
+		await _wait(0.3)
+		if game.goal == before:
+			break
+	_check("пройдены акты I-III, осталась расщелина", map.data.goals[game.goal].kind == "rift")
+	_check("данных хватило на приманку, гидрофон и карты", game.archive.installed.has("decoy")
+		and game.archive.count("bio") >= 2 and game.archive.installed.has("route"))
+	boat.position = map.on_floor(map.data.rift, 14.0)
+	await _wait(0.5)
+	_check("у расщелины просят разогнать реактор", game.finale.step == "lever")
+	game._sit(false)
+	await _walk(Vector2(0, 5.2))
+	await _tap("use")
+	_check("реактор пошёл вразнос", game.finale.step == "run")
+	await _walk(Vector2(0.1, 0.2))
+	await _walk(Vector2(0, -5.0))
+	for i in 90:
+		await _wait(1.0)
+		if game.hud.talking():
+			await _answer_all()
+		if game.finale.step == "drift":
+			break
+	_check("осталась одна рубка, Брудер ушёл", boat.adrift and get_nodes_in_group("beasts").all(func(b: Node3D) -> bool: return b.id != "kochegar"))
+	_check("после отстрела игра сохранена", FileAccess.file_exists("user://save.json"))
+	game._sit(true)
+	boat.lamp.visible = false
+	boat.look_from(0)
+	for i in 60 * 260:
+		if game._over or map.data.goals[game.goal].kind == "buoy":
+			break
+		var spot: Dictionary = game._goal_spot()
+		_steer(spot, 9.0 if boat.position.x < 2715 else 60.0)
+		await physics_frame
+	_release()
+	print("    батарея в озере %d%%, место %s" % [boat.battery, boat.position.round()])
+	_check("рубка всплыла в Кармане", map.data.goals[game.goal].kind == "buoy")
+	await _tap("grip")
+	for i in 70:
+		await _wait(1.0)
 		if game._over:
 			break
-		var task: Dictionary = map.data.goals[game.goal]
-		if task.kind == "nest":
-			game.boat.reactor = 0
-			game.boat.heat = 0.0
-			game.boat.position = map.on_floor(map.data[ending], 14.0)
-			await _wait(0.2)
-			await _tap("charge")
-			_check("заряд заложен: " + ending, game.charge == ending)
-		else:
-			var height := 12.0 if task.kind in ["pocket", "escape"] else 20.0
-			game.boat.position = map.on_floor(game._goal_spot(), height)
-			await _wait(0.3)
-	_check("финал: " + map.data.endings[ending][0], game._over == ending)
+	_check("Марс принял сигнал", game._over == "signal")
+
+
+## Ведёт клешню к ящику, режет крышки и поднимает его.
+func _grab() -> void:
+	await _tap("grip")
+	var arm: Node3D = game.arm
+	if not arm.working:
+		return
+	for i in 60 * 45:
+		if not arm.working:
+			break
+		var eye: Vector3 = game.boat.camera.global_position
+		if arm.target and is_instance_valid(arm.target):
+			var way: Vector3 = arm.target.global_position + Vector3.UP * 0.4 - eye
+			var local: Vector3 = game.boat.basis.inverse() * way
+			game.boat.look = Vector2(atan2(-local.x, -local.z), atan2(local.y, Vector2(local.x, local.z).length()) + deg_to_rad(4.0))
+			_hold("forward", arm._reach < way.length() - 0.2)
+			_hold("back", arm._reach > way.length() + 0.2)
+			_hold("photo", arm.gap_to_box() < 1.6)
+		await physics_frame
+	_release()
+	await _wait(0.2)
+
+
+func _answer_all() -> void:
+	for i in 60:
+		if not game.hud.talking():
+			break
+		await _tap("answer_1")
+		await _tap("use")
 
 
 func _start() -> void:
@@ -142,19 +221,27 @@ func _walk(to: Vector2) -> void:
 	await _wait(0.2)
 
 
-func _drive(spot: Dictionary, height: float, limit: float) -> void:
+func _drive(spot: Dictionary, height: float, limit: float, near := 0.0) -> void:
 	var goal: int = game.goal
 	for i in int(limit * 60):
-		if game.goal != goal:
+		if game.goal != goal or Vector2(game.boat.position.x - spot.x, game.boat.position.z - spot.z).length() < near:
 			break
-		var boat: Node3D = game.boat
-		var way := boat.to_local(Vector3(spot.x, boat.position.y, spot.z))
-		_hold("left", way.x < -2.0)
-		_hold("right", way.x > 2.0)
-		_hold("up", boat.position.y - map.floor_at(boat.position.x, boat.position.z) < height)
-		_hold("forward", true)
+		_steer(spot, height)
 		await physics_frame
-	for key in ["left", "right", "up", "forward"]:
+	_release()
+
+
+func _steer(spot: Dictionary, height: float) -> void:
+	var boat: Node3D = game.boat
+	var way := boat.to_local(Vector3(spot.x, boat.position.y, spot.z))
+	_hold("left", way.x < -2.0)
+	_hold("right", way.x > 2.0)
+	_hold("up", boat.position.y - map.floor_at(boat.position.x, boat.position.z) < height)
+	_hold("forward", true)
+
+
+func _release() -> void:
+	for key in ["left", "right", "up", "forward", "back", "photo"]:
 		_hold(key, false)
 
 

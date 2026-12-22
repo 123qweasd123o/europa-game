@@ -1,20 +1,22 @@
 class_name Interior
 extends Node3D
-## Лодка изнутри: камеры с экранами, рычаг реактора, экипаж и пробоины.
+## Лодка изнутри, три сваренных модуля: рубка с постом пилота, инженерный отсек с архивом
+## и реакторный с рычагом. Здесь же экипаж и пробоины.
 
 signal leaked(place: String)
 signal patched
 
 const PATCH_TIME := 2.2 ## сколько держать E, чтобы заделать пробоину
+const CABIN_END := -3.0 ## z переборки между рубкой и остальной лодкой
 const LEAK_DAMAGE := 0.45 ## % корпуса в секунду от каждой
 ## Где может пробить корпус: точка на стене и отсек.
 const HOLES: Array[Dictionary] = [
-	{ at = Vector3(1.75, 1.5, -5.4), place = "нос" },
-	{ at = Vector3(-1.75, 1.6, -4.3), place = "нос" },
-	{ at = Vector3(-1.75, 1.75, 1.5), place = "жилой отсек" },
-	{ at = Vector3(1.75, 1.4, 1.5), place = "жилой отсек" },
-	{ at = Vector3(-1.75, 1.5, 4.6), place = "машинный отсек" },
-	{ at = Vector3(1.75, 1.6, 4.7), place = "машинный отсек" },
+	{ at = Vector3(1.75, 1.5, -5.4), place = "ui_cabin" },
+	{ at = Vector3(-1.75, 1.6, -4.3), place = "ui_cabin" },
+	{ at = Vector3(-1.75, 1.75, 1.5), place = "ui_engineering" },
+	{ at = Vector3(1.75, 1.4, 1.5), place = "ui_engineering" },
+	{ at = Vector3(-1.75, 1.5, 4.6), place = "ui_reactor_room" },
+	{ at = Vector3(1.75, 1.6, 4.7), place = "ui_reactor_room" },
 ]
 
 @export var boat: Boat
@@ -25,45 +27,43 @@ var patching := 0.0
 var _leaks := {} # номер дыры -> струя
 var _blackout := 0.0
 
-@onready var booths: Array[Node3D] = [%Booth1, %Booth2, %Booth3]
+@onready var pilot: Node3D = %Pilot
+@onready var archive: Node3D = %Archive
 @onready var lever: Node3D = %Lever
 @onready var captain: Node3D = %Captain
 @onready var mechanic: Node3D = %Mechanic
 
 
 func _ready() -> void:
-	for part: Node3D in [%Salon] + booths:
+	for part: Node3D in [%Salon, pilot]:
 		for mesh: MeshInstance3D in part.find_children("*", "MeshInstance3D"):
 			mesh.create_trimesh_collision()
+	(archive as MeshInstance3D).create_convex_collision()
 	for person: Node3D in [captain, mechanic]:
 		var anim: AnimationPlayer = person.find_child("AnimationPlayer")
 		anim.play("idle")
 		anim.seek(randf())
-	for booth in booths:
-		var screen: MeshInstance3D = booth.get_node("Screen")
-		screen.visible = false
-		var paper := screen.material_override.duplicate() as StandardMaterial3D
-		paper.albedo_texture = boat.picture()
-		screen.material_override = paper
+	var screen: MeshInstance3D = pilot.get_node("Screen")
+	var paper := screen.material_override.duplicate() as StandardMaterial3D
+	paper.albedo_texture = boat.picture()
+	screen.material_override = paper
 
 
 func _process(delta: float) -> void:
-	for i in booths.size():
-		var booth := booths[i]
-		var near := _flat(booth) < 1.7
-		if near and not booth.get_node("Screen").visible:
-			boat.look_from(i)
-		booth.get_node("Screen").visible = near
-		booth.get_node("Glow").visible = near
+	var near := _flat(pilot) < 3.0 and boat.battery > 0.0
+	pilot.get_node("Screen").visible = near
+	pilot.get_node("Glow").visible = near
 	var tilt := lerpf(0.7, -0.7, boat.reactor / 3.0)
 	lever.rotation.x = lerpf(lever.rotation.x, tilt, minf(delta * 8.0, 1.0))
 	var t := Time.get_ticks_msec() * 0.001
-	%ReactorLight.light_energy = 0.3 + boat.heat * 0.6 + sin(t * 4.0) * 0.1 + sin(t * 11.0) * 0.05
+	%ReactorLight.light_energy = 0.0 if boat.adrift else 0.3 + boat.heat * 0.6 + sin(t * 4.0) * 0.1 + sin(t * 11.0) * 0.05
 	_blackout = maxf(_blackout - delta, 0.0)
 	for lamp: Light3D in %Lamps.get_children():
 		var light := 0.9 if boat.battery > 15.0 else 0.35
 		if boat.battery == 0.0:
 			light = 0.06
+		elif boat.adrift:
+			light = 0.16
 		if _blackout > 0.0:
 			light *= randf_range(0.0, 0.8)
 		lamp.light_energy = lerpf(lamp.light_energy, light, minf(delta * 20.0, 1.0))
@@ -82,6 +82,8 @@ func jolt(amount: float, kind: String) -> void:
 
 
 func open_leak() -> void:
+	if boat.adrift:
+		return
 	var free := range(HOLES.size()).filter(func(i: int) -> bool: return not _leaks.has(i))
 	if free.is_empty() or _leaks.size() >= 3:
 		return
@@ -124,22 +126,39 @@ func patch(delta: float, holding: bool) -> float:
 	return patching / PATCH_TIME
 
 
-## Что сейчас можно сделать клавишей E: leak, booth, lever, captain, mechanic или ничего.
+## Что сейчас можно сделать клавишей E: leak, pilot, lever, archive, cole, brooks или ничего.
 func offer() -> String:
 	if _near_leak() >= 0:
 		return "leak"
 	var best := ""
 	var closest := 1.6
-	var things := { lever = lever, captain = captain, mechanic = mechanic }
+	var things := { pilot = pilot, cole = captain }
+	if not boat.adrift:
+		things.merge({ lever = lever, archive = archive, brooks = mechanic })
 	for id: String in things:
 		if _flat(things[id]) < closest:
 			closest = _flat(things[id])
 			best = id
-	for booth in booths:
-		if _flat(booth) < closest:
-			closest = _flat(booth)
-			best = "booth"
 	return best
+
+
+func in_cabin() -> bool:
+	return player.position.z < CABIN_END - 0.4
+
+
+## Люк рубки закрывается навсегда: за ним больше нет лодки.
+func close_hatch(now := false) -> void:
+	var hatch: Node3D = %Hatch
+	hatch.visible = true
+	hatch.get_node("Shape").set_deferred("disabled", false)
+	if not now:
+		hatch.position.x = 3.0
+		create_tween().tween_property(hatch, "position:x", 0.0, 0.7).set_trans(Tween.TRANS_BOUNCE)
+
+
+func lose_modules() -> void:
+	seal_all()
+	mechanic.visible = false
 
 
 func talk(person: Node3D) -> void:

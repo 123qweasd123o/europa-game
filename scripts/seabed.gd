@@ -10,7 +10,9 @@ const CHUNK := 120.0
 
 func _ready() -> void:
 	for cz in int(Map.data.depth / CHUNK):
-		for cx in int(Map.data.width / CHUNK):
+		for cx in int(Map.END / CHUNK):
+			if cx * CHUNK >= Map.data.width and absf((cz + 0.5) * CHUNK - Map.GATE.y) > CHUNK * 1.5:
+				continue # восточнее карты есть только Рубикон и озеро
 			_build(Vector3(cx * CHUNK, 0, cz * CHUNK))
 
 

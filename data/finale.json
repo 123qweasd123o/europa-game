@@ -1,0 +1,311 @@
+[
+ {
+  "id": "plan",
+  "when": "talk cole_plan is over",
+  "lines": [
+   {
+    "who": "cole",
+    "text": "fin_plan_1",
+    "wait": 1
+   },
+   {
+    "who": "brooks",
+    "text": "fin_plan_2",
+    "wait": 0
+   },
+   {
+    "who": "cole",
+    "text": "fin_plan_3",
+    "wait": 0
+   }
+  ]
+ },
+ {
+  "id": "rift_arrive",
+  "when": "the boat is over the rift",
+  "lines": [
+   {
+    "who": "cole",
+    "text": "fin_rift_arrive_1",
+    "wait": 1
+   },
+   {
+    "who": "brooks",
+    "text": "fin_rift_arrive_2",
+    "wait": 1
+   },
+   {
+    "who": "cole",
+    "text": "fin_rift_arrive_3",
+    "wait": 0
+   }
+  ]
+ },
+ {
+  "id": "overheat",
+  "when": "reactor pushed past step three",
+  "lines": [
+   {
+    "who": "brooks",
+    "text": "fin_overheat_1",
+    "wait": 1
+   },
+   {
+    "who": "log",
+    "text": "fin_overheat_2",
+    "wait": 2
+   },
+   {
+    "who": "cole",
+    "text": "fin_overheat_3",
+    "wait": 0
+   },
+   {
+    "who": "brooks",
+    "text": "fin_overheat_4",
+    "wait": 0
+   }
+  ]
+ },
+ {
+  "id": "jam",
+  "when": "two clamps fire, the third does not",
+  "lines": [
+   {
+    "who": "brooks",
+    "text": "fin_jam_1",
+    "wait": 0
+   },
+   {
+    "who": "cole",
+    "text": "fin_jam_2",
+    "wait": 0
+   },
+   {
+    "who": "brooks",
+    "text": "fin_jam_3",
+    "wait": 1
+   },
+   {
+    "who": "cole",
+    "text": "fin_jam_4",
+    "wait": 0
+   },
+   {
+    "who": "brooks",
+    "text": "fin_jam_5",
+    "wait": 2
+   }
+  ]
+ },
+ {
+  "id": "brooks",
+  "when": "the hatch between the bow and Module Two closes",
+  "lines": [
+   {
+    "who": "cole",
+    "text": "fin_brooks_1",
+    "wait": 1
+   },
+   {
+    "who": "brooks",
+    "text": "fin_brooks_2",
+    "wait": 1
+   },
+   {
+    "who": "cole",
+    "text": "fin_brooks_3",
+    "wait": 1
+   },
+   {
+    "who": "brooks",
+    "text": "fin_brooks_4",
+    "wait": 0
+   }
+  ],
+  "choice": {
+   "next": "brooks_answer",
+   "answers": [
+    {
+     "gesture": "do_54",
+     "reply": {
+      "who": "brooks",
+      "text": "fin_choice_1"
+     }
+    },
+    {
+     "gesture": "do_55",
+     "reply": {
+      "who": "brooks",
+      "text": "fin_choice_2"
+     }
+    },
+    {
+     "gesture": "do_56",
+     "reply": {
+      "who": "brooks",
+      "text": "fin_choice_3"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "brooks_answer",
+  "when": "after the gesture",
+  "lines": [
+   {
+    "who": "brooks",
+    "text": "fin_brooks_answer_1",
+    "wait": 1
+   },
+   {
+    "who": "brooks",
+    "text": "fin_brooks_answer_2",
+    "wait": 1
+   }
+  ]
+ },
+ {
+  "id": "blast",
+  "when": "Modules Two and Three fall, the Brooder follows, the reactor goes",
+  "lines": [
+   {
+    "who": "log",
+    "text": "fin_blast_1",
+    "wait": 3
+   },
+   {
+    "who": "brooks",
+    "text": "fin_blast_2",
+    "wait": 4
+   }
+  ]
+ },
+ {
+  "id": "silence",
+  "when": "after the blast, battery at 15 percent",
+  "lines": [
+   {
+    "who": "cole",
+    "text": "fin_silence_1",
+    "wait": 4
+   },
+   {
+    "who": "cole",
+    "text": "fin_silence_2",
+    "wait": 2
+   }
+  ]
+ },
+ {
+  "id": "gate",
+  "when": "at the mouth of the Rubicon",
+  "lines": [
+   {
+    "who": "cole",
+    "text": "fin_gate_1",
+    "wait": 2
+   },
+   {
+    "who": "cole",
+    "text": "fin_gate_2",
+    "wait": 0
+   }
+  ]
+ },
+ {
+  "id": "rubicon_mid",
+  "when": "halfway through the pass",
+  "lines": [
+   {
+    "who": "cole",
+    "text": "fin_rubicon_mid_1",
+    "wait": 3
+   },
+   {
+    "who": "cole",
+    "text": "fin_rubicon_mid_2",
+    "wait": 3
+   },
+   {
+    "who": "cole",
+    "text": "fin_rubicon_mid_3",
+    "wait": 0
+   }
+  ]
+ },
+ {
+  "id": "lake",
+  "when": "the bow comes up into the lake",
+  "lines": [
+   {
+    "who": "cole",
+    "text": "fin_lake_1",
+    "wait": 2
+   },
+   {
+    "who": "cole",
+    "text": "fin_lake_2",
+    "wait": 3
+   },
+   {
+    "who": "cole",
+    "text": "fin_lake_3",
+    "wait": 3
+   }
+  ]
+ },
+ {
+  "id": "buoy",
+  "when": "the buoy is ready in the tube",
+  "lines": [
+   {
+    "who": "cole",
+    "text": "fin_buoy_1",
+    "wait": 1
+   },
+   {
+    "who": "cole",
+    "text": "fin_buoy_2",
+    "wait": 0
+   }
+  ]
+ },
+ {
+  "id": "signal",
+  "when": "upload 0 to 100 percent, battery 3 to 0",
+  "lines": [
+   {
+    "who": "log",
+    "text": "fin_signal_1",
+    "wait": 2
+   },
+   {
+    "who": "log",
+    "text": "fin_signal_2",
+    "wait": 2
+   },
+   {
+    "who": "cole",
+    "text": "fin_signal_3",
+    "wait": 2
+   },
+   {
+    "who": "log",
+    "text": "fin_signal_4",
+    "wait": 4
+   },
+   {
+    "who": "cole",
+    "text": "fin_signal_5",
+    "wait": 4
+   },
+   {
+    "who": "cole",
+    "text": "fin_signal_6",
+    "wait": 3
+   }
+  ]
+ }
+]

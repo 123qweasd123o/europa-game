@@ -11,9 +11,13 @@ func _init() -> void:
 	_all = JSON.parse_string(FileAccess.get_file_as_string("res://data/dialogues.json"))
 
 
-## Следующий новый разговор с человеком (к капитан, м механик) или пустой словарь.
+## Следующий новый разговор с человеком (cole капитан, brooks механик) или пустой словарь.
 ## Самые поздние по сюжету важнее: их нельзя пропустить.
-func next(who: String, goal: int, places: Dictionary) -> Dictionary:
+## wanted это id разговора, которого ждёт задание: он идёт раньше всех.
+func next(who: String, goal: int, places: Dictionary, wanted := "") -> Dictionary:
+	for talk: Dictionary in _all:
+		if wanted and talk.id == wanted and talk.who == who and not seen.has(wanted):
+			return talk
 	var best := {}
 	for talk: Dictionary in _all:
 		if talk.who != who or seen.has(talk.id) or goal < talk.from or goal > talk.get("until", 99):
@@ -23,3 +27,10 @@ func next(who: String, goal: int, places: Dictionary) -> Dictionary:
 		if best.is_empty() or talk.get("until", 99) < best.get("until", 99):
 			best = talk
 	return best
+
+
+func find(id: String) -> Dictionary:
+	for talk: Dictionary in _all:
+		if talk.id == id:
+			return talk
+	return {}
