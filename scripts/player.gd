@@ -7,16 +7,22 @@ signal stepped
 
 const WALK := 1.9
 const FOV := 75.0
+const PAN := Vector2(0.34, 0.32) ## насколько голова поворачивается за курсором, пока сидим, рад
 
 var frozen := false ## меню, лист в руках или финал
-var seated := false ## смотрим в экран манипулятора, мышь свободна
+var seated := false ## сидим у экрана, мышь свободна
 var steady := false ## взгляд держит рычаг, мышь двигает его, а не голову
 var trauma := 0.0
 
 var _floor: Array[Rect2] = []
 var _velocity := Vector2.ZERO
 var _stride := 0.0
-var _home := Transform3D.IDENTITY ## где были глаза до того, как мы сели за экран
+var _home := Transform3D.IDENTITY ## где были глаза до того, как мы сели
+var _from := Transform3D.IDENTITY ## откуда глаза едут к новому месту
+var _seat := Transform3D.IDENTITY ## где глаза, пока сидим
+var _seat_fov := FOV
+var _settle := 0.0 ## 0 ещё стоим, 1 уже сели
+var _pan := Vector2.ZERO ## куда повёрнута голова сидя, -1..1
 
 @onready var eyes: Camera3D = $Eyes
 
@@ -35,7 +41,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	trauma = maxf(trauma - delta * 0.7, 0.0)
 	if seated:
+		_sit_still(delta)
 		return
+	eyes.fov = move_toward(eyes.fov, FOV, delta * 40.0)
 	var way := Vector2.ZERO
 	if _free():
 		way = Input.get_vector("left", "right", "forward", "back")
@@ -82,12 +90,17 @@ func _nearest(room: Rect2, point: Vector2) -> Vector2:
 	return point.clamp(room.position, room.end)
 
 
-## Наклоняется к экрану манипулятора или к карте. Мышь становится свободной.
-func sit(at: Node3D) -> void:
+## Садится перед экраном. Мышь становится свободной, голова поворачивается за ней.
+func sit(at: Transform3D, fov := FOV, at_once := false) -> void:
+	if not seated:
+		_home = eyes.transform
 	seated = true
-	_home = eyes.transform
+	_from = eyes.transform
+	_seat = global_transform.affine_inverse() * at
+	_seat_fov = fov
+	_settle = 1.0 if at_once else 0.0
+	_pan = Vector2.ZERO
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	_glide(global_transform.affine_inverse() * at.global_transform)
 
 
 func stand() -> void:
@@ -98,8 +111,20 @@ func stand() -> void:
 	eyes.transform = _home
 
 
-func _glide(to: Transform3D) -> void:
-	create_tween().tween_property(eyes, "transform", to, 0.35).set_trans(Tween.TRANS_SINE)
+func _sit_still(delta: float) -> void:
+	_settle = move_toward(_settle, 1.0, delta * 1.3)
+	var screen := eyes.get_viewport().get_visible_rect().size
+	var stick := Settings.stick_look(delta)
+	if stick != Vector2.ZERO:
+		eyes.get_viewport().warp_mouse(eyes.get_viewport().get_mouse_position() + stick * screen.y * 0.35)
+	if not steady and not frozen:
+		var spot := (eyes.get_viewport().get_mouse_position() / screen * 2.0 - Vector2.ONE).clampf(-1.0, 1.0)
+		_pan = _pan.lerp(spot * _settle, 1.0 - exp(-delta * 3.5))
+	var t := Time.get_ticks_msec() * 0.001
+	var shake: float = trauma * trauma * Settings.shake
+	var turn := Basis.from_euler(Vector3(-_pan.y * PAN.y + sin(t * 27.0) * 0.03 * shake, -_pan.x * PAN.x, sin(t * 0.5) * 0.008 + sin(t * 23.0) * 0.05 * shake))
+	eyes.transform = _from.interpolate_with(_seat, smoothstep(0.0, 1.0, _settle)) * Transform3D(turn, Vector3.ZERO)
+	eyes.fov = lerpf(eyes.fov, _seat_fov, minf(delta * 3.0, 1.0))
 
 
 ## Куда игрок показывает: середина взгляда или курсор мыши, если она свободна.

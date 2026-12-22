@@ -40,7 +40,9 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_note.modulate.a = maxf(_note.modulate.a - delta * 0.3, 0.0)
+	_goal.visible = not reading() # на листе и карте всё это уже написано
 	_goal.modulate.a = maxf(_goal.modulate.a - delta * 0.2, 0.0)
+	%LineBack.visible = _line.text != ""
 	%Flash.color.a = move_toward(%Flash.color.a, 0.0, delta * 1.8)
 	if get_tree().paused:
 		return
@@ -53,8 +55,8 @@ func _process(delta: float) -> void:
 		return
 	var line: Dictionary = _queue.pop_front()
 	var who: Dictionary = Map.data.who[line.who]
-	var words := tr(line.text)
-	_line.text = "[center][color=%s]%s:[/color] %s[/center]" % [who.color, tr(line.get("name", who.name)), words]
+	var words: String = tr(line.text) % line.get("fill", [])
+	_line.text = "[center][code][font_size=15][color=%s]%s[/color][/font_size][/code]\n%s[/center]" % [Color(who.color).darkened(0.05).to_html(false), tr(line.get("name", who.name)).to_upper(), words]
 	now = line.text
 	_left = 2.4 + words.length() * 0.062 + line.get("wait", 0.0) # говорят медленно
 
@@ -132,6 +134,21 @@ func show_signal(text: String, share: float) -> void:
 	%Signal.visible = share >= 0.0
 	%SignalText.text = text
 	%SignalBar.value = share
+
+
+# --- заставка ---
+
+## Кадр заставки: сколько черноты поверх, текст, какая его доля уже напечатана, счётчик.
+func show_story(black: float, text: String, share: float, count := "") -> void:
+	%Story.visible = true
+	%Black.color.a = black
+	%StoryText.text = text
+	%StoryText.visible_ratio = share
+	%StoryCount.text = count
+
+
+func hide_story() -> void:
+	%Story.visible = false
 
 
 # --- меню ---

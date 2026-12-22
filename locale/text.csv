@@ -198,7 +198,7 @@ say_bite,Hull hit.,Удар по корпусу.
 say_bite2,Second hit. Leak.,Второй удар. Течь.
 say_sachok,Caught in a net. A jolt will open it.,Лодка в сети. Разряд её откроет.
 say_cold,Battery low.,Батарея садится.
-say_dark,Battery empty. Lamp and echo off.,Батарея пуста. Фара и эхо отключены.
+say_dark,Battery empty. Lamp and radar off.,Батарея пуста. Фара и радар отключены.
 say_hunt,Contact. Coming closer.,Контакт. Приближается.
 say_brood,Very large contact. Cool down.,Очень крупный контакт. Остывай.
 say_stone,Bow touched rock.,Нос коснулся скалы.
@@ -333,11 +333,11 @@ note_2_title,Depth,Глубина
 note_2_1,"Lever up, we rise. Lever down, we sink. The gauge is on the right screen.","Рычаг вверх, всплываем. Рычаг вниз, погружаемся. Датчик на правом экране."
 note_2_2,Stay near the bottom. She is pumped up for this depth. Go higher and she will burst from the inside.,"Держись у дна. Лодка накачана под эту глубину. Уйдёшь выше, и её разорвёт изнутри."
 note_3_title,Camera,Камера
-note_3_1,"Red button. One press, one picture on the big screen. The camera is in the bow, it looks where you are going. It doesn't show films.","Красная кнопка. Одно нажатие, один снимок на большом экране. Камера на носу, смотрит туда, куда идёшь. Кино она не показывает."
+note_3_1,"The camera is in the bow and it is always on. Sit down, the screen is right in front of you. The red button brings things closer.","Камера на носу и работает всегда. Садись, экран будет прямо перед лицом. Красная кнопка приближает."
 note_3_2,The little windows are for the soul. You can't steer by them.,Окошки для души. По ним не порулишь.
-note_4_title,Echo and lamp,Эхо и фара
+note_4_title,Radar and lamp,Радар и фара
 note_4_1,"Lamp: short, but honest. They don't come to light. We checked on ourselves.","Фара: недалеко, зато честно. На свет они не идут. Проверено на себе."
-note_4_2,"Echo: rock on the left screen. If it clicks, that isn't rock. Faster clicks mean closer.","Эхо: на левом экране скалы. Если щёлкает, это не скала. Чем чаще, тем ближе."
+note_4_2,"The radar on the left turns by itself. Squares are rock, crosses are iron, dots are alive. If it clicks, that isn't rock. Faster clicks mean closer.","Радар слева крутится сам. Квадратики это скалы, крестики железо, точки живые. Если щёлкает, это не скала. Чем чаще, тем ближе."
 note_5_title,Shock and decoy,Разряд и приманка
 note_5_1,Lightning: a jolt through the hull. For whatever has stuck to you. Costs a lot of battery.,"Молния: разряд по обшивке. Для тех, кто прилип. Съедает много батареи."
 note_5_2,"Waves: a hot float, they chase it instead of you. The tube is ready, the drawing isn't. Somebody before us must have made one. Look in the boxes.","Волны: горячий поплавок, гонятся за ним, а не за тобой. Труба готова, чертежа нет. Кто-то до нас его точно сделал. Ищи в ящиках."
@@ -349,8 +349,8 @@ note_7_1,"One is slow and cool. Two is for work. Three is fast, and everybody wi
 note_7_2,"She cools slowly. Lever down before you need it, not when.","Остывает долго. Опускай рычаг заранее, а не когда уже надо."
 note_7_3,"If the lights go out, it's the fuse. Opposite wall. Push it back in.","Если погас свет, выбило предохранитель. Стена напротив. Вставь обратно."
 note_8_title,Chart,Карта
-note_8_1,"A cross is where a boat went silent. The near ones are recent, the far ones are old. Go in order.","Крест это место, где лодка замолчала. Ближние недавние, дальние старые. Иди по порядку."
-note_8_2,Circles are quiet places. You can sleep there.,Кружки это тихие места. Там можно спать.
+note_8_1,Every box knows where the next one lies: a letter and a number. Find that square and put a mark there. The instruments follow your mark.,"Каждый ящик знает, где лежит следующий: буква и цифра. Найди этот квадрат и поставь в нём отметку. Приборы ведут по твоей отметке."
+note_8_2,A cross is a boat we have found. A circle is a quiet place. You can sleep there.,Крест это найденная лодка. Круг это тихое место. Там можно спать.
 note_8_3,Our cross isn't here. Let's keep it that way.,Нашего креста тут нет. Пусть так и будет.
 fin_bomb_ready_1,"Boat 19, reactor: ready. Waiting for a charge.","Лодка 19, реактор: готов. Ждёт разряда."
 fin_bomb_lit_1,"Boat 19, reactor: 300 degrees. 600. No pumps.","Лодка 19, реактор: 300 градусов. 600. Насосов нет."
@@ -372,3 +372,13 @@ fin_signal_3,Signal sent. We can't hear the answer from here.,Сигнал от�
 fin_signal_4,There was a tape behind the buoy.,За буем лежала кассета.
 fin_signal_5,"If you're hearing this, the tube is empty. Good.","Если ты это слышишь, труба пустая. Хорошо."
 fin_signal_6,"Two men in a boat. One says, there's water under our feet. And the other one says: quiet. Or everybody will want some.",Двое в лодке. Один говорит: у нас вода под ногами. А второй ему: тише. А то все захотят.
+say_mark,"New mark: %s, square %s. Put it on the chart.","Новая отметка: %s, квадрат %s. Поставь её на карту."
+note_4_3,"It hums a little. When you hide, switch it off.","Он немного гудит. Прячешься, выключай."
+pro_1,Nobody knows what year it is. We lost count when the Sun broke.,"Какой сейчас год, никто не знает. Со счёта сбились, когда испортилось Солнце."
+pro_2,"It flared for eleven days. The radio went first, then the crops, then Earth.","Оно вспыхивало одиннадцать дней. Сначала пропала связь, потом урожай, потом Земля."
+pro_3,A few thousand people are left under the ground of Mars. They breathe in shifts.,Под грунтом Марса осталось несколько тысяч человек. Дышат посменно.
+pro_4,There is water under the ice of Europa. Nineteen expeditions went to look for a place to live.,"На Европе подо льдом есть вода. Девятнадцать экспедиций ушли искать место, где можно жить."
+pro_5,None of them came back. The twentieth boat is yours.,Не вернулась ни одна. Двадцатая лодка твоя.
+pro_6,The capsule has no engine for the way up.,Двигателя на обратный путь у капсулы нет.
+pro_7,Thirty kilometres of ice. The hot nose burns through it in nine days.,Тридцать километров льда. Раскалённый нос прожигает их за девять дней.
+pro_8,"Below it, a hundred kilometres of water. It is dark here. Somebody lives here.",Под ним сто километров воды. Здесь темно. И здесь кто-то живёт.

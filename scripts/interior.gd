@@ -6,9 +6,11 @@ extends Node3D
 signal leaked
 signal patched
 
+const FRONT := -2.2 ## ближе к носу от этой черты виден большой экран
 const REACH := 1.9 ## как далеко игрок дотягивается рукой
 const PATCH_TIME := 3.0 ## сколько держать пробоину
 const LEAK_DAMAGE := 0.35 ## % корпуса в секунду от каждой
+const LAMP := 0.42 ## яркость ламп в каюте
 const PUSH := 0.012 ## ход кнопки
 const POWER_TURN: Array[float] = [0.7, 0.7, 0.0, -0.7] ## поворот рычага для ступеней 0..3
 ## Где может пробить корпус. Струя бьёт внутрь.
@@ -22,6 +24,7 @@ const HOLES: Array[Vector3] = [
 
 var hover := "" ## на что смотрит игрок
 var lever := 0.0 ## рычаг глубины: 1 вверх, -1 вниз
+var awake := false ## игра идёт, большой экран показывает море
 var carrying := "" ## какой ящик в руках
 var tray := "" ## какой ящик ждёт в шлюзе
 var fused := true ## предохранитель цел
@@ -38,15 +41,15 @@ var _panes: Array[Node3D] = []
 var _glass := ShaderMaterial.new()
 var _box: Node3D ## ящик, который носят в руках
 var _box_home: Transform3D
-var _shown := 1.0 ## сколько снимка проявилось
 
 @onready var gauge: Gauge = %Gauge
 @onready var echo: Echo = %Echo
+@onready var finder: Viewfinder = boat.get_node("%Finder")
 
 
 func _ready() -> void:
 	var names := "btn_fwd btn_back btn_left btn_right lever_depth btn_camera btn_lamp btn_ping btn_shock btn_decoy \
-btn_arm arm_left arm_right arm_up arm_down arm_out arm_in arm_grip lever_power fuse chart tape_player tray_door pull_buoy".split(" ", false)
+btn_arm arm_left arm_right arm_up arm_down arm_out arm_in arm_grip lever_power fuse chart seat tape_player tray_door pull_buoy".split(" ", false)
 	for i in range(1, 9):
 		names.append("note_%d" % i)
 	for i in range(1, 20):
@@ -61,8 +64,9 @@ btn_arm arm_left arm_right arm_up arm_down arm_out arm_in arm_grip lever_power f
 	part("hatch").rotation.y = PI
 	for i in range(1, 4):
 		var lamp := OmniLight3D.new()
-		lamp.light_color = Color(1, 0.8, 0.52)
-		lamp.omni_range = 3.6
+		lamp.light_color = Color(1, 0.72, 0.42)
+		lamp.omni_range = 2.9
+		lamp.omni_attenuation = 1.5
 		lamp.position = part("light_%d" % i).position - Vector3.UP * 0.12
 		add_child(lamp)
 		_lamps.append(lamp)
@@ -73,6 +77,7 @@ btn_arm arm_left arm_right arm_up arm_down arm_out arm_in arm_grip lever_power f
 	_screen("screen_echo", (%EchoView as SubViewport).get_texture())
 	_glass.shader = load("res://shaders/window.gdshader")
 	_glass.set_shader_parameter("sea", boat.picture("WindowView"))
+	_glass.set_shader_parameter("murk", load("res://textures/noise.tres"))
 	for id: String in ["porthole_bow", "porthole_left", "porthole_right"]:
 		var pane := part(id)
 		pane.position += (Vector3(0, 1.4, -2) - pane.position).normalized() * 0.03 # стекло чуть внутрь, чтобы его не закрывал корпус
@@ -82,7 +87,12 @@ btn_arm arm_left arm_right arm_up arm_down arm_out arm_in arm_grip lever_power f
 
 
 func part(id: String) -> Node3D:
-	return %Room.find_child(id, true, false)
+	return %Seat if id == "seat" else %Room.find_child(id, true, false)
+
+
+## Глаза того, кто сидит в кресле: экран прямо перед лицом.
+func helm_eye() -> Transform3D:
+	return global_transform * Transform3D(Basis(Vector3.RIGHT, -0.15), Vector3(0, 1.32, -3.87))
 
 
 func setup(offer: Callable) -> void:
@@ -104,7 +114,7 @@ func _process(delta: float) -> void:
 	_point()
 	_move_parts(delta)
 	_look_out()
-	_draw_screens(delta)
+	_draw_screens()
 	_draw_lamps(delta)
 	boat.leaks = _leaks.size()
 	boat.hurt(_leaks.size() * LEAK_DAMAGE * delta, "")
@@ -168,15 +178,16 @@ func _look_out() -> void:
 			(boat.get_node("%WindowView") as SubViewport).size = small
 
 
-func _draw_screens(delta: float) -> void:
-	_shown = minf(_shown + delta * 0.55, 1.0)
+func _draw_screens() -> void:
 	var live := 1.0 if powered() else 0.0
 	for id: String in _screens:
 		var glass: ShaderMaterial = _screens[id]
 		glass.set_shader_parameter("power", live if id != "screen_arm" or %Reach.visible else live * 0.12)
 		glass.set_shader_parameter("hit", boat.trauma * boat.trauma)
 		glass.set_shader_parameter("gain", Settings.bright)
-	_screens.screen.set_shader_parameter("shown", _shown)
+	finder.visible = awake
+	if awake:
+		boat.watch("BowView", powered() and player.eyes.global_position.z < FRONT)
 	_glass.set_shader_parameter("gain", Settings.bright)
 	%Glow.visible = powered()
 
@@ -186,11 +197,11 @@ func _draw_lamps(delta: float) -> void:
 	%ReactorLight.light_energy = 0.0 if boat.adrift else 0.25 + boat.heat * 0.45 + sin(t * 4.0) * 0.08 + sin(t * 11.0) * 0.04
 	_blackout = maxf(_blackout - delta, 0.0)
 	for lamp in _lamps:
-		var light := 0.95 if boat.battery > 15.0 else 0.45
+		var light := LAMP if boat.battery > 15.0 else LAMP * 0.5
 		if not powered():
-			light = 0.03
+			light = 0.02
 		elif boat.adrift:
-			light = 0.2
+			light = LAMP * 0.35
 		if _blackout > 0.0:
 			light *= randf_range(0.0, 0.8)
 		lamp.light_energy = lerpf(lamp.light_energy, light + sin(t * 1.3 + lamp.position.z) * 0.03, minf(delta * 20.0, 1.0))
@@ -202,9 +213,9 @@ func powered() -> bool:
 	return fused and boat.battery > 0.0
 
 
-## Новый снимок проявляется сверху вниз.
-func develop() -> void:
-	_shown = 0.0
+## Лампы моргают.
+func flicker(seconds: float) -> void:
+	_blackout = maxf(_blackout, seconds)
 
 
 func blow_fuse() -> void:

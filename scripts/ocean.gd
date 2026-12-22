@@ -4,6 +4,8 @@ extends Node3D
 
 const CHUNK := 60.0
 const SIGHT := 170.0
+const CAVE := 2.0 ## во сколько раз пещера просторнее модели
+const QUIET := 46.0 ## радиус тихого места
 
 @export var boat: Boat
 @export var smoke: Material
@@ -25,10 +27,7 @@ func _ready() -> void:
 			add_child(box)
 	_place_wreck(Map.data.probe)
 	for pocket: Dictionary in Map.data.pockets:
-		var cave := _model("karman")
-		cave.position = Map.on_floor(pocket, 12.0)
-		add_child(cave)
-		_glow(cave, Vector3.ZERO, Color(1.0, 0.72, 0.4), 3.0, 28.0) # чтобы карман было видно издалека
+		var cave := _open_cave(pocket)
 		pockets.append({ id = pocket.id, name = pocket.name, position = cave.position, hidden = pocket.get("hidden", false) })
 	var nest := _model("kladka")
 	nest.position = Map.on_floor(Map.data.nest, 3.0)
@@ -64,9 +63,39 @@ func _process(_delta: float) -> void:
 					return # по одной клетке за кадр, чтобы игра не дёргалась
 
 
+## Тихое место: просторная пещера, сквозь которую можно проплыть. Старый отсек стоит у стены,
+## середина свободна, вход смотрит туда, откуда приплывает игрок.
+func _open_cave(pocket: Dictionary) -> Node3D:
+	var cave := _model("karman")
+	cave.scale = Vector3.ONE * CAVE
+	cave.position = Map.on_floor(pocket, 19.0)
+	var from := _place_before(pocket.id)
+	cave.rotation.y = atan2(from.x - pocket.x, from.z - pocket.z)
+	for mesh: MeshInstance3D in cave.find_children("*", "MeshInstance3D", true, false):
+		if not mesh.name.contains("strata"):
+			mesh.position.x += 15.0
+	add_child(cave)
+	for mesh: MeshInstance3D in cave.find_children("*", "MeshInstance3D", true, false):
+		if mesh.name.contains("strata") or mesh.name.contains("karman_hull"):
+			mesh.create_trimesh_collision()
+	_glow(cave, Vector3(4.0, 2.0, 0.0), Color(1.0, 0.72, 0.4), 4.0, 46.0) # чтобы пещеру было видно издалека
+	return cave
+
+
+## Место предыдущего задания: оттуда игрок и приплывёт.
+func _place_before(id: String) -> Dictionary:
+	var before: Dictionary = Map.data.wrecks[0]
+	for task: Dictionary in Map.data.goals:
+		if task.get("target") == id:
+			return before
+		if task.get("target") and Map.place(task.target):
+			before = Map.place(task.target)
+	return before
+
+
 func pocket_at(point: Vector3) -> Dictionary:
 	for pocket in pockets:
-		if pocket.position.distance_to(point) < 32.0:
+		if pocket.position.distance_to(point) < QUIET:
 			return pocket
 	return {}
 
@@ -211,7 +240,7 @@ func _taken(x: float, z: float) -> bool:
 		if here.distance_to(Vector2(wreck.x, wreck.z)) < wreck.length * 0.6:
 			return true
 	for pocket in pockets:
-		if here.distance_to(Vector2(pocket.position.x, pocket.position.z)) < 34.0:
+		if here.distance_to(Vector2(pocket.position.x, pocket.position.z)) < QUIET + 6.0:
 			return true
 	if x > Map.GATE.x - 80.0 and absf(z - Map.GATE.y) < 45.0:
 		return true # вход в Рубикон

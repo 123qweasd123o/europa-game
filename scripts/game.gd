@@ -5,13 +5,15 @@ extends Node3D
 const SAVE := "user://save.json"
 const STORY := 3 ## номер сюжета в сохранении, старые не подходят
 const SHOTS := "user://photos/"
-const SHOT_RANGE := 55.0 ## с какого расстояния снимок животного засчитывается
+const FILM_RANGE := 48.0 ## с какого расстояния животное на экране попадает в запись
+const FILM_TIME := 1.6 ## сколько секунд оно должно быть в кадре
+const HELM_FOV := 68.0 ## угол зрения в кресле: экран занимает почти всё
 const LEVER_PULL := 0.011 ## сколько рычаг проходит за точку движения мыши
 const FUSE_TIME := [420.0, 760.0] ## раз во сколько секунд само выбивает предохранитель
 
 var goal := 0
 var archive := Archive.new()
-var shots := {} ## животное -> файл снимка
+var shots := {} ## животное -> файл с кадром записи
 
 var _playing := false ## false, пока открыто главное меню
 var _over := ""
@@ -25,11 +27,14 @@ var _notes := {} ## лист -> автор, заголовок и строки
 var _tape := 0 ## какая кассета вставлена: номер ящика
 var _tape_new := false
 var _adrift_saved := false ## сохранение уже после взрыва
+var _was_seated := false ## за руку взялись прямо из кресла
 var _held := "" ## что игрок держит нажатым
 var _quiet := {} ## реплика -> когда её можно повторить
 var _back := "" ## куда вернуться из настроек и альбома
 var _was_hidden := false
 var _air := 0.0
+var _marked := false ## игрок поставил на карте верную отметку
+var _filming := {} ## животное -> сколько секунд оно уже в кадре
 var _fuse_left := 600.0
 
 @onready var boat: Boat = %Boat
@@ -41,6 +46,7 @@ var _fuse_left := 600.0
 @onready var finale: Finale = %Finale
 @onready var sound: Sound = %Sound
 @onready var title: Node3D = %Title
+@onready var chart: Chart = %HUD.get_node("%Chart")
 
 
 func _ready() -> void:
@@ -49,6 +55,12 @@ func _ready() -> void:
 	inside.setup(offer)
 	inside.gauge.attach(boat)
 	inside.echo.attach(boat)
+	inside.finder.attach(boat)
+	inside.echo.iron = (Map.data.wrecks + [Map.data.probe]).map(func(wreck: Dictionary) -> Vector2: return Vector2(wreck.x, wreck.z))
+	inside.echo.touched.connect(func(danger: bool) -> void: sound.play("contact" if danger else "blip", 0.02))
+	chart.picked.connect(_on_pick)
+	%Dread.busy = hud.busy
+	%Prologue.done.connect(begin.bind(true))
 	hud.feed.texture = boat.picture()
 	hud.picked.connect(_on_menu)
 	arm.took.connect(_on_took)
@@ -113,10 +125,13 @@ func _process(delta: float) -> void:
 	_clear_air(delta)
 	_watch_boat(delta)
 	hud.name_thing(tr(offer(inside.hover)) if inside.hover and not hud.reading() else "")
-	var spot := goal_spot()
-	var target := Map.on_floor(spot) if spot else Vector3.INF
+	_film_beasts(delta)
+	if player.seated and Input.get_vector("left", "right", "forward", "back").length() > 0.5:
+		_get_up()
+	var target := heading()
 	inside.gauge.target = target
 	inside.echo.goal = target
+	inside.finder.target = target
 
 
 # --- руки игрока ---
@@ -130,9 +145,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed("press") or event.is_action_pressed("use") or event.is_action_pressed("leave"):
 			hud.put_away()
 			player.frozen = false
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if player.seated else Input.MOUSE_MODE_CAPTURED
 			sound.play("paper")
 	elif event.is_action_pressed("leave") and player.seated:
-		_leave_arm()
+		_get_up()
 	elif event.is_action_pressed("press") or event.is_action_pressed("use"):
 		if not player.seated:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -158,13 +174,14 @@ func offer(id: String) -> String:
 		"tray_door": return "ui_do_tray" if inside.tray else ""
 		"tape_player": return "ui_do_tape" if _tape > 0 else ""
 		"chart": return "ui_do_chart"
+		"seat": return "" if player.seated else "ui_do_seat"
 		"fuse": return "" if inside.fused else "ui_do_fuse"
 		"lever_power": return "" if boat.adrift else "ui_do_power"
 		"pull_buoy": return "ui_do_buoy" if goal_kind() == "buoy" and finale.step == "drift" else ""
 	if not inside.powered():
 		return ""
 	if id == "btn_arm":
-		return "" if boat.adrift else ("ui_do_arm_off" if player.seated else "ui_do_arm")
+		return "" if boat.adrift else ("ui_do_arm_off" if arm.working else "ui_do_arm")
 	if id.begins_with("arm_"):
 		return "ui_do_" + id if arm.working else ""
 	if boat.adrift and id in ["btn_shock", "btn_decoy"]:
@@ -187,20 +204,20 @@ func press(id: String) -> void:
 		"btn_fwd": boat.drive = 0.0 if boat.drive > 0.0 else 1.0
 		"btn_back": boat.drive = 0.0 if boat.drive < 0.0 else -1.0
 		"lever_depth": player.steady = true
-		"btn_camera": take_photo()
+		"seat": sit_down()
+		"btn_camera":
+			boat.zoomed = not boat.zoomed
+			sound.play("zoom", 0.0)
 		"btn_lamp":
-			inside.press(id, true)
 			boat.lamp.visible = not boat.lamp.visible
-		"btn_ping":
-			inside.press(id, true)
-			boat.pulse()
+		"btn_ping": boat.radar = not boat.radar
 		"btn_shock": _shock()
 		"btn_decoy":
 			inside.press(id, true)
 			if archive.installed.has("decoy"):
 				boat.drop_lure()
 		"btn_arm":
-			if player.seated:
+			if arm.working:
 				_leave_arm()
 			else:
 				_use_arm()
@@ -247,7 +264,10 @@ func _hold(delta: float) -> void:
 	inside.press("btn_fwd", boat.drive > 0.0)
 	inside.press("btn_back", boat.drive < 0.0)
 	inside.press("btn_arm", arm.working)
-	for id: String in ["btn_left", "btn_right", "btn_camera", "btn_shock", "arm_left", "arm_right", "arm_up", "arm_down", "arm_out", "arm_in", "arm_grip"]:
+	inside.press("btn_camera", boat.zoomed)
+	inside.press("btn_lamp", boat.lamp.visible)
+	inside.press("btn_ping", boat.radar)
+	for id: String in ["btn_left", "btn_right", "btn_shock", "arm_left", "arm_right", "arm_up", "arm_down", "arm_out", "arm_in", "arm_grip"]:
 		inside.press(id, _held == id)
 	boat.steer = float(_held == "btn_left") - float(_held == "btn_right") if on else 0.0
 	arm.move = Vector3(float(_held == "arm_right") - float(_held == "arm_left"),
@@ -266,33 +286,36 @@ func _hold(delta: float) -> void:
 	hud.patch_bar.visible = done > 0.0
 
 
-## Красная кнопка: один снимок носовой камерой. Животное в кадре попадает в альбом.
-func take_photo() -> void:
-	sound.play("photo")
-	boat.spend(0.3)
-	boat.shoot()
-	inside.develop()
-	var best: Beast = null
-	var score := INF
-	for beast: Beast in get_tree().get_nodes_in_group("beasts"):
-		var gap := beast.global_position.distance_to(boat.camera.global_position)
-		var reach := SHOT_RANGE + (50.0 if beast.id in ["kochegar", "viselnik"] else 0.0)
-		if gap > reach or not boat.camera.is_position_in_frustum(beast.global_position):
-			continue
-		var rank := gap + (1000.0 if shots.has(beast.id) else 0.0) # новое животное важнее
-		if rank < score:
-			score = rank
-			best = beast
-	if best == null or shots.has(best.id):
+## Самописец сам записывает животное, если оно немного побыло на большом экране.
+func _film_beasts(delta: float) -> void:
+	if not inside.powered() or player.eyes.global_position.z > Interior.FRONT:
+		_filming.clear()
 		return
+	var seen := {}
+	for beast: Beast in get_tree().get_nodes_in_group("beasts"):
+		if shots.has(beast.id) or seen.has(beast.id):
+			continue
+		var reach := FILM_RANGE * (1.5 if boat.zoomed else 1.0) * (1.0 if boat.lamp.visible else 0.6)
+		if beast.id in ["kochegar", "viselnik"]:
+			reach += 50.0
+		if beast.global_position.distance_to(boat.camera.global_position) < reach and boat.camera.is_position_in_frustum(beast.global_position):
+			seen[beast.id] = _filming.get(beast.id, 0.0) + delta
+	_filming = seen
+	for id: String in seen:
+		if seen[id] > FILM_TIME:
+			_film(id)
+			return
+
+
+func _film(id: String) -> void:
 	DirAccess.make_dir_recursive_absolute(SHOTS)
-	var file := SHOTS + best.id + ".jpg"
-	shots[best.id] = file
+	var file := SHOTS + id + ".jpg"
+	shots[id] = file
+	inside.finder.recording = 3.0
+	sound.play("photo")
 	if DisplayServer.get_name() != "headless":
-		await RenderingServer.frame_post_draw
 		boat.picture().get_image().save_jpg(file)
-	await get_tree().create_timer(2.0).timeout
-	hud.note(tr("ui_photo_new") % [tr(Map.data.beasts[best.id].name), shots.size(), Map.data.beasts.size()])
+	hud.note(tr("ui_photo_new") % [tr(Map.data.beasts[id].name), shots.size(), Map.data.beasts.size()])
 
 
 func _shock() -> void:
@@ -308,10 +331,30 @@ func _use_arm() -> void:
 		hud.note("ui_arm_far")
 		return
 	boat.drive = 0.0
+	_was_seated = player.seated
 	arm.start(arm.nearest())
-	player.sit(inside.part("eye_arm"))
+	player.sit(inside.part("eye_arm").global_transform)
 	sound.play("lever")
 	_say_once("arm", 120.0)
+
+
+## Кресло у пульта: экран перед лицом, кнопки под рукой.
+func sit_down(at_once := false) -> void:
+	if at_once:
+		player.position = Vector3(0, inside.position.y, -3.1)
+		player.rotation = Vector3.ZERO
+	player.sit(inside.helm_eye(), HELM_FOV, at_once)
+	sound.play("seat")
+
+
+## Встать можно правой кнопкой мыши или просто шагнув в сторону.
+func _get_up() -> void:
+	if arm.working:
+		_leave_arm()
+		return
+	release()
+	player.stand()
+	sound.play("seat")
 
 
 func _leave_arm() -> void:
@@ -320,7 +363,10 @@ func _leave_arm() -> void:
 	if arm.working:
 		return # клешня несёт ящик, бросать нельзя
 	inside.show_reach("")
-	player.stand()
+	if _was_seated:
+		sit_down()
+	else:
+		player.stand()
 
 
 func _reach_text() -> String:
@@ -385,12 +431,35 @@ func _read(id: String) -> void:
 
 
 func _open_chart() -> void:
-	var known: Array = ocean.pockets.filter(func(pocket: Dictionary) -> bool: return not pocket.hidden or archive.installed.has("pockets"))
-	var marks: Array = Map.data.wrecks.filter(func(wreck: Dictionary) -> bool:
-		return _seen.has(wreck.id) or Map.data.goals[goal].get("target") == wreck.id or not wreck.id in ["boat19", "ark1"])
-	(%HUD.get_node("%Chart") as Chart).open(boat, goal_spot(), marks, known, _seen)
-	hud.show_map(goal_text(), tr("ui_map_text") % [archive.found.size(), archive.total(), tr(Map.zone_at(boat.position.x).name)])
+	var known: Array = ocean.pockets.filter(func(pocket: Dictionary) -> bool:
+		return _seen.has(pocket.id) or (pocket.hidden and archive.installed.has("pockets")))
+	chart.open(boat, Map.data.wrecks.filter(func(wreck: Dictionary) -> bool: return _seen.has(wreck.id)), known)
+	_show_chart()
 	_lift_paper()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _show_chart() -> void:
+	hud.show_map(goal_text(), tr("ui_map_text") % [archive.found.size(), archive.total(), tr(Map.zone_at(boat.position.x).name)])
+
+
+## Игрок ткнул в карту. В нужном квадрате карандаш обводит само место, в чужом ставит точку.
+func _on_pick(place: Vector2) -> void:
+	var spot := Map.place(Map.data.goals[goal].target) if at_sea() else {}
+	_marked = not spot.is_empty() and Chart.same_square(place, Vector2(spot.x, spot.z))
+	chart.set_pin(Vector2(spot.x, spot.z) if _marked else place, spot.name if _marked else "")
+	sound.play("pencil")
+	hud.show_goal(goal_text())
+	_show_chart()
+
+
+## Новое место: старая отметка стирается, самописец называет квадрат.
+func _ask_mark() -> void:
+	_marked = false
+	chart.set_pin(Vector2.INF, "")
+	if at_sea():
+		var spot := Map.place(Map.data.goals[goal].target)
+		hud.say([{ who = "log", text = "say_mark", fill = [tr(spot.name), Chart.square(Vector2(spot.x, spot.z))] }])
 
 
 func _lift_paper() -> void:
@@ -456,6 +525,7 @@ func _check_goal(pocket: Dictionary) -> void:
 	if goal == before:
 		return
 	sound.play("found", 0.0)
+	_ask_mark()
 	hud.show_goal(goal_text())
 	if not boat.adrift and finale.step == "" and not inside.carrying:
 		_keep()
@@ -476,7 +546,23 @@ func goal_kind() -> String:
 
 
 func goal_text() -> String:
+	if at_sea() and not _marked:
+		var spot := Map.place(Map.data.goals[goal].target)
+		return tr("ui_goal_mark") % [tr(spot.name), Chart.square(Vector2(spot.x, spot.z))]
 	return tr(Map.data.goals[goal].text)
+
+
+## Задание в море: место для него игрок сам отмечает на карте.
+func at_sea() -> bool:
+	return goal_kind() in ["wreck", "pocket"]
+
+
+## Куда показывают приборы: в море на отметку игрока, рядом с делом на само дело.
+func heading() -> Vector3:
+	if at_sea():
+		return Map.on_floor({ x = chart.pin.x, z = chart.pin.y }) if chart.pin != Vector2.INF else Vector3.INF
+	var spot := goal_spot()
+	return Map.on_floor(spot) if spot else Vector3.INF
 
 
 ## Куда сейчас плыть. Пусто, если дело внутри лодки.
@@ -505,10 +591,10 @@ func _watch_boat(delta: float) -> void:
 	if boat.battery < 20.0 and not boat.adrift:
 		_say_once("dark" if boat.battery == 0.0 else "cold", 60.0)
 	if boat.swelling > 0.0:
-		_say_once("rise_2" if boat.swelling > 8.0 else "rise_1", 9.0)
+		_say_once("rise_2" if boat.swelling > Boat.EASE else "rise_1", 12.0)
 		if _once_in("swell", 1.6):
 			sound.play("creak", 0.4)
-			player.trauma = maxf(player.trauma, 0.25 + boat.swelling * 0.02)
+			player.trauma = maxf(player.trauma, minf(0.12 + boat.swelling * 0.015, 0.6))
 	_fuse_left -= delta
 	if _fuse_left < 0.0:
 		_fuse_left = randf_range(FUSE_TIME[0], FUSE_TIME[1])
@@ -524,7 +610,7 @@ func _clear_air(delta: float) -> void:
 	RenderingServer.global_shader_parameter_set("air", _air)
 	var sea: Environment = (%Water as WorldEnvironment).environment
 	sea.fog_density = lerpf(0.034, 0.006, _air)
-	sea.ambient_light_energy = lerpf(0.1, 1.5, _air)
+	sea.ambient_light_energy = lerpf(0.2, 1.5, _air)
 
 
 func _on_damaged(amount: float, kind: String) -> void:
@@ -573,11 +659,16 @@ func begin(fresh: bool) -> void:
 	_playing = true
 	player.frozen = false
 	_fuse_left = randf_range(FUSE_TIME[0], FUSE_TIME[1])
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	boat.shoot()
+	inside.awake = true
+	sit_down(true)
 	hud.flash(Color.BLACK, 1.0)
 	if fresh:
 		hud.say(Map.data.intro)
+		get_tree().create_timer(9.0).timeout.connect(func() -> void:
+			if player.seated:
+				hud.note("ui_stand_tip"))
+	if at_sea() and not _marked:
+		_ask_mark()
 	hud.show_goal(goal_text())
 
 
@@ -591,7 +682,11 @@ func _pause(on: bool) -> void:
 
 func _on_menu(action: String) -> void:
 	match action:
-		"new": begin(true)
+		"new":
+			title.stop()
+			hud.feed.visible = false
+			hud.open("")
+			%Prologue.start(hud, sound)
 		"continue": begin(false)
 		"resume": _pause(false)
 		"options":
@@ -614,7 +709,7 @@ func save() -> void:
 	var file := FileAccess.open(SAVE, FileAccess.WRITE)
 	file.store_string(JSON.stringify({
 		goal = _safe_goal, at = [place.x, place.y, place.z], turn = _safe.basis.get_euler().y,
-		seen = _seen, shots = shots, boxes = archive.found, upgrades = archive.installed,
+		seen = _seen, shots = shots, pin = [chart.pin.x, chart.pin.y] if _marked else [], boxes = archive.found, upgrades = archive.installed,
 		tray = _loose_box(), tape = _tape, adrift = _adrift_saved, story = STORY,
 	}))
 
@@ -644,6 +739,10 @@ func _load() -> bool:
 	goal = int(data.goal)
 	_safe_goal = goal
 	_seen = data.seen
+	var pin: Array = data.get("pin", [])
+	_marked = not pin.is_empty()
+	if _marked:
+		chart.set_pin(Vector2(pin[0], pin[1]), Map.place(Map.data.goals[goal].target).name if at_sea() else "")
 	shots = data.shots
 	boat.transform = Transform3D(Basis(Vector3.UP, data.turn), Vector3(data.at[0], data.at[1], data.at[2]))
 	_safe = boat.transform
@@ -704,7 +803,9 @@ func _after_ending() -> void:
 		get_tree().reload_current_scene()
 		return
 	_over = ""
-	goal = _safe_goal
+	if goal != _safe_goal:
+		goal = _safe_goal
+		_ask_mark()
 	inside.seal_all()
 	inside.reset_box(_loose_box())
 	inside.fused = true
@@ -724,4 +825,4 @@ func _after_ending() -> void:
 	player.frozen = false
 	hud.open("")
 	hud.show_goal(goal_text())
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	sit_down(true)

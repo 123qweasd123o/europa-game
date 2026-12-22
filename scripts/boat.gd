@@ -7,7 +7,6 @@ signal noticed(beast: String) ## животное почуяло лодку
 signal grabbed(beast: String) ## животное вцепилось
 signal damaged(amount: float, kind: String)
 signal shocked
-signal pulsed ## игрок послал импульс эха
 signal sunk
 signal lured(done: bool) ## приманка пошла или их больше нет
 
@@ -15,7 +14,9 @@ const SPEED: Array[float] = [1.2, 1.9, 2.8, 3.9] ## м/с для ступене�
 const HEAT: Array[float] = [6.0, 42.0, 80.0, 140.0] ## на сколько метров чувствуют тепло
 const CHARGE: Array[float] = [0.0, 0.12, 0.3, 0.6] ## заряд батареи, % в секунду
 const SHOCK_COST := 18.0
-const PULSE_COST := 3.0
+const RADAR_COST := 0.015 ## % в секунду
+const EASE := 12.0 ## столько метров выше безопасного корпус только скрипит
+const ZOOM := [74.0, 34.0] ## угол носовой камеры: обычный и вблизи
 const DRIFT_SPEED := 2.7 ## реактор мёртв, плывём на батарее
 const DOCK_SPEED := 2.2
 const RISE_SPEED := 2.4
@@ -33,8 +34,10 @@ var battery := 80.0
 var hidden := false ## лодка в тихом кармане
 var netted := false
 var leaks := 0 ## сколько пробоин сейчас течёт
-var loud := 0.0 ## сколько секунд лодку ещё слышно после импульса
+var loud := 0.0 ## сколько секунд лодку ещё слышно после пилы
 var trauma := 0.0 ## тряска, 0..1
+var radar := true ## радар крутится, но его немного слышно
+var zoomed := false ## камера приблизила
 var adrift := false ## реактор мёртв
 var lures := 0
 var cooling := false ## улучшения из ящиков
@@ -53,7 +56,7 @@ var _probe := 0
 @onready var head: Node3D = %Head
 @onready var lamp: SpotLight3D = %Lamp
 @onready var arc: OmniLight3D = %Arc
-@onready var camera: Camera3D = %BowCamera ## снимает по кнопке
+@onready var camera: Camera3D = %BowCamera ## её видно на большом экране
 @onready var arm_camera: Camera3D = %ArmCamera
 @onready var window: Camera3D = %WindowCamera ## вид из окошек
 
@@ -76,7 +79,10 @@ func _process(delta: float) -> void:
 	lamp.light_energy = _lamp_power * weak * (randf_range(0.1, 0.9) if _flicker > 0.0 else 1.0)
 	%Beam.visible = lamp.visible and _flicker == 0.0
 	%SideLight.visible = lamp.visible
+	var ahead := -basis.z
+	RenderingServer.global_shader_parameter_set("haze_way", Vector4(ahead.x, ahead.y, ahead.z, lamp.light_energy / _lamp_power if lamp.visible else 0.0))
 	arc.light_energy = move_toward(arc.light_energy, 0.0, delta * 60.0)
+	camera.fov = lerpf(camera.fov, ZOOM[int(zoomed)], minf(delta * 3.0, 1.0))
 	var depth := position.y - Map.floor_at(position.x, position.z)
 	%Silt.emitting = depth < 7.0 and velocity.length() > 1.0
 	%Silt.global_position = Vector3(position.x, position.y - depth + 0.5, position.z)
@@ -92,6 +98,8 @@ func _physics_process(delta: float) -> void:
 		charge = -0.04 - 0.03 * velocity.length() / DRIFT_SPEED
 	if lamp.visible:
 		charge -= 0.06
+	if radar:
+		charge -= RADAR_COST
 	spend(-charge * delta)
 	if battery == 0.0:
 		lamp.visible = false
@@ -135,8 +143,8 @@ func _physics_process(delta: float) -> void:
 ## Выше опасной высоты снаружи давит слабее, чем внутри, и корпус раздувает.
 func _swell(delta: float) -> void:
 	swelling = position.y - Map.limit_at(position.x, position.z)
-	if swelling > 0.0:
-		hurt((0.6 + swelling * 0.25) * delta, "")
+	if swelling > EASE:
+		hurt((0.4 + (swelling - EASE) * 0.2) * delta, "")
 
 
 ## Датчики стен: по одному лучу за кадр, чтобы ничего не стоило.
@@ -219,12 +227,7 @@ func lose_reactor() -> void:
 
 func heat_radius() -> float:
 	var step := mini(int(heat), 2)
-	return lerpf(HEAT[step], HEAT[step + 1], heat - step) * (1.5 if loud > 0.0 else 1.0)
-
-
-## Один кадр с носовой камеры. До следующего нажатия на экране стоит он.
-func shoot() -> void:
-	(%BowView as SubViewport).render_target_update_mode = SubViewport.UPDATE_ONCE
+	return lerpf(HEAT[step], HEAT[step + 1], heat - step) * (1.5 if loud > 0.0 else 1.0) * (1.1 if radar else 1.0)
 
 
 ## Камеры рисуют море, только пока на них смотрят.
@@ -249,15 +252,6 @@ func shock() -> bool:
 		if beast.stuck or beast.global_position.distance_to(global_position) < 30.0:
 			beast.zap()
 	return true
-
-
-## Импульс эха: видно всё вокруг, но и нас слышно дальше.
-func pulse() -> void:
-	if battery < PULSE_COST:
-		return
-	spend(PULSE_COST)
-	loud = 5.0
-	pulsed.emit()
 
 
 func hurt(amount: float, kind: String) -> void:

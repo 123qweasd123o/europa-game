@@ -1,8 +1,9 @@
 extends SceneTree
 ## Быстрая проверка, что игра проходится. Стирает сохранение игры!
 ## Нажимает настоящие кнопки в лодке, как это делает игрок мышкой.
-## walk: бродит по лодке и ищет, где можно застрять, проверяет все приборы, плывёт к лодке 18,
-##       достаёт ящик и ставит его в стойку, чинит течь.
+## intro: смотрит заставку новой игры целиком, потом ещё раз и пропускает её щелчком.
+## walk: садится в кресло и встаёт, проверяет экран, радар и отметку на карте, бродит по лодке
+##       и ищет, где можно застрять, плывёт к лодке 18, достаёт ящик и ставит его в стойку, чинит течь.
 ## danger: ловит петлю, сбрасывает её разрядом, уводит приманкой, гибнет и возвращается.
 ## story: проходит все задания подряд до сигнала на Марс, лодку по местам переносит сам.
 ## godot --headless --fixed-fps 60 -s res://tools/smoke_test.gd
@@ -12,6 +13,7 @@ extends SceneTree
 var game: Node
 var map: Node
 var failed := 0
+var _climb := 0.0 ## упёрлись в склон: сколько метров ещё подняться или опуститься
 
 
 func _initialize() -> void:
@@ -20,7 +22,10 @@ func _initialize() -> void:
 
 func _run() -> void:
 	map = root.get_node("Map")
+	root.size = Vector2i(1280, 720)
 	var part := OS.get_cmdline_user_args()
+	if part.is_empty() or "intro" in part:
+		await _test_intro()
 	if part.is_empty() or "walk" in part:
 		await _test_walk()
 	if part.is_empty() or "danger" in part:
@@ -48,26 +53,56 @@ func _run() -> void:
 	quit(failed)
 
 
+func _test_intro() -> void:
+	for skip in [false, true]:
+		game = load("res://scenes/main.tscn").instantiate()
+		root.add_child(game)
+		await _wait(0.3)
+		game._on_menu("new")
+		await _wait(3.0)
+		_check("заставка идёт, игра ещё не началась", not game._playing)
+		if skip:
+			await _click()
+		else:
+			await _wait(75.0)
+		await _wait(0.5)
+		_check("после заставки игрок сидит у пульта", game._playing and game.player.seated and game.player.eyes.current)
+		_check("заставка за собой убрала", game.get_node("%Prologue").get_children().all(func(n: Node) -> bool: return n.is_queued_for_deletion()))
+		game.free()
+	game = null
+
+
 func _test_walk() -> void:
-	await _start()
+	await _start(true, false)
 	var boat: Node3D = game.boat
+	_check("игра начинается в кресле", game.player.seated)
+	game._process(0.0)
+	await _wait(0.2)
+	_check("экран перед лицом живой", game.inside.finder.is_visible_in_tree() and boat.picture() != null)
+	var beam: float = game.inside.echo.beam
+	await _wait(1.0)
+	_check("радар крутится сам", game.inside.echo.beam != beam)
+	await _test_chart()
+	await _leave_seat()
+	_check("правая кнопка поднимает из кресла", not game.player.seated)
 	_check("застрять негде: из каждой точки пола можно выйти", _try_to_get_stuck())
-	await _walk(Vector2(0, 2.4))
-	_check("игрок дошёл до кормы", game.player.position.z > 2.2)
+	await _walk(Vector2(0, 2.3))
+	_check("игрок дошёл до кормы", game.player.position.z > 2.1)
 	await _press("lever_power")
 	_check("рычаг меняет мощность", boat.reactor == 2)
-	await _walk(Vector2(0, -3.9))
-	_check("игрок прошёл через люк к пульту", game.player.position.z < -3.7)
+	await _walk(Vector2(0, -3.1))
+	_check("игрок прошёл через люк к пульту", game.player.position.z < -2.9)
 
 	await _press("note_1")
 	_check("лист открывается и ходить нельзя", game.hud.reading() and game.player.frozen)
 	await _click()
 	_check("лист убирается", not game.hud.reading() and not game.player.frozen)
-	await _press("chart")
-	_check("карта открывается", game.hud.reading())
-	await _click()
+	await _press("btn_ping")
+	_check("кнопка выключает радар", not boat.radar)
+	await _press("btn_ping")
 	await _press("btn_camera")
-	_check("камера снимает", game.inside._shown < 0.9)
+	_check("кнопка приближает картинку", boat.zoomed)
+	await _press("btn_camera")
 	await _press("btn_lamp")
 	_check("фара гаснет", not boat.lamp.visible)
 	await _press("btn_lamp")
@@ -129,14 +164,14 @@ func _test_danger() -> void:
 	boat.position = petlya.position + Vector3(0, 1, 32)
 	await _wait(0.3)
 	boat.look_at(petlya.position)
-	await _wait(0.1)
-	await _press("btn_camera")
-	await _wait(2.5)
-	_check("животное попало в альбом", not game.shots.is_empty())
+	game.sit_down(true)
+	await _wait(3.0)
+	_check("животное само попало в запись", not game.shots.is_empty())
+	await _leave_seat()
 
 	var limit: float = map.limit_at(boat.position.x, boat.position.z)
 	boat.hull = 100.0
-	boat.position.y = limit + 10.0
+	boat.position.y = limit + 24.0
 	await _wait(3.0)
 	_check("слишком высоко корпус раздувает", boat.hull < 96.0)
 	boat.position = map.on_floor(map.data.pockets[0], 12.0)
@@ -158,6 +193,30 @@ func _test_danger() -> void:
 		and game.inside.part("slot_18").has_node("box") and game.offer("tray_door") != "" and game.offer("tape_player") != "")
 
 
+## Открывает карту и ставит две отметки: сначала мимо, потом в квадрат лодки 18.
+func _test_chart() -> void:
+	_check("точки ещё нет, приборам показывать некуда", game.heading() == Vector3.INF)
+	game.press("chart")
+	game.release()
+	_check("карта открывается и отпускает мышь", game.hud.reading() and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE)
+	var wreck: Dictionary = map.place("boat18")
+	game.chart.picked.emit(Vector2(wreck.x + 700.0, wreck.z))
+	_check("чужой квадрат не считается", not game._marked)
+	game.chart.picked.emit(Vector2(wreck.x + 5.0, wreck.z - 5.0))
+	_check("верный квадрат ставит отметку на лодку 18", game._marked and game.heading().distance_to(map.on_floor(wreck)) < 1.0)
+	var event := InputEventAction.new()
+	event.action = "leave"
+	event.pressed = true
+	Input.parse_input_event(event)
+	await _wait(0.2)
+	_check("карта убирается", not game.hud.reading())
+
+
+func _leave_seat() -> void:
+	game._get_up()
+	await _wait(1.0)
+
+
 ## Со всех точек пола идём во все стороны. Плохо, если есть место, откуда не выйти ни в одну.
 func _try_to_get_stuck() -> bool:
 	var player: Node3D = game.player
@@ -167,7 +226,7 @@ func _try_to_get_stuck() -> bool:
 			for j in 7:
 				var from: Vector2 = room.position + room.size * Vector2(i, j) / 6.0
 				# Просто идём к люку и к корме, скользя по стенам.
-				for to: Vector2 in [Vector2(0, -3.9), Vector2(0, 2.4)]:
+				for to: Vector2 in [Vector2(0, -3.1), Vector2(0, 2.3)]:
 					player.position = Vector3(from.x, home.y, from.y)
 					for step in 900:
 						var here := Vector2(player.position.x, player.position.z)
@@ -316,8 +375,22 @@ func _press(id: String, hold := 0.1) -> void:
 	var thing: RefCounted = game.inside._things[id]
 	var at: Vector3 = thing.node.global_transform * thing.box.get_center()
 	var player: Node3D = game.player
-	if not player.seated and not player.frozen:
-		var spot: Vector2 = player._on_floor(Vector2(at.x, at.z) + Vector2(-signf(at.x) * (1.0 if id.begins_with("slot_") else 0.5), 0.55 if at.z < -4.0 else 0.0))
+	var helm: bool = at.z < -3.4 and not player.seated and not player.frozen
+	if player.seated and at.z >= -3.4 and not game.arm.working:
+		await _leave_seat()
+	if helm: # приборы у экрана нажимают из кресла
+		game.sit_down(true)
+	if player.seated and not game.arm.working:
+		for i in 90: # ведём курсор к кнопке, голова поворачивается за ним
+			var cursor := InputEventMouseMotion.new()
+			cursor.position = root.get_final_transform() * player.eyes.unproject_position(at).clamp(Vector2.ONE, Vector2(1279, 719))
+			cursor.global_position = cursor.position
+			Input.parse_input_event(cursor)
+			await physics_frame
+		if game.inside.hover != id:
+			print("    курсор на ", id, " попал в «", game.inside.hover, "»")
+	elif not player.frozen:
+		var spot: Vector2 = player._on_floor(Vector2(at.x, at.z) + Vector2(-signf(at.x) * (1.0 if id.begins_with("slot_") else 0.5), 0.0))
 		player.position.x = spot.x
 		player.position.z = spot.y
 		await _wait(0.1)
@@ -328,6 +401,8 @@ func _press(id: String, hold := 0.1) -> void:
 		if game.inside.hover != id:
 			print("    взгляд на ", id, " попал в «", game.inside.hover, "»")
 	await _click(hold)
+	if helm and not game.arm.working and not game.hud.reading():
+		await _leave_seat()
 
 
 func _lever(way: float, seconds: float) -> void:
@@ -347,7 +422,7 @@ func _click(hold := 0.1) -> void:
 		await _wait(hold if down else 0.1)
 
 
-func _start(fresh := true) -> void:
+func _start(fresh := true, get_up := true) -> void:
 	if game:
 		game.free()
 	game = load("res://scenes/main.tscn").instantiate()
@@ -355,6 +430,8 @@ func _start(fresh := true) -> void:
 	await _wait(0.3)
 	game.begin(fresh)
 	await _wait(0.3)
+	if get_up:
+		await _leave_seat()
 
 
 func _walk(to: Vector2) -> void:
@@ -385,6 +462,11 @@ func _steer(spot: Dictionary, height: float) -> void:
 	boat.drive = 1.0 if absf(turn) < 1.0 else 0.0
 	_keep("btn_left" if turn < 0.0 else "btn_right") if absf(turn) > 0.06 else game.release()
 	var gap: float = height - (boat.position.y - map.floor_at(boat.position.x, boat.position.z))
+	# Упёрлись в склон: поднимаемся над ним, упёрлись в свод: опускаемся, как сделал бы игрок.
+	_climb = move_toward(_climb, 0.0, 0.01)
+	if boat.get_slide_collision_count() > 0:
+		_climb = 12.0 if boat.get_slide_collision(0).get_normal().y > -0.3 else -6.0
+	gap += _climb
 	game.inside.lever = 0.0 if absf(gap) < 1.0 else signf(gap)
 
 

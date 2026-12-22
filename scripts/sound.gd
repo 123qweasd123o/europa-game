@@ -1,7 +1,8 @@
 class_name Sound
 extends Node
-## Все звуки игра собирает сама при запуске, звуковых файлов нет.
-## Чтобы поставить свой звук, положи файл в проект и замени поток в _ready.
+## Звуки лодки и приборов. Короткие собираются прямо здесь при запуске, остальные лежат
+## в папке sounds/, их делает tools/make_sounds.py. Звуки темноты вокруг ведёт dread.gd.
+## Чтобы поставить свой звук, замени файл в sounds/ другим с тем же именем.
 
 const RATE := 22050
 const HEARING := 160.0 ## с какого расстояния слышны щелчки хищника
@@ -39,8 +40,6 @@ func _ready() -> void:
 		return randf_range(-1, 1) * signf(sin(TAU * 60 * t)) * exp(-t * 7))
 	_add("lever", 0.3, -8.0, func(t: float) -> float:
 		return (randf_range(-0.6, 0.6) + sin(TAU * 85 * t)) * exp(-t * 18))
-	_add("pulse", 1.8, -8.0, func(t: float) -> float:
-		return sin(TAU * (1180 - 25 * t) * t) * exp(-t * 2.6) * minf(t * 80, 1.0))
 	_add("photo", 0.18, -8.0, func(t: float) -> float:
 		return randf_range(-1, 1) * (exp(-t * 90) + (exp(-(t - 0.09) * 90) if t > 0.09 else 0.0)))
 	_add("found", 0.9, -12.0, func(t: float) -> float:
@@ -59,18 +58,39 @@ func _ready() -> void:
 		return (randf_range(-0.4, 0.4) * exp(-t * 14) + 0.3 * sin(TAU * (200 + 2400 * t) * t)) * exp(-t * 6))
 	_add("beat", 0.4, -8.0, func(t: float) -> float:
 		return sin(TAU * 48 * t) * (exp(-t * 26) + (0.7 * exp(-(t - 0.18) * 26) if t > 0.18 else 0.0)))
-	_add("creak", 2.4, -12.0, func(t: float) -> float:
-		return sin(TAU * (70 + 14 * sin(t * 5.0)) * t + 3.0 * sin(TAU * 7 * t)) * sin(PI * t / 2.4) * 0.7)
 	_add("roar", 4.0, -4.0, func(t: float) -> float:
 		return (sin(TAU * (38 - 3 * t) * t + 2.0 * sin(TAU * 5.5 * t)) + randf_range(-0.15, 0.15)) * sin(PI * t / 4.0))
 	_add("boom", 4.0, 0.0, func(t: float) -> float:
 		return clampf((randf_range(-0.8, 0.8) + 1.6 * sin(TAU * (44 - 5 * t) * t)) * exp(-t * 1.1), -1, 1))
+	_take("creak", ["groan_1", "groan_2", "groan_3"], -13.0)
+	_take("blip", ["blip"], -30.0)
+	_take("contact", ["contact"], -17.0)
+	_take("zoom", ["zoom"], -16.0)
+	_take("seat", ["seat"], -10.0)
+	_take("pencil", ["pencil"], -10.0)
+	for id: String in ["sun", "fall", "melt", "plunge"]:
+		_take(id, [id], -6.0)
 	boat.damaged.connect(func(_amount: float, kind: String) -> void: play(kind))
 	boat.shocked.connect(play.bind("shock"))
-	boat.pulsed.connect(play.bind("pulse"))
 	boat.noticed.connect(func(beast: String) -> void:
 		if beast == "kochegar":
 			play("roar", 0.02))
+
+
+## Звук из файлов: каждый раз играет один из них наугад.
+func _take(id: String, files: Array, volume: float) -> void:
+	_once[id] = _player(Sound.pick(files), volume)
+
+
+static func pick(files: Array) -> AudioStreamRandomizer:
+	var any := AudioStreamRandomizer.new()
+	for file: String in files:
+		any.add_stream(-1, load("res://sounds/%s.ogg" % file))
+	return any
+
+
+func stop(id: String) -> void:
+	_once[id].stop()
 
 
 func play(id: String, spread := 0.1) -> void:
@@ -90,8 +110,12 @@ func play_at(id: String, distance: float, hearing: float) -> void:
 
 func _process(delta: float) -> void:
 	_hum.pitch_scale = 0.8 + boat.heat * 0.2 + boat.velocity.length() * 0.02
-	_hum.volume_db = -34.0 if boat.adrift or boat.battery == 0.0 else -18.0 + boat.heat * 2.0
-	_water.volume_db = -17.0 + boat.velocity.length() * 0.7
+	# Лодка гудит тихо, чтобы стуки и стоны снаружи были слышны. В заставке её нет совсем.
+	_hum.volume_db = -36.0 if boat.adrift or boat.battery == 0.0 else -25.0 + boat.heat * 3.0
+	_water.volume_db = -27.0 + boat.velocity.length() * 1.6
+	if not inside.awake:
+		_hum.volume_db = -60.0
+		_water.volume_db = -60.0
 	_hiss.volume_db = -60.0 if boat.leaks == 0 else -22.0 + boat.leaks * 3.0
 	var closest: Beast = null
 	var gap := HEARING

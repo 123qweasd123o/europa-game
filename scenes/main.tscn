@@ -17,17 +17,19 @@
 [ext_resource type="Script" path="res://scripts/title.gd" id="19"]
 [ext_resource type="Shader" path="res://shaders/lake.gdshader" id="18"]
 [ext_resource type="Texture2D" path="res://textures/noise.tres" id="15"]
+[ext_resource type="Script" path="res://scripts/dread.gd" id="20"]
+[ext_resource type="Script" path="res://scripts/prologue.gd" id="21"]
 
 [sub_resource type="Environment" id="water"]
 background_mode = 1
 background_color = Color(0.0065, 0.0194, 0.022, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.3, 0.55, 0.65, 1)
-ambient_light_energy = 0.1
+ambient_light_energy = 0.2
 glow_enabled = true
 glow_intensity = 0.6
 fog_enabled = true
-fog_light_color = Color(0.0065, 0.0194, 0.022, 1)
+fog_light_color = Color(0.03, 0.098, 0.108, 1)
 fog_density = 0.034
 
 [sub_resource type="Environment" id="air"]
@@ -119,3 +121,16 @@ script = ExtResource("17")
 [node name="Title" type="Node3D" parent="."]
 unique_name_in_owner = true
 script = ExtResource("19")
+
+[node name="Dread" type="Node3D" parent="." node_paths=PackedStringArray("boat", "inside", "player")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1000, 0)
+script = ExtResource("20")
+boat = NodePath("../Boat")
+inside = NodePath("../Interior")
+player = NodePath("../Player")
+
+[node name="Prologue" type="Node3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1200, 5000, 600)
+script = ExtResource("21")

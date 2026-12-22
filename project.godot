@@ -20,6 +20,10 @@ window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[gui]
+
+theme/custom_font="res://fonts/PTMono.ttf"
+
 [input]
 
 forward={
@@ -85,6 +89,10 @@ environment/defaults/default_clear_color=Color(0, 0, 0, 1)
 
 [shader_globals]
 
+haze_way={
+"type": "vec4",
+"value": Vector4(0, 0, -1, 0)
+}
 air={
 "type": "float",
 "value": 0.0

@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" path="res://models/boat_in.glb" id="2"]
 [ext_resource type="Script" path="res://scripts/gauge.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/echo.gd" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/seat.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/shield.tscn" id="6"]
 
 [sub_resource type="StandardMaterial3D" id="drop"]
 billboard_mode = 3
@@ -55,6 +57,13 @@ script = ExtResource("1")
 
 [node name="Room" parent="." instance=ExtResource("2")]
 unique_name_in_owner = true
+
+[node name="Seat" parent="." instance=ExtResource("5")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.72)
+
+[node name="Shield" parent="." instance=ExtResource("6")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 3.12)
 
 [node name="Glow" type="OmniLight3D" parent="."]
 unique_name_in_owner = true

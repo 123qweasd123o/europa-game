@@ -1,3 +1,4 @@
+#include "res://shaders/haze.gdshaderinc"
 // Общее для дна и льда: мутная вода и волна эха, которая бежит от щелчка или импульса.
 global uniform vec4 ping; // xyz откуда, w радиус волны в метрах
 global uniform float ping_power;
@@ -16,5 +17,6 @@ vec4 sea_fog(vec3 at, vec3 eye) {
 		glow = vec3(0.10, 0.75, 0.80) * ping_power * (edge * 0.8 + dots * 0.5) * exp(-far * 0.008);
 	}
 	float amount = 1.0 - exp(-far * mix(murk, 0.006, air));
-	return vec4(mix(deep, vec3(0.03, 0.035, 0.03), air) + glow / max(amount, 0.15), amount);
+	vec3 water = deep + haze_at((at - eye) / max(far, 0.01)) ;
+	return vec4(mix(water, vec3(0.03, 0.035, 0.03), air) + glow / max(amount, 0.15), amount);
 }

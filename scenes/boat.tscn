@@ -6,6 +6,10 @@
 [ext_resource type="PackedScene" path="res://models/module_3.glb" id="6"]
 [ext_resource type="Shader" path="res://shaders/beam.gdshader" id="3"]
 [ext_resource type="Texture2D" path="res://textures/noise.tres" id="4"]
+[ext_resource type="Script" path="res://scripts/viewfinder.gd" id="7"]
+[ext_resource type="Shader" path="res://shaders/haze.gdshader" id="8"]
+[ext_resource type="Shader" path="res://shaders/sparks.gdshader" id="9"]
+[ext_resource type="Script" path="res://scripts/sparks.gd" id="10"]
 
 [sub_resource type="CapsuleShape3D" id="hull"]
 radius = 2.0
@@ -112,6 +116,24 @@ gravity = Vector3(0, 1, 0)
 scale_min = 0.4
 scale_max = 1.6
 
+[sub_resource type="ShaderMaterial" id="haze"]
+render_priority = -1
+shader = ExtResource("8")
+shader_parameter/cloud = ExtResource("4")
+
+[sub_resource type="SphereMesh" id="haze_ball"]
+material = SubResource("haze")
+radius = 255.0
+height = 510.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="ShaderMaterial" id="sparks"]
+shader = ExtResource("9")
+
+[sub_resource type="QuadMesh" id="spark"]
+material = SubResource("sparks")
+
 [node name="Boat" type="CharacterBody3D"]
 motion_mode = 1
 script = ExtResource("1")
@@ -143,7 +165,7 @@ remote_path = NodePath("../../BowView/BowCamera")
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 1.1, 0)
 light_color = Color(0.95, 0.95, 0.8, 1)
-light_energy = 48.0
+light_energy = 75.0
 spot_range = 85.0
 spot_attenuation = 0.9
 spot_angle = 34.0
@@ -158,9 +180,9 @@ mesh = SubResource("cone")
 [node name="SideLight" type="OmniLight3D" parent="."]
 unique_name_in_owner = true
 light_color = Color(0.8, 0.95, 0.9, 1)
-light_energy = 3.0
-omni_range = 26.0
-omni_attenuation = 0.8
+light_energy = 13.0
+omni_range = 42.0
+omni_attenuation = 1.0
 
 [node name="Arc" type="OmniLight3D" parent="."]
 unique_name_in_owner = true
@@ -176,6 +198,18 @@ randomness = 1.0
 visibility_aabb = AABB(-60, -40, -60, 120, 80, 120)
 process_material = SubResource("snow")
 draw_pass_1 = SubResource("flake")
+
+[node name="Haze" type="MeshInstance3D" parent="."]
+unique_name_in_owner = true
+cast_shadow = 0
+mesh = SubResource("haze_ball")
+
+[node name="Sparks" type="MultiMeshInstance3D" parent="."]
+unique_name_in_owner = true
+cast_shadow = 0
+extra_cull_margin = 200.0
+script = ExtResource("10")
+mesh = SubResource("spark")
 
 [node name="Silt" type="GPUParticles3D" parent="."]
 unique_name_in_owner = true
@@ -209,7 +243,7 @@ draw_pass_1 = SubResource("bubble")
 
 [node name="BowView" type="SubViewport" parent="."]
 unique_name_in_owner = true
-size = Vector2i(640, 360)
+size = Vector2i(800, 450)
 render_target_update_mode = 0
 
 [node name="BowCamera" type="Camera3D" parent="BowView"]
@@ -219,6 +253,12 @@ current = true
 fov = 74.0
 near = 0.3
 far = 260.0
+
+[node name="Finder" type="Control" parent="BowView"]
+unique_name_in_owner = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("7")
 
 [node name="ArmView" type="SubViewport" parent="."]
 unique_name_in_owner = true

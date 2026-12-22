@@ -47,6 +47,6 @@ func _build(origin: Vector3) -> void:
 	chunk.mesh = mesh
 	chunk.material_override = material
 	chunk.position = origin
-	chunk.visibility_range_end = 260.0
+	chunk.visibility_range_end = 210.0
 	add_child(chunk)
 	chunk.create_trimesh_collision()

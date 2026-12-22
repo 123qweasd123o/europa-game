@@ -1,6 +1,6 @@
 keys,en,ru
 ui_title,EUROPA,ЕВРОПА
-ui_subtitle,Expedition 20. Alpha 3,Экспедиция 20. Альфа 3
+ui_subtitle,Expedition 20. Alpha 4,Экспедиция 20. Альфа 4
 ui_continue,Continue,Продолжить
 ui_new,New game,Новая игра
 ui_options,Options,Настройки
@@ -8,7 +8,7 @@ ui_quit,Quit,Выйти
 ui_pause,Paused,Пауза
 ui_pause_tip,The game saves by itself at every goal and in quiet places,Игра сохраняется сама после каждой цели и в тихих местах
 ui_resume,Resume,Вернуться
-ui_photos,Photos,Снимки
+ui_photos,Camera records,Записи камеры
 ui_to_title,Main menu,В главное меню
 ui_mouse,Mouse sensitivity,Чувствительность мыши
 ui_volume,Volume,Громкость
@@ -18,15 +18,15 @@ ui_language,Language,Язык
 ui_invert,Invert mouse vertically,Перевернуть мышь по вертикали
 ui_fullscreen,Fullscreen,Во весь экран
 ui_back,Back,Назад
-ui_photo_count,Photos: %d of %d,Снимки: %d из %d
-ui_photo_new,"On film: %s, %d of %d","Снято: %s, %d из %d"
+ui_photo_count,Recorded: %d of %d,Записано: %d из %d
+ui_photo_new,"Recorded: %s, %d of %d","Записано: %s, %d из %d"
 ui_zone_rubicon,The Rubicon,Рубикон
 ui_zone_lake,The Pocket,Карман
 ui_upload_melt,Drilling...,Буй бурит...
 ui_upload_map,Uploading coordinates...,Передаю координаты...
 ui_upload_boxes,Uploading black boxes: %d of %d,Передаю чёрные ящики: %d из %d
 ui_return_pocket,Back to the last safe place,Вернуться в последнее безопасное место
-ui_ending_sent,Black boxes sent to Mars: %d of %d. Photos: %d of %d.,Чёрных ящиков ушло на Марс: %d из %d. Снимков: %d из %d.
+ui_ending_sent,Black boxes sent to Mars: %d of %d. Creatures recorded: %d of %d.,Чёрных ящиков ушло на Марс: %d из %d. Записано животных: %d из %d.
 ui_arm_blocked,Can't get close. Come around from another side,Не подойти. Зайди с другой стороны
 ui_put_away,Click to put away,Щелчок: убрать
 ui_do_patch,Hold: seal the leak,Держи: заделать течь
@@ -47,9 +47,9 @@ ui_do_btn_back,Back,Назад
 ui_do_btn_left,Hold: turn left,Держи: влево
 ui_do_btn_right,Hold: turn right,Держи: вправо
 ui_do_lever_depth,Hold and move the mouse: up or down,Держи и веди мышью: вверх или вниз
-ui_do_btn_camera,Take a picture,Сделать снимок
+ui_do_btn_camera,Bring closer or back,Приблизить или отдалить
 ui_do_btn_lamp,Lamp,Фара
-ui_do_btn_ping,Echo,Эхо
+ui_do_btn_ping,Radar: on or off,Радар: включить или выключить
 ui_do_btn_shock,Jolt through the hull,Разряд по корпусу
 ui_do_btn_decoy,Release a decoy,Выпустить приманку
 ui_do_arm_left,Hold: left,Держи: влево
@@ -76,3 +76,16 @@ ui_g_battery,charge,заряд
 ui_g_reactor,reactor: %d,реактор: %d
 ui_g_dead,reactor: off,реактор: мёртв
 ui_g_speed,speed: %.1f,ход: %.1f
+ui_do_seat,Sit at the helm,Сесть за пульт
+ui_goal_mark,"Mark on the chart: %s, square %s","Отметь на карте: %s, квадрат %s"
+ui_stand_tip,"To get up, just step away from the chair","Чтобы встать, просто шагни от кресла"
+ui_map_tip,Click a square to put a mark. Click past the chart to put it away,"Щёлкни по квадрату, чтобы поставить отметку. Щёлкни мимо карты, чтобы убрать"
+ui_skip,Click to skip,Щелчок: пропустить
+ui_ice,ICE: %.1f KM,ЛЁД: %.1f КМ
+ui_v_depth,%d m,%d м
+ui_row_a,A,А
+ui_row_b,B,Б
+ui_row_c,C,В
+ui_row_d,D,Г
+ui_row_e,E,Д
+ui_row_f,F,Е
