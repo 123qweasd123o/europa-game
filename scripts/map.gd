@@ -5,11 +5,6 @@ extends Node
 const HEIGHT := 140.0 ## метров в карте высот от чёрного до белого, то же число в tools/make_land.py
 
 const DEEP := 98400.0 ## глубина у самой низкой точки дна: над ней сто километров воды и лёд
-const COARSE := 60.0 ## шаг грубой сетки, по которой считается опасная высота
-## Насколько можно подняться над дном в каждой зоне, от Полюса до Сердца.
-## Лодка построена под давление дна, выше её раздует изнутри.
-const RISE: Array[float] = [72.0, 78.0, 92.0, 80.0, 84.0, 115.0]
-
 ## Рубикон и озеро дорисованы кодом к востоку от карты высот.
 const GATE := Vector2(2400, 600) ## вход в Рубикон
 const LAKE := Vector2(2790, 600) ## середина озера в Кармане
@@ -19,7 +14,12 @@ const NO_ROOF := 100000.0
 const DEPTH_CELL := 6.0 ## метров в одной точке карты глубин для радара
 
 var data: Dictionary
-var _limit: PackedFloat32Array
+var route: PackedVector2Array ## маршрут 19-го экипажа по низинам, от старта до Рубикона
+var stops := {} ## номер задания -> точка маршрута, где оно
+var marks: Array = [] ## опасные места на карте экипажа
+
+var _limit: PackedFloat32Array ## выше этой высоты скалы не прячут, грубая сетка
+var _coarse: float ## её шаг в метрах
 var _columns: int
 var _rows: int
 var _rough := FastNoiseLite.new()
@@ -36,7 +36,33 @@ func _enter_tree() -> void:
 	_bytes = image.get_data()
 	_w = image.get_width()
 	_h = image.get_height()
-	_measure()
+	_rough.frequency = 0.03
+	_read_route()
+
+
+## Маршрут и высоту укрытия считает tools/make_land.py вместе с дном.
+func _read_route() -> void:
+	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/route.json"))
+	for point: Array in plan.path:
+		route.append(Vector2(point[0], point[1]))
+	for goal: String in plan.stops:
+		stops[int(goal)] = int(plan.stops[goal])
+	marks = plan.marks
+	_limit = PackedFloat32Array(plan.limit["values"])
+	_coarse = plan.limit.step
+	_columns = int(plan.limit.columns)
+	_rows = _limit.size() / _columns
+
+
+## Ближайшая точка маршрута на участке между двумя номерами.
+func nearest_step(place: Vector2, from := 0, to := -1) -> int:
+	if to < 0:
+		to = route.size() - 1
+	var best := from
+	for i in range(from, to + 1):
+		if route[i].distance_squared_to(place) < route[best].distance_squared_to(place):
+			best = i
+	return best
 
 
 ## Высота дна в метрах в точке мира.
@@ -92,9 +118,9 @@ func roof_at(x: float, z: float) -> float:
 	return lerpf(170.0, _passage_roof(x, z), smoothstep(GATE.x - 24.0, GATE.x - 4.0, x))
 
 
-## Выше этой высоты корпус начинает раздувать.
+## Выше этой высоты скалы не прячут лодку, и её видно издалека.
 func limit_at(x: float, z: float) -> float:
-	return _rise_limit(x, z) if x < GATE.x - 70.0 else NO_ROOF
+	return _hideout(x, z) if x < GATE.x - 70.0 else NO_ROOF
 
 
 ## Середина Рубикона: проход петляет между скалами.
@@ -118,14 +144,13 @@ func _passage_roof(x: float, z: float) -> float:
 	return lerpf(77.0, dome, 1.0 - smoothstep(0.84, 0.97, out)) + _rough.get_noise_2d(x * 2.0, z * 2.0) * 3.0
 
 
-func _rise_limit(x: float, z: float) -> float:
-	var u := clampf(x / COARSE, 0.0, _columns - 1.001)
-	var v := clampf(z / COARSE, 0.0, _rows - 1.001)
+func _hideout(x: float, z: float) -> float:
+	var u := clampf(x / _coarse, 0.0, _columns - 1.001)
+	var v := clampf(z / _coarse, 0.0, _rows - 1.001)
 	var i := int(u)
 	var j := int(v)
 	var k := j * _columns + i
-	var smooth := lerpf(lerpf(_limit[k], _limit[k + 1], u - i), lerpf(_limit[k + _columns], _limit[k + _columns + 1], u - i), v - j)
-	return maxf(smooth, _sea_floor(x, z) + 26.0)
+	return lerpf(lerpf(_limit[k], _limit[k + 1], u - i), lerpf(_limit[k + _columns], _limit[k + _columns + 1], u - i), v - j)
 
 
 func on_floor(spot: Dictionary, above := 0.0) -> Vector3:
@@ -141,35 +166,6 @@ func zone_at(x: float) -> Dictionary:
 		if x < zone.to:
 			return zone
 	return data.zones[-1]
-
-
-func _measure() -> void:
-	_rough.frequency = 0.03
-	_columns = int(data.width / COARSE) + 2
-	_rows = int(data.depth / COARSE) + 2
-	var tops := PackedFloat32Array()
-	for j in _rows:
-		for i in _columns:
-			var top := 0.0
-			for a in 5:
-				for b in 5:
-					top += _sea_floor((i + a / 4.0 - 0.5) * COARSE, (j + b / 4.0 - 0.5) * COARSE)
-			tops.append(top / 25.0)
-	for j in _rows:
-		for i in _columns:
-			var sum := 0.0
-			for a in range(-1, 2):
-				for b in range(-1, 2):
-					sum += tops[clampi(j + a, 0, _rows - 1) * _columns + clampi(i + b, 0, _columns - 1)]
-			_limit.append(sum / 9.0 + _rise(i * COARSE))
-
-
-## Плавный переход опасной высоты между зонами.
-func _rise(x: float) -> float:
-	var depth := RISE[0]
-	for i in range(1, RISE.size()):
-		depth = lerpf(depth, RISE[i], smoothstep(-70.0, 70.0, x - data.zones[i - 1].to))
-	return depth
 
 
 ## Место из world.json по его id: обломок, зонд или карман.

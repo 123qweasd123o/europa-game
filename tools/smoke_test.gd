@@ -97,9 +97,7 @@ func _test_walk() -> void:
 	_check("лист открывается и ходить нельзя", game.hud.reading() and game.player.frozen)
 	await _click()
 	_check("лист убирается", not game.hud.reading() and not game.player.frozen)
-	await _press("note_9")
-	_check("лист о животных открывается", game.hud.reading())
-	await _click()
+	_check("тетради ещё нет, она в ящике лодки 18", not game.inside.part("book").visible)
 	await _press("btn_night")
 	_check("ночное зрение включается вместо фары", boat.night and not boat.lamp.visible)
 	var charge: float = boat.battery
@@ -129,7 +127,7 @@ func _test_walk() -> void:
 	_check("лодка доплыла до лодки 18", game.goal == 1)
 	await _press("btn_fwd")
 	_check("второе нажатие останавливает", boat.drive == 0.0)
-	await _grab()
+	await _grab(true)
 	_check("рука уложила ящик в шлюз", game.inside.tray == "boat18")
 	await _press("tray_door")
 	await _wait(2.6)
@@ -141,6 +139,18 @@ func _test_walk() -> void:
 	_check("ящик в своём гнезде", game.archive.found.has("boat18") and game.goal == 2)
 	await _press("tape_player")
 	_check("кассета играет", game.hud.busy())
+	await _press("book")
+	var book: Control = game.hud.get_node("%Book")
+	var page: String = book._title.text
+	await _wait(0.5)
+	book.flip(1)
+	_check("тетрадь открывается и листается", game.hud.reading() and book._title.text != page)
+	await _click()
+	game.press("chart")
+	game.release()
+	_check("на карте 19-го экипажа точные места", game.chart.guesses.all(func(guess: Dictionary) -> bool:
+		return guess.exact or guess.id in game.chart.UNKNOWN))
+	await _click()
 	_check("в новом месте прозвучала его музыка", game.get_node("%Dread")._song == "m_pole")
 
 	game.inside.open_leak()
@@ -184,11 +194,8 @@ func _test_danger() -> void:
 
 	await _test_light()
 
-	var limit: float = map.limit_at(boat.position.x, boat.position.z)
-	boat.hull = 100.0
-	boat.position.y = limit + 24.0
-	await _wait(3.0)
-	_check("слишком высоко корпус раздувает", boat.hull < 96.0)
+	await _test_heights()
+	await _test_fuse()
 	boat.position = map.on_floor(map.data.pockets[0], 12.0)
 	await _wait(0.5)
 	_check("в тихом месте игра сохраняется", FileAccess.file_exists("user://save.json"))
@@ -208,6 +215,63 @@ func _test_danger() -> void:
 	_check("скалы после загрузки на тех же местах", luck != 0 and game.ocean.luck == luck)
 	_check("сохранение загружается: ящик в стойке, второй ждёт в шлюзе", game.archive.found.has("boat18")
 		and game.inside.part("slot_18").has_node("box") and game.offer("tray_door") != "" and game.offer("tape_player") != "")
+
+
+## Выше скал сначала предупреждение, потом тень, потом нападение. Внизу она отстаёт.
+func _test_heights() -> void:
+	var boat: Node3D = game.boat
+	var spot: Vector2 = map.route[600]
+	var low: float = map.limit_at(spot.x, spot.y) - 6.0
+	boat.reactor = 1
+	boat.velocity = Vector3.ZERO
+	boat.position = Vector3(spot.x, low, spot.y)
+	await _wait(1.0)
+	_check("между скал нас не видно", boat.above < 0.0 and game.kryshka.seen == 0.0)
+	boat.position.y = low + 14.0
+	await _wait(1.0)
+	_check("выше скал предупреждают", game.kryshka._said == 1 and boat.hull > 0.0)
+	boat.position.y = low
+	await _wait(3.0)
+	_check("ушли вниз, и она забыла", game.kryshka.seen == 0.0 and not game.kryshka.hunting)
+	game.sit_down(true)
+	for i in 60:
+		boat.position.y = low + 24.0
+		boat.hull = 100.0
+		await _wait(0.5)
+		if game.kryshka.hunting:
+			break
+	_check("не ушли, и она напала", game.kryshka.hunting and game._over == "")
+	for i in 40:
+		await _wait(0.5)
+		if game._over:
+			break
+	_check("она проглотила лодку", game._over == "dead" and boat.foe == "kryshka")
+	await _wait(3.0)
+	game.hud.picked.emit("ending")
+	await _wait(0.3)
+	_check("после неё игра продолжается внизу", game._over == "" and boat.above < 0.0 and not game.kryshka.hunting)
+	await _leave_seat()
+
+
+## Предохранитель сам по себе не выбивает: только перегрев на третьей мощности и сильный удар.
+func _test_fuse() -> void:
+	var boat: Node3D = game.boat
+	boat.position = map.on_floor(map.data.pockets[0], 12.0)
+	boat.battery = 100.0
+	boat.reactor = 3
+	boat.strain = 0.0
+	await _wait(5.0)
+	_check("на третьей мощности трансформатор греется, но ещё держит", boat.strain > 0.03 and game.inside.fused)
+	boat.strain = 0.97
+	await _wait(4.0)
+	_check("перегрев выбивает предохранитель", not game.inside.fused and boat.reactor == 2)
+	await _press("fuse")
+	boat.reactor = 1
+	boat.hurt(26.0, "stone")
+	await _wait(0.1)
+	_check("сильный удар тоже", not game.inside.fused)
+	await _press("fuse")
+	boat.hull = 100.0
 
 
 ## Зев издалека тепла не чует, но плывёт на фару. Ночное зрение он не видит.
@@ -254,7 +318,9 @@ func _test_chart() -> void:
 	_check("чужой круг не считается, но приборы ведут к нему", not game._marked and game.heading() != Vector3.INF)
 	var red: Dictionary = game.chart.guesses.filter(func(guess: Dictionary) -> bool: return guess.id == "boat18")[0]
 	await _click_chart(red.at)
-	_check("щелчок по красному кругу ставит отметку на лодку 18", game._marked and game.heading().distance_to(map.on_floor(wreck)) < 1.0)
+	_check("щелчок по красному кругу ставит отметку на лодку 18", game._marked and game.chart.pin == Vector2(wreck.x, wreck.z))
+	var step: Vector2 = Vector2(game.heading().x, game.heading().z)
+	_check("приборы ведут по маршруту", step.distance_to(game.chart.pin) < 1.0 or step in map.route)
 	await _tap("pause")
 	_check("Escape убирает карту и не открывает меню", not game.hud.reading() and not paused and not game.player.frozen)
 	await _tap("pause")
@@ -412,30 +478,47 @@ func _play_drift() -> void:
 	_check("Марс принял сигнал", game._over == "signal")
 
 
-## Включает руку и кнопками ведёт клешню к ящику, режет крышки и поднимает его.
-func _grab() -> void:
+## Включает руку, ждёт, пока она вытянется, и ведёт клешню к ящику: кнопками или мышью по экрану.
+func _grab(by_mouse := false) -> void:
 	await _press("btn_arm")
 	var arm: Node3D = game.arm
 	if not arm.working:
+		print("    рука не включилась: ", game.hud._note.text)
 		return
+	for i in 60 * 30:
+		if arm.ready_to_work() or not arm.working:
+			break
+		await physics_frame
+	if by_mouse:
+		var still: Vector3 = arm._at
+		await _wait(1.5)
+		_check("рука вытянулась и сама не двигается", arm.ready_to_work() and arm._at.distance_to(still) < 0.02 and game.boat.velocity == Vector3.ZERO)
 	for i in 60 * 70:
 		if not arm.working:
 			break
 		if arm.target and is_instance_valid(arm.target) and arm.ready_to_work():
-			var way: Vector3 = game.boat.basis.inverse() * (arm.target.global_position + Vector3.UP * 0.6 - arm._root())
-			var side := atan2(way.x, -way.z)
-			var high := atan2(way.y, Vector2(way.x, way.z).length())
-			var want := ""
-			if absf(side - arm._aim.x) > 0.02:
-				want = "arm_right" if side > arm._aim.x else "arm_left"
-			elif absf(high - arm._aim.y) > 0.02:
-				want = "arm_up" if high > arm._aim.y else "arm_down"
-			elif absf(way.length() - arm._reach) > 0.1 and arm._reach < arm.FAR:
-				want = "arm_out" if way.length() > arm._reach else "arm_in"
+			var way: Vector3 = game.boat.to_local(arm.target.grip()) - arm._at
+			if arm.gap_to_box() < arm.GRIP * 0.8:
+				_keep("arm_grip")
+			elif by_mouse:
+				_keep("arm_screen")
+				var eye: Camera3D = game.boat.arm_camera
+				game.inside.set_process(false)
+				var on_glass := eye.unproject_position(arm.target.grip()) / Vector2((eye.get_viewport() as SubViewport).size)
+				game.set_process(false) # курсор ставим сами, как мышь
+				arm.point = on_glass
+			elif absf(way.x) > 0.3:
+				_keep("arm_right" if way.x > 0.0 else "arm_left")
+			elif absf(way.y) > 0.3:
+				_keep("arm_up" if way.y > 0.0 else "arm_down")
 			else:
-				want = "arm_grip"
-			_keep(want)
+				_keep("arm_out" if way.z < 0.0 else "arm_in")
+			if not by_mouse or arm.gap_to_box() < arm.GRIP * 0.8:
+				game.set_process(true)
 		await physics_frame
+	if arm.working:
+		print("    рука не достала %s: %s, до ящика %.1f, клешня %s, ящик %s" % [arm.target.id, arm.step, arm.gap_to_box(), arm._at, game.boat.to_local(arm.target.grip())])
+	game.set_process(true)
 	game.release()
 	await _wait(0.2)
 

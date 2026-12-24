@@ -18,6 +18,7 @@
 [ext_resource type="Shader" path="res://shaders/lake.gdshader" id="18"]
 [ext_resource type="Texture2D" path="res://textures/noise.tres" id="15"]
 [ext_resource type="Script" path="res://scripts/dread.gd" id="20"]
+[ext_resource type="Script" path="res://scripts/kryshka.gd" id="22"]
 [ext_resource type="Script" path="res://scripts/prologue.gd" id="21"]
 
 [sub_resource type="Environment" id="water"]
@@ -118,6 +119,10 @@ inside = NodePath("../Interior")
 [node name="Finale" type="Node" parent="."]
 unique_name_in_owner = true
 script = ExtResource("17")
+
+[node name="Kryshka" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("22")
 
 [node name="Title" type="Node3D" parent="."]
 unique_name_in_owner = true

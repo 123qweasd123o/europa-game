@@ -8,6 +8,7 @@ signal grabbed(beast: String) ## животное вцепилось
 signal damaged(amount: float, kind: String)
 signal shocked
 signal sunk
+signal overheated ## трансформатор не выдержал третьей мощности
 signal dazzled(beast: String) ## животное увидело фару
 signal blinded ## на ночное зрение не хватило заряда
 signal lured(done: bool) ## приманка пошла или их больше нет
@@ -16,14 +17,15 @@ const SPEED: Array[float] = [1.2, 1.9, 2.8, 3.9] ## м/с для ступене�
 const HEAT: Array[float] = [6.0, 42.0, 80.0, 140.0] ## на сколько метров чувствуют тепло
 const CHARGE: Array[float] = [0.0, 0.12, 0.3, 0.6] ## заряд батареи, % в секунду
 const SHOCK_COST := 18.0
+const STRAIN := 80.0 ## столько секунд трансформатор держит третью мощность
+const REST := 35.0 ## а столько секунд остывает на меньшей
 const LAMP_COST := 0.12 ## % в секунду
 const NIGHT_COST := 1.1 ## полной батареи хватает на полторы минуты: глянул и выключил
 const NIGHT_LOW := 12.0 ## при таком заряде ночное зрение гаснет само, чтобы хватило доплыть
 const GLARE := 95.0 ## с какого расстояния видят фару те, кто идёт на свет. Сбоку и сзади вдвое ближе
-const EASE := 12.0 ## столько метров выше безопасного корпус только скрипит
 const ZOOM := [74.0, 34.0] ## угол носовой камеры: обычный и вблизи
 const DRIFT_SPEED := 2.7 ## реактор мёртв, плывём на батарее
-const DOCK_SPEED := 2.2
+const DOCK_SPEED := 3.6
 const RISE_SPEED := 2.4
 const TURN_SPEED := 0.3
 const LURES := 3 ## сколько приманок помещается в трубу
@@ -41,7 +43,8 @@ var netted := false
 var foe := "" ## кто ударил последним, помним сорок секунд
 var _foe_left := 0.0
 var leaks := 0 ## сколько пробоин сейчас течёт
-var loud := 0.0 ## сколько секунд лодку ещё слышно после пилы
+var strain := 0.0 ## перегрев трансформатора, 0..1
+var anchored := false ## стоит как вкопанная, пока работает рука
 var trauma := 0.0 ## тряска, 0..1
 var night := false ## ночное зрение: видит дальше фары, и его никто не замечает
 var zoomed := false ## камера приблизила
@@ -51,7 +54,7 @@ var cooling := false ## улучшения из ящиков
 var big_battery := false
 var dock := Vector3.INF ## куда лодка встаёт для работы манипулятором
 var dock_at := Vector3.INF ## на что при этом смотрит
-var swelling := 0.0 ## на сколько метров выше безопасного
+var above := 0.0 ## на сколько метров поднялись над укрытием скал, меньше нуля значит прячут
 var walls: Array[float] = [1.0, 1.0, 1.0, 1.0, 1.0] ## датчики 0..1: нос, корма, левый борт, правый, дно
 
 var _turn := 0.0
@@ -105,7 +108,6 @@ func _process(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	heat = move_toward(heat, reactor, delta * (0.4 if cooling and heat > reactor else 0.2))
-	loud = maxf(loud - delta, 0.0)
 	_foe_left -= delta
 	if _foe_left < 0.0:
 		foe = ""
@@ -123,8 +125,13 @@ func _physics_process(delta: float) -> void:
 	if night and battery < NIGHT_LOW:
 		night = false
 		blinded.emit()
-	_swell(delta)
+	_heat_up(delta)
+	above = position.y - Map.limit_at(position.x, position.z)
 	_sense()
+	if anchored:
+		velocity = Vector3.ZERO
+		_turn = 0.0
+		return
 	var ahead := drive if dock == Vector3.INF else 0.0
 	var want_turn := steer
 	var top := DRIFT_SPEED if adrift else SPEED[reactor]
@@ -139,14 +146,14 @@ func _physics_process(delta: float) -> void:
 	var push := -basis.z * (ahead * top * (1.0 if ahead > 0.0 else 0.6))
 	push.y = lift * RISE_SPEED * (0.15 if netted else 1.0) + ease_off * 3.0
 	if dock != Vector3.INF:
-		push = ((dock - position) * 0.6).limit_length(DOCK_SPEED)
+		push = ((dock - position) * 0.9).limit_length(DOCK_SPEED)
 		var way := to_local(Vector3(dock_at.x, position.y, dock_at.z))
-		want_turn = clampf(-atan2(way.x, -way.z) * 3.0, -1.0, 1.0)
+		want_turn = clampf(-atan2(way.x, -way.z) * 2.2, -1.0, 1.0)
 	# Лодка тяжёлая: разгоняется и останавливается несколько секунд.
 	velocity = velocity.lerp(push, 1.0 - exp(-delta * (1.2 if dock != Vector3.INF else 0.35)))
 	velocity.y = lerpf(velocity.y, push.y, 1.0 - exp(-delta * 0.9))
 	_turn = lerpf(_turn, want_turn * (0.15 if netted else 1.0), 1.0 - exp(-delta * 1.4))
-	rotate_y(_turn * TURN_SPEED * delta)
+	rotate_y(_turn * TURN_SPEED * (2.0 if dock != Vector3.INF else 1.0) * delta) # у ящика помогают боковые винты
 	var before := velocity
 	move_and_slide()
 	if get_slide_collision_count() > 0:
@@ -160,11 +167,21 @@ func _physics_process(delta: float) -> void:
 	_keep_inside()
 
 
-## Выше опасной высоты снаружи давит слабее, чем внутри, и корпус раздувает.
-func _swell(delta: float) -> void:
-	swelling = position.y - Map.limit_at(position.x, position.z)
-	if swelling > EASE:
-		hurt((0.4 + (swelling - EASE) * 0.2) * delta, "")
+## Третья мощность греет трансформатор, с фарой и ночным зрением быстрее. На меньшей он остывает.
+func _heat_up(delta: float) -> void:
+	if reactor < 3:
+		strain = maxf(strain - delta / REST, 0.0)
+		return
+	strain += delta / STRAIN * (1.0 + 0.35 * float(lamp.visible) + 0.6 * float(night)) * (0.7 if cooling else 1.0)
+	if strain >= 1.0:
+		strain = 0.6
+		overheated.emit()
+
+
+## Встала ли лодка на место у ящика и перестала ли качаться.
+func docked() -> bool:
+	var way := to_local(Vector3(dock_at.x, position.y, dock_at.z))
+	return dock != Vector3.INF and position.distance_to(dock) < 0.9 and velocity.length() < 0.4 and absf(atan2(way.x, -way.z)) < 0.07
 
 
 ## Датчики стен: по одному лучу за кадр, чтобы ничего не стоило.
@@ -245,9 +262,10 @@ func lose_reactor() -> void:
 	lamp.visible = false
 
 
+## С какого расстояния нас чуют. Зависит от мощности реактора, над скалами заметнее.
 func heat_radius() -> float:
 	var step := mini(int(heat), 2)
-	return lerpf(HEAT[step], HEAT[step + 1], heat - step) * (1.5 if loud > 0.0 else 1.0)
+	return lerpf(HEAT[step], HEAT[step + 1], heat - step) * (1.6 if above > 0.0 else 1.0)
 
 
 ## Фара и ночное зрение работают по очереди: на свету чувствительный глаз слепнет.

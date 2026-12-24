@@ -11,6 +11,7 @@ from scipy.signal import butter, fftconvolve, sosfilt
 RATE = 32000
 OUT = os.path.join(os.path.dirname(__file__), "..", "sounds")
 SOUNDS = {}
+ROUND = ("dark", "quiet", "hum", "water", "hiss", "chase", "servo") # звучат по кругу
 
 
 def sound(name, volume=0.8):
@@ -215,13 +216,215 @@ sound("blip", 0.5)(lambda: tone([(740, 1.0), (1480, 0.15)], 0.3, 14, 0.35, 61))
 sound("contact", 0.7)(lambda: tone([(392, 1.0), (415, 0.8), (784, 0.2)], 0.6, 7, 0.5, 62))
 
 
+def motor(freqs, length, seed, dark=900):
+    """Маленький мотор за стенкой: глухое ровное жужжание."""
+    rng = np.random.default_rng(seed)
+    phase = glide(freqs, length)
+    wave = sum(np.sin(phase * k + k) / k ** 1.3 for k in (1, 2, 3, 5)) * (0.8 + 0.2 * np.sin(phase / 7))
+    return band(wave + band(noise(length, rng), 200, 1200) * 0.12, 60, dark)
+
+
 @sound("zoom", 0.4)
 def _zoom():
-    rng = np.random.default_rng(63)
-    length = 0.7
+    return room(soft(motor([95, 150, 146, 110], 0.7, 63), 0.09, 0.2), 0.4, 1500, 0.35, np.random.default_rng(63))
+
+
+# --- пульт и вещи в лодке ---
+# Ни один звук не начинается щелчком: у каждого мягкое начало, глухая середина и немного эха каюты.
+
+def soft(wave, rise=0.012, fall=0.06):
+    """Плавное начало и плавный конец."""
+    t = np.arange(len(wave)) / RATE
+    return wave * np.sin(np.clip(t / rise, 0, 1) * np.pi / 2) ** 2 * np.clip((t[-1] - t) / fall, 0, 1)
+
+
+def cabin(wave, seed, wet=0.3, dark=1600):
+    return room(wave, 0.45, dark, wet, np.random.default_rng(seed))
+
+
+def thump(freq, length, fall, seed, rustle=0.3, dark=900):
+    """Мягкий глухой толчок: тон, который чуть оседает, и немного шороха."""
     t = time(length)
-    motor = np.sign(np.sin(glide([120, 210, 205, 150], length))) * 0.3 + band(noise(length, rng), 900, 3000) * 0.12
-    return room(band(motor, 150, 2400) * np.minimum(t * 40, 1) * np.minimum((length - t) * 25, 1), 0.3, 3000, 0.3, rng)
+    tone_down = np.sin(2 * np.pi * freq * (t - 0.18 * t * t / length)) * np.exp(-t * fall)
+    return soft(tone_down + band(noise(length, np.random.default_rng(seed)), 120, dark) * np.exp(-t * fall * 1.6) * rustle, 0.006, 0.03)
+
+
+for i in range(3):
+    sound(f"button_{i + 1}", 0.45)(lambda i=i: cabin(thump(150 + 14 * i, 0.16, 34, 101 + i, 0.45, 1300), 101 + i))
+    sound(f"step_{i + 1}", 0.45)(lambda i=i: cabin(thump(78 + 6 * i, 0.22, 26, 111 + i, 0.6, 700), 111 + i, 0.45, 900))
+
+
+@sound("lever", 0.55)
+def _lever():
+    track = np.zeros(int(0.7 * RATE))
+    place(track, soft(motor([70, 62, 58], 0.3, 121, 500), 0.05, 0.1) * 0.35, 0)
+    place(track, thump(74, 0.4, 13, 122, 0.4, 800), 0.18)
+    return cabin(track, 121, 0.45, 1200)
+
+
+@sound("paper", 0.35)
+def _paper():
+    rng = np.random.default_rng(123)
+    length = 0.55
+    t = time(length)
+    return soft(band(noise(length, rng), 500, 2600) * (0.35 + 0.65 * slow(length, rng, 26) ** 2) * np.sin(np.pi * t / length), 0.05, 0.12)
+
+
+@sound("photo", 0.35)
+def _photo():
+    track = np.zeros(int(0.4 * RATE))
+    place(track, thump(210, 0.12, 42, 124, 0.8, 1800), 0)
+    place(track, thump(170, 0.14, 40, 125, 0.7, 1500) * 0.7, 0.11)
+    return cabin(track, 124)
+
+
+@sound("tape", 0.4)
+def _tape():
+    rng = np.random.default_rng(126)
+    length = 1.3
+    track = soft(band(noise(length, rng), 200, 2200) * 0.10 * (0.8 + 0.2 * slow(length, rng, 12)), 0.1, 0.7)
+    place(track, thump(140, 0.2, 28, 127, 0.5, 1200) * 0.8, 0.02)
+    place(track, soft(motor([60, 84, 88], 0.8, 128, 500), 0.2, 0.4) * 0.12, 0.12)
+    return cabin(track, 126)
+
+
+@sound("beep", 0.3)
+def _beep():
+    """Датчик стены: короткий тёплый тон, а не писк."""
+    t = time(0.16)
+    return cabin(soft((np.sin(2 * np.pi * 520 * t) + 0.2 * np.sin(2 * np.pi * 1040 * t)) * np.exp(-t * 14), 0.015, 0.05), 129, 0.35)
+
+
+@sound("click", 0.4)
+def _click():
+    """Щелчок хищника, пришедший сквозь воду и сталь."""
+    t = time(0.09)
+    return room(soft(np.sin(2 * np.pi * (760 - 1800 * t) * t) * np.exp(-t * 60), 0.004, 0.03), 0.9, 900, 0.55, np.random.default_rng(130))
+
+
+@sound("screen", 0.35)
+def _screen():
+    t = time(0.7)
+    return cabin(soft(np.sin(glide([90, 260, 340, 350], 0.7)) * np.exp(-t * 5) + 0.3 * np.sin(glide([180, 520, 680, 700], 0.7)) * np.exp(-t * 8), 0.05, 0.2), 131)
+
+
+@sound("night", 0.3)
+def _night():
+    t = time(1.2)
+    return cabin(soft(np.sin(glide([240, 520, 640, 660], 1.2)) * np.exp(-t * 2.6), 0.12, 0.4), 132)
+
+
+@sound("found", 0.4)
+def _found():
+    """Две тихие ноты пианино из темы."""
+    track = np.zeros(int(3.2 * RATE))
+    for at, note in ((0, 69), (0.26, 76)):
+        wave = felt(note, 0.5, 0.45)
+        place(track, wave * 0.8, at)
+    return room(track, 2.4, 1800, 0.4, np.random.default_rng(133))
+
+
+@sound("chime", 0.35)
+def _chime():
+    """Веха с чёрным ящиком: далёкий колокольчик под водой."""
+    return room(soft(modes([392, 784.5, 1083, 1571], [1.1, 0.7, 0.4, 0.2], 2.4), 0.02, 0.4), 3.0, 1300, 0.8, np.random.default_rng(134))
+
+
+@sound("servo", 0.35)
+def _servo():
+    """Рука работает: круг без начала и конца."""
+    return looped(motor([82, 84, 81, 83, 82], 2.4, 135, 620), 0.4)
+
+
+# --- удары и беда ---
+
+def crunch(seed, freqs, length, fall, dark, grit=0.7):
+    """Удар по корпусу изнутри: сначала толчок воды, потом железо долго отвечает."""
+    rng = np.random.default_rng(seed)
+    t = time(length)
+    wave = np.sin(glide(freqs, length)) * np.exp(-t * fall) * 1.3
+    wave += band(noise(length, rng), 40, dark) * np.exp(-t * fall * 1.5) * grit * (0.5 + 0.5 * slow(length, rng, 18))
+    return room(soft(wave, 0.018, 0.3), 2.2, 650, 0.6, rng)
+
+
+sound("bite_1", 0.75)(lambda: crunch(141, [84, 52, 40], 1.4, 3.4, 620))
+sound("bite_2", 0.75)(lambda: crunch(142, [72, 58, 36], 1.6, 3.0, 520, 0.9))
+sound("stone_1", 0.65)(lambda: crunch(143, [58, 46, 40], 1.0, 4.4, 420, 0.9))
+sound("stone_2", 0.65)(lambda: crunch(144, [66, 50, 44], 0.9, 4.8, 480, 1.0))
+sound("boom", 0.9)(lambda: crunch(145, [48, 34, 27, 24], 4.6, 0.95, 260, 1.4))
+
+
+@sound("shock", 0.5)
+def _shock():
+    """Разряд уходит по обшивке: гул, а не треск."""
+    rng = np.random.default_rng(146)
+    length = 0.9
+    t = time(length)
+    hum = np.sin(2 * np.pi * 60 * t) + 0.6 * np.sin(2 * np.pi * 120 * t + 1) + 0.3 * np.sin(2 * np.pi * 240 * t + 2)
+    fizz = band(noise(length, rng), 300, 1800) * slow(length, rng, 40) ** 3 * 1.6
+    return room(soft((hum * 0.8 + fizz) * np.exp(-t * 4.2), 0.02, 0.3), 1.6, 800, 0.5, rng)
+
+
+@sound("roar", 0.8)
+def _roar():
+    """Рёв, который больше чувствуешь, чем слышишь."""
+    rng = np.random.default_rng(147)
+    length = 5.0
+    t = time(length)
+    phase = glide([30, 46, 42, 33, 27], length) + 1.6 * np.sin(2 * np.pi * 5.2 * t) * slow(length, rng, 1)
+    voice = sum(np.sin(phase * k) * p for k, p in ((1, 1.0), (2, 0.55), (3, 0.3), (5, 0.12)))
+    return room(soft(band(voice + band(noise(length, rng), 60, 380) * 0.35, 24, 520) * np.sin(np.pi * t / length) ** 1.2, 0.3, 0.8), 5.0, 380, 1.1, rng)
+
+
+@sound("jaws", 0.9)
+def _jaws():
+    """Крышка закрывается: вода уходит, глухой удар, и скрипит весь корпус."""
+    rng = np.random.default_rng(148)
+    track = np.zeros(int(6.0 * RATE))
+    t = time(1.4)
+    place(track, band(noise(1.4, rng), 30, 300) * (t / 1.4) ** 2.5 * 1.2, 0)
+    place(track, crunch(149, [52, 34, 25], 3.0, 1.3, 300, 1.2), 1.3)
+    place(track, groan(150, [44, 58, 40, 30], 3.6) * 0.8, 1.9)
+    return track
+
+
+@sound("beat", 0.6)
+def _beat():
+    t = time(0.6)
+    late = np.clip(t - 0.19, 0, 1)
+    return soft(np.sin(2 * np.pi * 46 * t) * np.exp(-t * 20) + 0.7 * np.sin(2 * np.pi * 44 * late) * np.exp(-late * 20) * (t > 0.19), 0.02, 0.1)
+
+
+@sound("heart", 0.8)
+def _heart():
+    t = time(1.6)
+    late = np.clip(t - 0.44, 0, 2)
+    return soft(np.sin(2 * np.pi * 34 * t) * np.exp(-t * 6) + 0.8 * np.sin(2 * np.pi * 32 * late) * np.exp(-late * 6) * (t > 0.44), 0.03, 0.3)
+
+
+# --- то, что звучит всегда ---
+
+@sound("hum", 0.6)
+def _hum():
+    return pad(151, 16.0, [(41, 1.0), (61.5, 0.55), (82, 0.25), (123, 0.12)], 160, 0.5)
+
+
+@sound("water", 0.6)
+def _water():
+    """Вода вдоль борта: ровный тёмный шорох, который медленно дышит."""
+    rng = np.random.default_rng(152)
+    full = 18.0
+    return looped(band(noise(full, rng), 50, 340, 1) * (0.55 + 0.45 * slow(full, rng, 0.5)), 3.0)
+
+
+@sound("hiss", 0.5)
+def _hiss():
+    rng = np.random.default_rng(153)
+    full = 7.0
+    return looped(band(noise(full, rng), 350, 2300, 1) * (0.75 + 0.25 * slow(full, rng, 5)), 1.0)
+
+
+sound("chase", 0.7)(lambda: pad(154, 12.0, [(27.5, 1.0), (29.1, 0.8), (55.0, 0.4), (58.3, 0.35)], 120, 0.5))
 
 
 @sound("seat", 0.6)
@@ -506,8 +709,12 @@ score("m_lake", 72, WARM, 65, 1.0, [hold(soft_bow, 0.06, (0, 1, 2), 0, 8), harp(
 def save(name):
     make, volume = SOUNDS[name]
     wave = np.asarray(make(), dtype=np.float64)
+    if not name.startswith("m_"): # музыку не трогаем, у остального убираем резкий верх и щелчок в начале
+        wave = band(wave, None, 3600, 1)
+        if name not in ROUND:
+            wave[:160] *= np.linspace(0, 1, 160)
     ears = 1 if wave.ndim == 1 else 2
-    if name not in ("dark", "quiet") and ears == 1:
+    if name not in ROUND and ears == 1:
         loud = np.flatnonzero(np.abs(wave) > np.abs(wave).max() * 0.002)
         wave = wave[: loud[-1] + 1]
         fade = min(len(wave), int(0.05 * RATE))

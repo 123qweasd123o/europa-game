@@ -3,11 +3,17 @@ extends Node3D
 ## Одно животное. Поведение задаётся в data/world.json, раздел beasts:
 ## hunt охотится на тепло (а с пометкой light ещё и на свет фары), ambush ждёт в засаде, net ловит сетью,
 ## walk бродит по дну, drift и school плавают рядом с домом.
+## Тело появляется, только когда лодка рядом, и убирается, когда она уплыла: животных в океане две сотни,
+## а видно из них десяток. Какой клип играть, решает _act(): плыть, гнаться, поворачивать, оглядываться.
 
 const ACTIVE := 260.0 ## дальше этого от лодки животное спит
 const SEEN := 105.0 ## дальше муть, поэтому его не рисуем и клипы не играем. Для великанов втрое больше
 const PACE := 0.5 ## лодка медленная, поэтому и животные не спешат
+const TURNING := 0.16 ## с какой скорости поворота, рад/с, играет клип turn_l или turn_r
+const ONCE := ["attack", "attack_2", "hit", "look", "start", "turn_l", "turn_r", "wake", "grab", "roll", "coil"] ## эти клипы идут один раз, остальные по кругу
+const NAP := 0.5 ## раз во сколько секунд проверяет, где лодка, то животное, что далеко
 ## Изгиб поверх клипа: ось из beast.gdshaderinc, сила, сколько волн на теле, скорость волны.
+## У моделей с клипами turn_l и turn_r волна уже в клипах, им достаётся только дуга на повороте.
 const BEND := {
 	zev = [0, 0.25, 0.75, 2.2], petlya = [0, 0.47, 1.0, 5.0], viselnik = [2, 0.20, 0.7, 1.3], zhilec = [1, 0.11, 0.6, 1.2],
 	sachok = [2, 0.17, 0.6, 0.9], hodulya = [2, 0.04, 0.5, 1.4], chistilshchik = [0, 0.12, 0.9, 1.6], kochegar = [0, 0.15, 0.6, 0.7],
@@ -20,7 +26,9 @@ const CROWD := 3 ## больше петель разом на лодке не п
 const AFRAID := 60.0 ## столько секунд после разряда животное держится подальше
 const GIANTS := ["zev", "viselnik", "kochegar", "hodulya"] ## рядом с ними фонарики гаснут
 
+static var _kinds := {} ## вид -> модель, её габариты и клипы. Один раз на всю игру
 static var _skins := {} ## материал модели -> такой же, но с изгибом
+static var _last_birth := -1 ## в каком кадре собрали последнее тело: по одному за кадр, чтобы не дёргалось
 var id: String
 var mode: String
 var stuck := false ## присосалось к лодке
@@ -46,6 +54,17 @@ var _wave := randf() * TAU ## где сейчас волна на теле
 var _curve := 0.0
 var _parts: Array[MeshInstance3D] = []
 var _players: Array[AnimationPlayer] = []
+var _bodies: Array[Node3D] = []
+var _places: Array[Vector3] = [] ## где в стае каждая рыбка
+var _clip := "" ## что сейчас играет
+var _mood := "" ## чем животное занято: из этого выбирается клип
+var _next_variant := 0.0 ## через сколько секунд сменить клип на похожий
+var _once := 0.0 ## сколько секунд ещё идёт клип, который нельзя перебить
+var _spin := 0.0 ## как быстро поворачивает, рад/с, влево больше нуля
+var _still := 0.0 ## сколько секунд ещё стоит на месте
+var _next_glance := randf_range(5.0, 20.0) ## через сколько секунд захочет оглядеться
+var _nap := 0.0
+var _hungry := false ## остановилось поесть, а не отдохнуть
 
 
 func setup(kind: String, stats: Dictionary, group: Dictionary, boat: Boat, rng: RandomNumberGenerator) -> void:
@@ -55,18 +74,11 @@ func setup(kind: String, stats: Dictionary, group: Dictionary, boat: Boat, rng: 
 	mode = stats.mode
 	_height = group.height
 	for i in 10 if mode == "school" else 1:
-		var model: Node3D = load("res://models/%s.glb" % kind).instantiate()
-		model.rotation.y = -PI / 2 # в файлах головы смотрят в -X, в Godot вперёд это -Z
-		if mode == "school":
-			model.position = Vector3(rng.randfn(), rng.randfn() * 0.6, rng.randfn()) * 1.6
-		add_child(model)
-		if i == 0:
-			var box := Map.bounds(model)
-			_top = box.end.y
-			_belly = -box.position.y
-			_foot = _belly
-		_soften(model)
-		_players.append_array(model.find_children("*", "AnimationPlayer", true, false))
+		_places.append(Vector3(rng.randfn(), rng.randfn() * 0.6, rng.randfn()) * 1.6 if mode == "school" else Vector3.ZERO)
+	var box: AABB = _kind(kind).box
+	_top = box.end.y
+	_belly = -box.position.y
+	_foot = _belly
 	var angle := rng.randf() * TAU
 	var far: float = sqrt(rng.randf()) * group.spread
 	_home = _settle(Vector3(group.x + cos(angle) * far, 0, group.z + sin(angle) * far))
@@ -74,6 +86,50 @@ func setup(kind: String, stats: Dictionary, group: Dictionary, boat: Boat, rng: 
 	rotation.y = rng.randf() * TAU
 	_target = _home
 	visible = false
+
+
+static func _kind(name: String) -> Dictionary:
+	if not _kinds.has(name):
+		var scene: PackedScene = load("res://models/%s.glb" % name)
+		var model: Node3D = scene.instantiate()
+		model.rotation.y = -PI / 2
+		var clips := {}
+		for player: AnimationPlayer in model.find_children("*", "AnimationPlayer", true, false):
+			for clip in player.get_animation_list():
+				clips[clip] = player.get_animation(clip).length
+				player.get_animation(clip).loop_mode = Animation.LOOP_NONE if clip in ONCE else Animation.LOOP_LINEAR
+		_kinds[name] = { scene = scene, box = Map.bounds(model), clips = clips }
+		model.free()
+	return _kinds[name]
+
+
+## Собирает тело. В файлах головы смотрят в -X, в Godot вперёд это -Z.
+func _dress() -> void:
+	for place in _places:
+		var model: Node3D = _kind(id).scene.instantiate()
+		model.rotation.y = -PI / 2
+		model.position = place
+		add_child(model)
+		_bodies.append(model)
+		_soften(model)
+		_players.append_array(model.find_children("*", "AnimationPlayer", true, false))
+	_clip = ""
+	_mood = ""
+	_once = 0.0
+	_act(0.0)
+	for player in _players:
+		player.speed_scale = randf_range(0.9, 1.1)
+		player.seek(randf() * player.current_animation_length)
+	for part in _parts:
+		part.set_instance_shader_parameter("lit", lit)
+
+
+func _undress() -> void:
+	for model in _bodies:
+		model.queue_free()
+	_bodies.clear()
+	_parts.clear()
+	_players.clear()
 
 
 ## Своё свечение: лампа, пока лодка рядом, и ореол, который видно издалека.
@@ -106,15 +162,12 @@ func _look_around(delta: float) -> void:
 func pose(kind: String) -> void:
 	id = kind
 	_stats = { speed = 1.0 }
-	var model: Node3D = load("res://models/%s.glb" % kind).instantiate()
-	model.rotation.y = -PI / 2
-	add_child(model)
-	_soften(model)
-	_players.append_array(model.find_children("*", "AnimationPlayer", true, false))
+	_places = [Vector3.ZERO]
 
 
 func sway(delta: float) -> void:
 	_flex(delta)
+	_act(delta)
 
 
 func _ready() -> void:
@@ -122,29 +175,39 @@ func _ready() -> void:
 		add_to_group("beasts")
 	else:
 		set_physics_process(false)
-	_play("idle" if _stats.speed == 0 else "move")
-	for player in _players:
-		player.seek(randf() * 2.0)
-		player.active = visible # пока далеко, клип не играет
+		_dress()
 
 
 func _physics_process(delta: float) -> void:
+	_nap -= delta
+	if _nap > 0.0:
+		return
 	var gap := global_position.distance_to(_boat.global_position)
-	var awake := gap < ACTIVE
-	var near := gap < SEEN * (3.0 if id == "kochegar" else 1.35)
+	var sight := SEEN * (3.0 if id == "kochegar" else 1.35)
+	var awake := gap < maxf(ACTIVE, sight + 20.0)
+	var near := gap < sight
+	if near and _bodies.is_empty() and _last_birth != Engine.get_physics_frames():
+		_last_birth = Engine.get_physics_frames()
+		_dress()
+	near = near and not _bodies.is_empty()
 	if near != visible:
 		visible = near
 		for player in _players:
 			player.active = near
 	if not awake:
+		_nap = NAP * randf_range(0.8, 1.2)
+		if not _bodies.is_empty():
+			_undress()
 		if position != _home:
 			position = _home
 			_hunting = false
 		return
 	if near:
 		_flex(delta)
+		_act(delta)
 	_rest = maxf(_rest - delta, 0.0)
 	_scared = maxf(_scared - delta, 0.0)
+	_still = maxf(_still - delta, 0.0)
 	if near and id == "fonariki" and _halo:
 		_look_around(delta)
 	if _away != Vector3.INF:
@@ -166,7 +229,9 @@ func _physics_process(delta: float) -> void:
 
 ## Меняет материалы модели на гибкие. Одинаковые животные делят их между собой.
 func _soften(model: Node3D) -> void:
-	var bend: Array = BEND[id]
+	var bend: Array = BEND[id].duplicate()
+	if _kind(id).clips.has("turn_l"):
+		bend[1] = 0.0
 	var body := Map.bounds(model)
 	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		var plain := mesh.mesh.surface_get_material(0) as StandardMaterial3D
@@ -232,7 +297,7 @@ func zap() -> void:
 	_hunting = false
 	var away := global_position - _boat.global_position
 	_target = _settle(global_position + (away.normalized() if away.length() > 0.5 else Vector3.RIGHT) * 75.0)
-	_play("move" if _stats.speed > 0 else "idle")
+	_show("start" if _has("start") else "hit")
 
 
 func _hunt(delta: float, gap: float) -> void:
@@ -314,6 +379,16 @@ func _wait(delta: float, gap: float) -> void:
 
 
 func _wander(delta: float, gap: float) -> void:
+	if _still > 0.0 and _scared == 0.0: # остановилось: ест, отдыхает или смотрит на лодку
+		if _clip == "look":
+			_face(_boat.global_position - position, delta * 0.7)
+		return
+	_next_glance -= delta
+	if _next_glance < 0.0:
+		_next_glance = randf_range(9.0, 26.0)
+		if mode != "school" and gap < 60.0 and _stats.speed > 0:
+			_hungry = randf() < 0.5
+			_still = _show("look" if randf() < 0.75 or not _has("roll") else "roll") if gap < 40.0 and randf() < 0.6 else randf_range(3.0, 8.0)
 	var flat := Vector2(position.x - _target.x, position.z - _target.z)
 	if flat.length() < 3.0:
 		var angle := randf() * TAU
@@ -332,10 +407,7 @@ func _swim(to: Vector3, speed: float, delta: float) -> void:
 		return
 	var level := Vector3(way.x, 0.0 if _height == 0.0 else clampf(way.y, -0.6 * way.length(), 0.6 * way.length()), way.z)
 	if level.length() > 0.1:
-		var facing := Basis.looking_at(level.normalized())
-		var side := basis.x.dot(level.normalized()) # куда поворачиваем: туда же выгибается тело
-		_curve = lerpf(_curve, clampf(side * 1.4, -1.1, 1.1), minf(delta * 1.5, 1.0))
-		basis = basis.orthonormalized().slerp(facing, minf(delta * 0.8, 1.0))
+		_face(level, delta)
 	# Плывёт рывками, в такт волне, и только туда, куда повёрнут.
 	var stroke := 0.75 + 0.5 * maxf(sin(_wave), 0.0)
 	var ahead := way.normalized().lerp(-basis.z, 0.0 if _height == 0.0 else 0.6)
@@ -349,6 +421,19 @@ func _swim(to: Vector3, speed: float, delta: float) -> void:
 		if position.y < bottom: # впереди скала: всплываем вдоль неё
 			position.y = minf(position.y + maxf(speed, 3.0) * delta * 2.0, bottom)
 		position.y = maxf(minf(position.y, rock.y - _top), ground + minf(3.0, _belly))
+
+
+## Поворачивает к way. Куда поворачивает, туда же выгибается тело.
+func _face(way: Vector3, delta: float) -> void:
+	var to := way.normalized()
+	if absf(to.y) > 0.98:
+		return
+	var side := basis.x.dot(to)
+	_curve = lerpf(_curve, clampf(side * 1.4, -1.1, 1.1), minf(delta * 1.5, 1.0))
+	var before := basis.z
+	basis = basis.orthonormalized().slerp(Basis.looking_at(to), minf(delta * 0.8, 1.0))
+	if delta > 0.0:
+		_spin = lerpf(_spin, before.signed_angle_to(basis.z, Vector3.UP) / delta, minf(delta * 3.0, 1.0))
 
 
 func _settle(point: Vector3) -> Vector3:
@@ -367,11 +452,71 @@ func _reach() -> float:
 
 
 func _attack() -> void:
-	_play("attack")
-	for player in _players:
-		player.queue("move" if _stats.speed > 0 else "idle")
+	_show("grab" if id == "kochegar" and randf() < 0.5 else "attack")
+
+
+## Что сейчас делает тело. У каждого дела несколько похожих клипов, они сменяют друг друга,
+## а если клипа у вида нет, берётся замена попроще.
+func _act(delta: float) -> void:
+	_spin = lerpf(_spin, 0.0, minf(delta * 1.5, 1.0))
+	_once -= delta
+	_next_variant -= delta
+	if _once > 0.0:
+		return
+	if stuck:
+		_do("stick", ["stick", "attack", "move"])
+	elif _away != Vector3.INF or _hunting:
+		_do("fast", ["fast", "move"])
+	elif _scared > 0.0:
+		_do("flee", ["flee", "fast", "move"])
+	elif _stats.speed == 0:
+		_do("idle", ["idle"])
+	elif _still > 0.0:
+		_do("rest", ["feed", "rest", "idle", "move"] if _hungry else ["rest", "idle", "move"])
+	elif absf(_spin) > TURNING and _clip != "turn_l" and _clip != "turn_r" and _has("turn_l"):
+		_show("turn_l" if _spin > 0.0 else "turn_r")
+	else:
+		_do("move", ["move"])
+
+
+func _has(clip: String) -> bool:
+	return _kind(id).clips.has(clip)
+
+
+## Включает первый из клипов, который есть у этого вида, или его второй и третий вариант.
+func _do(mood: String, clips: Array) -> void:
+	if mood == _mood and _next_variant > 0.0:
+		return
+	_mood = mood
+	_next_variant = randf_range(5.0, 13.0)
+	for clip: String in clips:
+		if _has(clip):
+			_play(_variant(clip))
+			return
+
+
+## clip, clip_2 или clip_3, что найдётся.
+func _variant(clip: String) -> String:
+	var all := [clip, clip, clip + "_2", clip + "_3"].filter(_has)
+	return all.pick_random()
 
 
 func _play(clip: String) -> void:
+	if clip == _clip:
+		return
+	_clip = clip
 	for player in _players:
-		player.play(clip, 0.3)
+		player.play(clip, 0.5)
+
+
+## Клип, который играет один раз до конца. Возвращает, сколько он длится.
+func _show(clip: String) -> float:
+	if not _has(clip) or _players.is_empty():
+		return 0.0
+	_clip = _variant(clip)
+	_mood = ""
+	for player in _players:
+		player.play(_clip, 0.2)
+		player.seek(0.0)
+	_once = _kind(id).clips[_clip] - 0.25
+	return _once

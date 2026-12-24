@@ -1,0 +1,452 @@
+{
+ "pages": [
+  {
+   "id": "cover",
+   "title": "book_cover_title",
+   "beast": null,
+   "opens": "boat18",
+   "lines": [
+    {
+     "who": "vance",
+     "text": "book_cover_1"
+    },
+    {
+     "who": "cole",
+     "text": "book_cover_2"
+    },
+    {
+     "who": "brooks",
+     "text": "book_cover_3"
+    }
+   ]
+  },
+  {
+   "id": "petlya",
+   "title": "beast_petlya",
+   "beast": "petlya",
+   "opens": "boat18",
+   "lines": [
+    {
+     "who": "vance",
+     "text": "book_petlya_1"
+    },
+    {
+     "who": "vance",
+     "text": "book_petlya_2"
+    },
+    {
+     "who": "vance",
+     "text": "book_petlya_3"
+    },
+    {
+     "who": "cole",
+     "text": "book_petlya_4"
+    }
+   ]
+  },
+  {
+   "id": "zev",
+   "title": "beast_zev",
+   "beast": "zev",
+   "opens": "boat18",
+   "lines": [
+    {
+     "who": "vance",
+     "text": "book_zev_1"
+    },
+    {
+     "who": "vance",
+     "text": "book_zev_2"
+    },
+    {
+     "who": "vance",
+     "text": "book_zev_3"
+    },
+    {
+     "who": "brooks",
+     "text": "book_zev_4"
+    }
+   ]
+  },
+  {
+   "id": "viselnik",
+   "title": "beast_viselnik",
+   "beast": "viselnik",
+   "opens": "boat18",
+   "lines": [
+    {
+     "who": "vance",
+     "text": "book_viselnik_1"
+    },
+    {
+     "who": "vance",
+     "text": "book_viselnik_2"
+    },
+    {
+     "who": "vance",
+     "text": "book_viselnik_3"
+    },
+    {
+     "who": "cole",
+     "text": "book_viselnik_4"
+    }
+   ]
+  },
+  {
+   "id": "zhilec",
+   "title": "beast_zhilec",
+   "beast": "zhilec",
+   "opens": "boat18",
+   "lines": [
+    {
+     "who": "vance",
+     "text": "book_zhilec_1"
+    },
+    {
+     "who": "vance",
+     "text": "book_zhilec_2"
+    },
+    {
+     "who": "vance",
+     "text": "book_zhilec_3"
+    },
+    {
+     "who": "cole",
+     "text": "book_zhilec_4"
+    }
+   ]
+  },
+  {
+   "id": "sachok",
+   "title": "beast_sachok",
+   "beast": "sachok",
+   "opens": "boat18",
+   "lines": [
+    {
+     "who": "vance",
+     "text": "book_sachok_1"
+    },
+    {
+     "who": "vance",
+     "text": "book_sachok_2"
+    },
+    {
+     "who": "vance",
+     "text": "book_sachok_3"
+    },
+    {
+     "who": "brooks",
+     "text": "book_sachok_4"
+    }
+   ]
+  },
+  {
+   "id": "hodulya",
+   "title": "beast_hodulya",
+   "beast": "hodulya",
+   "opens": "boat18",
+   "lines": [
+    {
+     "who": "vance",
+     "text": "book_hodulya_1"
+    },
+    {
+     "who": "vance",
+     "text": "book_hodulya_2"
+    },
+    {
+     "who": "vance",
+     "text": "book_hodulya_3"
+    },
+    {
+     "who": "cole",
+     "text": "book_hodulya_4"
+    }
+   ]
+  },
+  {
+   "id": "chistilshchik",
+   "title": "beast_chistilshchik",
+   "beast": "chistilshchik",
+   "opens": "boat18",
+   "lines": [
+    {
+     "who": "vance",
+     "text": "book_chistilshchik_1"
+    },
+    {
+     "who": "vance",
+     "text": "book_chistilshchik_2"
+    },
+    {
+     "who": "brooks",
+     "text": "book_chistilshchik_3"
+    }
+   ]
+  },
+  {
+   "id": "skrebun",
+   "title": "beast_skrebun",
+   "beast": "skrebun",
+   "opens": "boat18",
+   "lines": [
+    {
+     "who": "vance",
+     "text": "book_skrebun_1"
+    },
+    {
+     "who": "vance",
+     "text": "book_skrebun_2"
+    },
+    {
+     "who": "cole",
+     "text": "book_skrebun_3"
+    }
+   ]
+  },
+  {
+   "id": "hvat",
+   "title": "beast_hvat",
+   "beast": "hvat",
+   "opens": "boat18",
+   "lines": [
+    {
+     "who": "vance",
+     "text": "book_hvat_1"
+    },
+    {
+     "who": "vance",
+     "text": "book_hvat_2"
+    },
+    {
+     "who": "brooks",
+     "text": "book_hvat_3"
+    }
+   ]
+  },
+  {
+   "id": "plasch",
+   "title": "beast_plasch",
+   "beast": "plasch",
+   "opens": "boat18",
+   "lines": [
+    {
+     "who": "vance",
+     "text": "book_plasch_1"
+    },
+    {
+     "who": "vance",
+     "text": "book_plasch_2"
+    },
+    {
+     "who": "cole",
+     "text": "book_plasch_3"
+    }
+   ]
+  },
+  {
+   "id": "grebnevik",
+   "title": "beast_grebnevik",
+   "beast": "grebnevik",
+   "opens": "boat18",
+   "lines": [
+    {
+     "who": "vance",
+     "text": "book_grebnevik_1"
+    },
+    {
+     "who": "vance",
+     "text": "book_grebnevik_2"
+    },
+    {
+     "who": "cole",
+     "text": "book_grebnevik_3"
+    }
+   ]
+  },
+  {
+   "id": "kupol",
+   "title": "beast_kupol",
+   "beast": "kupol",
+   "opens": "boat18",
+   "lines": [
+    {
+     "who": "vance",
+     "text": "book_kupol_1"
+    },
+    {
+     "who": "vance",
+     "text": "book_kupol_2"
+    },
+    {
+     "who": "brooks",
+     "text": "book_kupol_3"
+    }
+   ]
+  },
+  {
+   "id": "fonariki",
+   "title": "beast_fonariki",
+   "beast": "fonariki",
+   "opens": "boat18",
+   "lines": [
+    {
+     "who": "vance",
+     "text": "book_fonariki_1"
+    },
+    {
+     "who": "vance",
+     "text": "book_fonariki_2"
+    },
+    {
+     "who": "cole",
+     "text": "book_fonariki_3"
+    }
+   ]
+  },
+  {
+   "id": "iney",
+   "title": "beast_iney",
+   "beast": "iney",
+   "opens": "boat18",
+   "lines": [
+    {
+     "who": "vance",
+     "text": "book_iney_1"
+    },
+    {
+     "who": "vance",
+     "text": "book_iney_2"
+    },
+    {
+     "who": "brooks",
+     "text": "book_iney_3"
+    }
+   ]
+  },
+  {
+   "id": "pancirnik",
+   "title": "beast_pancirnik",
+   "beast": "pancirnik",
+   "opens": "boat18",
+   "lines": [
+    {
+     "who": "vance",
+     "text": "book_pancirnik_1"
+    },
+    {
+     "who": "vance",
+     "text": "book_pancirnik_2"
+    },
+    {
+     "who": "brooks",
+     "text": "book_pancirnik_3"
+    }
+   ]
+  },
+  {
+   "id": "ulitka",
+   "title": "beast_ulitka",
+   "beast": "ulitka",
+   "opens": "boat18",
+   "lines": [
+    {
+     "who": "vance",
+     "text": "book_ulitka_1"
+    },
+    {
+     "who": "vance",
+     "text": "book_ulitka_2"
+    },
+    {
+     "who": "brooks",
+     "text": "book_ulitka_3"
+    }
+   ]
+  },
+  {
+   "id": "rachki",
+   "title": "beast_rachki",
+   "beast": "rachki",
+   "opens": "boat18",
+   "lines": [
+    {
+     "who": "vance",
+     "text": "book_rachki_1"
+    },
+    {
+     "who": "vance",
+     "text": "book_rachki_2"
+    },
+    {
+     "who": "cole",
+     "text": "book_rachki_3"
+    }
+   ]
+  },
+  {
+   "id": "kryshka",
+   "title": "beast_kryshka",
+   "beast": "kryshka",
+   "opens": "boat18",
+   "lines": [
+    {
+     "who": "vance",
+     "text": "book_kryshka_1"
+    },
+    {
+     "who": "vance",
+     "text": "book_kryshka_2"
+    },
+    {
+     "who": "vance",
+     "text": "book_kryshka_3"
+    },
+    {
+     "who": "cole",
+     "text": "book_kryshka_4"
+    },
+    {
+     "who": "brooks",
+     "text": "book_kryshka_5"
+    }
+   ]
+  },
+  {
+   "id": "torn",
+   "title": "book_torn_title",
+   "beast": null,
+   "opens": "boat18",
+   "lines": [
+    {
+     "who": "cole",
+     "text": "book_torn_1"
+    }
+   ]
+  },
+  {
+   "id": "kochegar",
+   "title": "beast_kochegar",
+   "beast": "kochegar",
+   "opens": "boat19",
+   "lines": [
+    {
+     "who": "vance",
+     "text": "book_kochegar_1"
+    },
+    {
+     "who": "vance",
+     "text": "book_kochegar_2"
+    },
+    {
+     "who": "vance",
+     "text": "book_kochegar_3"
+    },
+    {
+     "who": "cole",
+     "text": "book_kochegar_4"
+    }
+   ]
+  }
+ ]
+}

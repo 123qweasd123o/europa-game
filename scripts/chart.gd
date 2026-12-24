@@ -1,7 +1,8 @@
 class_name Chart
 extends Control
-## Карта на столе. Где что лежит, известно только примерно: такие места заштрихованы кругами,
-## нужное сейчас красным. Игрок щёлкает по кругу, и карандаш обводит место, туда поведут приборы.
+## Карта на столе. Сначала известно только примерно, где что лежит: такие места заштрихованы кругами.
+## В ящике лодки 18 нашлась карта 19-го экипажа: на ней маршрут между скал, вехи с ящиками и опасные места.
+## Нужное сейчас всегда красное. Игрок щёлкает по нему, карандаш обводит место, и туда ведут приборы.
 ## Карту можно тащить мышью и приближать колесом.
 
 signal picked(place: Vector2) ## игрок ткнул в карту, место в метрах мира
@@ -14,8 +15,12 @@ const INK := Color(0.12, 0.13, 0.12)
 const PENCIL := Color(0.62, 0.1, 0.07)
 const ABOUT := 85.0 ## радиус круга «где-то здесь», м
 const MISS := 45.0 ## насколько середина круга может врать, м
+const EXACT := 42.0 ## насколько мимо точного места можно щёлкнуть, м
+const CALM := Color(0.03, 0.3, 0.28)
+const DASH := 3 ## сколько отрезков маршрута в одном штрихе
 const CLOSE := 4.0 ## самое сильное приближение
 const DRAG := 6.0 ## сколько точек надо протащить, чтобы это был не щелчок
+const UNKNOWN := ["boat19", "probe"] ## этого на карте 19-го экипажа нет
 const HAND := preload("res://fonts/Caveat.ttf")
 
 var boat: Boat
@@ -23,10 +28,13 @@ var pin := Vector2.INF ## отметка игрока
 var pin_name := "" ## что там, если отметка попала в цель
 var marks: Array = [] ## кресты погибших лодок, у которых уже были
 var known: Array = [] ## тихие места, которые уже нашли
-var guesses: Array[Dictionary] = [] ## где примерно искать остальное: id, имя, номер и середина круга
+var guesses: Array[Dictionary] = [] ## где искать остальное: id, имя, номер, место и exact, если оно точное
+var plan := false ## карта 19-го экипажа у нас
+var taken := {} ## чьи ящики уже подняты
 var wanted := "" ## что из этого нужно сейчас
 
 var _relief: ImageTexture
+var _strokes: PackedVector2Array ## маршрут штрихами, в метрах мира
 var _smudge := GradientTexture2D.new() ## мягкое пятно карандаша
 var _drawn := 1.0 ## сколько круга уже обвёл карандаш
 var _zoom := 1.0
@@ -74,6 +82,7 @@ func open(at: Boat, wrecks: Array, quiet: Array, target := "") -> void:
 
 
 ## Круги для всего, где ещё не были. Середина сдвинута, но настоящее место всегда внутри круга.
+## На карте 19-го экипажа места точные. Своей лодки и зонда на ней нет.
 func _guess() -> void:
 	guesses.clear()
 	var been := {}
@@ -84,8 +93,12 @@ func _guess() -> void:
 	for place: Dictionary in Map.data.wrecks + Map.data.pockets + [Map.data.probe]:
 		if been.has(place.id) or place.get("hidden", false):
 			continue
+		if plan and not place.id in UNKNOWN:
+			var spot: Dictionary = place.get("box", place)
+			guesses.append({ id = place.id, name = place.name, n = int(place.get("n", 0)), at = Vector2(spot.x, spot.z), exact = true })
+			continue
 		var turn := float(hash(place.id) % 628) / 100.0
-		guesses.append({ id = place.id, name = place.name, n = int(place.get("n", 0)),
+		guesses.append({ id = place.id, name = place.name, n = int(place.get("n", 0)), exact = false,
 			at = Vector2(place.x, place.z) + Vector2.from_angle(turn) * MISS * (0.4 + 0.6 * float(hash(place.name) % 100) / 100.0) })
 	guesses.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return b.id == wanted and a.id != wanted) # нужное рисуем сверху
 
@@ -94,7 +107,7 @@ func _guess() -> void:
 func guess_at(place: Vector2) -> Dictionary:
 	var best := {}
 	for guess in guesses:
-		if guess.at.distance_to(place) < ABOUT:
+		if guess.at.distance_to(place) < (EXACT if guess.exact else ABOUT):
 			if guess.id == wanted:
 				return guess
 			if best.is_empty() or guess.at.distance_to(place) < best.at.distance_to(place):
@@ -206,12 +219,20 @@ func _draw() -> void:
 	draw_texture_rect(_relief, Rect2(_spot(0, 0), size * _zoom), false)
 	var font := get_theme_font("font", "Label")
 	_draw_grid(font)
+	if plan:
+		_draw_route()
+		for mark: Dictionary in Map.marks:
+			_draw_mark(mark)
+	_draw_heat()
 	var under := {}
 	if Rect2(Vector2.ZERO, size).has_point(get_local_mouse_position()):
 		under = guess_at(place_under(get_local_mouse_position()))
 	for guess in guesses:
 		_draw_guess(guess, guess.id == under.get("id"))
 	for wreck: Dictionary in marks:
+		if plan and wreck.has("box") and not taken.has(wreck.id):
+			_draw_place({ name = wreck.name, n = int(wreck.n) }, _spot(wreck.box.x, wreck.box.z), wreck.id == wanted, false)
+			continue # лодку нашли, а ящик ещё на вехе
 		var at := _spot(wreck.x, wreck.z)
 		draw_line(at + Vector2(-6, -6), at + Vector2(6, 6), INK, 2.5)
 		draw_line(at + Vector2(-6, 6), at + Vector2(6, -6), INK, 2.5)
@@ -228,7 +249,14 @@ func _draw() -> void:
 	draw_colored_polygon([here + nose * 16.0, here + nose.rotated(2.4) * 11.0, here + nose.rotated(-2.4) * 11.0], Color(0.05, 0.05, 0.06))
 	draw_string(HAND, here + Vector2(-60, 32), tr("ui_map_here"), HORIZONTAL_ALIGNMENT_CENTER, 120, 24, Color(0.05, 0.05, 0.06))
 	if under:
-		_draw_label(under)
+		var far: float = under.at.distance_to(Vector2(boat.position.x, boat.position.z))
+		_draw_label("%s, %s" % [tr(under.name), tr("ui_map_far") % int(snappedf(far, 50.0))])
+	elif plan and Rect2(Vector2.ZERO, size).has_point(get_local_mouse_position()):
+		var place := place_under(get_local_mouse_position())
+		for mark: Dictionary in Map.marks:
+			if place.distance_to(Vector2(mark.x, mark.z)) < mark.r:
+				_draw_label(_words(mark))
+				break
 
 
 ## Круг «где-то здесь»: пятно карандаша и неровный край.
@@ -237,6 +265,9 @@ func _draw_guess(guess: Dictionary, hot: bool) -> void:
 	if now and pin_name == guess.name:
 		return # уже обведено
 	var at := _spot(guess.at.x, guess.at.y)
+	if guess.exact:
+		_draw_place(guess, at, now, hot)
+		return
 	var wide: float = ABOUT / Map.data.width * size.x * _zoom
 	var colour := PENCIL if now else INK
 	var beat := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.004)
@@ -253,10 +284,81 @@ func _draw_guess(guess: Dictionary, hot: bool) -> void:
 		draw_string(HAND, at + Vector2(-30, 7), str(guess.n), HORIZONTAL_ALIGNMENT_CENTER, 60, 21, Color(colour, 0.65))
 
 
-## Подпись у курсора: что здесь и сколько до него плыть.
-func _draw_label(guess: Dictionary) -> void:
-	var far: float = guess.at.distance_to(Vector2(boat.position.x, boat.position.z))
-	var words := "%s, %s" % [tr(guess.name), tr("ui_map_far") % int(snappedf(far, 50.0))]
+## Точное место: веха с ящиком это коробочка с номером, пещера это кольцо.
+func _draw_place(guess: Dictionary, at: Vector2, now: bool, hot: bool) -> void:
+	var colour := PENCIL if now else (INK if guess.n > 0 else CALM)
+	if now:
+		var beat := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.004)
+		draw_texture_rect(_smudge, Rect2(at - Vector2.ONE * 34.0, Vector2.ONE * 68.0), false, Color(PENCIL, 0.35 + 0.3 * beat))
+	if guess.n > 0:
+		var half := Vector2(9, 7) * (1.25 if hot or now else 1.0)
+		draw_rect(Rect2(at - half, half * 2.0), Color(colour, 0.9))
+		draw_line(at - Vector2(0, half.y), at - Vector2(0, half.y + 9), colour, 2.0)
+		draw_circle(at - Vector2(0, half.y + 10), 3.0, Color(0.85, 0.35, 0.05))
+	else:
+		draw_arc(at, 8.0, 0, TAU, 20, colour, 3.0)
+	if now or _zoom > 1.6:
+		draw_string(HAND, at + Vector2(15, 8), tr(guess.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 28 if now else 22, colour)
+	elif guess.n > 0:
+		draw_string(HAND, at + Vector2(13, 8), str(guess.n), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, colour)
+
+
+## Маршрут 19-го экипажа: штрихи по низинам между скал. У лодки 19 он обрывается.
+func _draw_route() -> void:
+	if _strokes.is_empty():
+		var last: int = Map.stops[Map.data.goals.find_custom(func(task: Dictionary) -> bool: return task.target == "boat19")]
+		var drawn := {}
+		for i in range(0, last - DASH, DASH * 2):
+			var cell := Vector2i((Map.route[i] + Map.route[i + DASH]) / 28.0) # где уже проплывали, второй раз не рисуем
+			if drawn.has(cell) and i - drawn[cell] > DASH * 4:
+				continue
+			drawn[cell] = i
+			_strokes.append(Map.route[i])
+			_strokes.append(Map.route[i + DASH])
+	var lines := PackedVector2Array()
+	for point in _strokes:
+		lines.append(_spot(point.x, point.y))
+	draw_multiline(lines, Color(0.35, 0.12, 0.05, 0.75), 2.5)
+
+
+## Опасное место: красная штриховка. Тихое место обведено зелёным, заметка просто подписана.
+func _draw_mark(mark: Dictionary) -> void:
+	var at := _spot(mark.x, mark.z)
+	var wide: float = mark.r / Map.data.width * size.x * _zoom
+	var colour: Color = { danger = PENCIL, safe = CALM, note = INK }[mark.kind]
+	draw_arc(at, wide, 0.3, 0.3 + TAU * 0.97, 32, Color(colour, 0.45), 1.5)
+	if mark.kind == "danger":
+		for i in range(-3, 4):
+			var x := i * wide / 3.6
+			var tall := sqrt(maxf(wide * wide - x * x, 0.0))
+			draw_line(at + Vector2(x, -tall).rotated(0.7), at + Vector2(x, tall).rotated(0.7), Color(colour, 0.2), 2.0)
+	if _zoom > 1.6:
+		draw_string(HAND, at + Vector2(-wide, -wide - 4), _words(mark, true), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(colour, 0.85))
+	elif mark.kind == "danger":
+		draw_string(HAND, at + Vector2(-8, 9), "!", HORIZONTAL_ALIGNMENT_CENTER, 16, 28, Color(colour, 0.9))
+
+
+## Подпись от руки. На самой карте только кто там живёт, целиком она видна под курсором.
+func _words(mark: Dictionary, brief := false) -> String:
+	var beast := tr(Map.data.beasts[mark.beast].name) if mark.beast else ""
+	var words := tr(mark.text)
+	if words == mark.text or (brief and beast):
+		return beast
+	return words
+
+
+## Кольцо, внутри которого чуют тепло лодки.
+func _draw_heat() -> void:
+	var here := _spot(boat.position.x, boat.position.z)
+	var wide: float = boat.heat_radius() / Map.data.width * size.x * _zoom
+	draw_circle(here, wide, Color(0.8, 0.35, 0.05, 0.1))
+	draw_arc(here, wide, 0, TAU, 48, Color(0.7, 0.28, 0.04, 0.7), 1.5)
+
+
+## Подпись у курсора.
+func _draw_label(words: String) -> void:
+	if words == "":
+		return
 	var font := get_theme_font("font", "Label")
 	var wide := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 18.0
 	var at := (get_local_mouse_position() + Vector2(18, -34)).clamp(Vector2.ZERO, size - Vector2(wide, 28))

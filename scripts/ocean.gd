@@ -17,6 +17,7 @@ const SHINE := {
 	pautinnik = GREEN, trubochnik = GREEN, korzina = AMBER, muholovka = AMBER, zvonar = AMBER, rzhavec = AMBER, mozgovik = AMBER,
 }
 const SIZES: Array[float] = [0.8, 1.0, 1.3] ## во сколько раз скала больше своей модели
+const CLEAR := 13.0 ## столько метров вокруг маршрута свободны от больших скал
 const BIG := ["spire", "stack", "arch", "cliff"] ## в эти можно врезаться, и они есть на радаре
 
 @export var boat: Boat
@@ -29,7 +30,6 @@ var wrecks := {} ## id обломка -> модель
 var glow := Glow.new()
 var luck := 0 ## расклад скал и растений: в каждой новой игре свой, хранится в сохранении
 var _growth := {} # клетка карты -> узел с растениями и камнями
-var _sizes := {} # модель -> габариты
 var _rocks := {} # имя скалы -> Mesh
 var _shapes := {} # имя скалы и размер -> форма для столкновений
 var _caves := {} # имя горы -> Mesh
@@ -173,7 +173,7 @@ func _grow(cell: Vector2i) -> void:
 			_raise(patch, kind, spot.call(), rng)
 	for i in rng.randi_range(2, 5):
 		var at: Vector2 = spot.call()
-		if not _taken(at.x, at.y):
+		if not _taken(at.x, at.y) and _slope(at) < 0.7: # на крутом склоне из-под валуна торчал бы тёмный край
 			_lay(patch, "boulder_%d" % rng.randi_range(1, 3), at, rng, rng.randf_range(0.5, 1.2))
 	_scatter(patch, corner, rng)
 	var shine: Array = [PackedVector3Array(), PackedColorArray(), PackedFloat32Array()]
@@ -368,16 +368,14 @@ func _stand(id: String, at: Vector3, size := 1.0) -> Node3D:
 
 ## Сажает растение. lamp: ему положена настоящая лампа. shine: куда записать его ореол.
 func _plant(patch: Node3D, id: String, point: Vector3, turn: float, grow: float, lamp := false, shine: Array = []) -> void:
-	var path: String = id if ResourceLoader.exists("res://models/%s.glb" % id) else "k_" + id
-	var model := _model(path)
-	if not _sizes.has(path):
-		_sizes[path] = Map.bounds(model)
-	var box: AABB = _sizes[path]
+	var path := "res://models/%s.glb" % id
+	if not ResourceLoader.exists(path):
+		path = "res://models/k_%s.glb" % id
+	var model := MeshInstance3D.new()
+	model.mesh = Weld.file(path, "" if id == "kuril" else "moss") # moss это ровная подставка, на неровном дне она торчала
+	model.visibility_range_end = PLANT_SEEN
+	var box := model.mesh.get_aabb()
 	var size: float = Map.data.sizes[id] * grow / box.size.y
-	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-		mesh.visibility_range_end = PLANT_SEEN
-		if mesh.name.ends_with("moss") and id != "kuril":
-			mesh.visible = false # ровная подставка из модели, на неровном дне она торчала
 	model.scale = Vector3.ONE * size
 	model.rotation.y = turn
 	model.position = point - Vector3.UP * (box.position.y + box.size.y * 0.06) * size
@@ -413,6 +411,11 @@ func _plant(patch: Node3D, id: String, point: Vector3, turn: float, grow: float,
 		patch.add_child(body)
 
 
+## Насколько крут склон: метров вверх на метр в сторону.
+func _slope(at: Vector2) -> float:
+	return Vector2(Map.floor_at(at.x + 3.0, at.y) - Map.floor_at(at.x - 3.0, at.y), Map.floor_at(at.x, at.y + 3.0) - Map.floor_at(at.x, at.y - 3.0)).length() / 6.0
+
+
 ## Место внутри горы с пещерой.
 func _in_hill(x: float, z: float) -> bool:
 	var rock := Map.rock_at(x, z)
@@ -431,6 +434,11 @@ func _taken(x: float, z: float, room := 0.0) -> bool:
 			return true
 	if _in_hill(x, z):
 		return true
+	if room > 0.0 and here.distance_to(Map.route[Map.nearest_step(here)]) < CLEAR + room:
+		return true # здесь пролегает маршрут, и на нём стоят ящики
+	for box: BlackBox in get_tree().get_nodes_in_group("boxes"):
+		if here.distance_to(Vector2(box.position.x, box.position.z)) < 6.0 + room * 1.3:
+			return true
 	if room > 0.0 and here.distance_to(Vector2(Map.data.width * 0.045, Map.data.depth * 0.48)) < 26.0 + room:
 		return true # здесь начинается игра
 	if x > Map.GATE.x - 80.0 - room and absf(z - Map.GATE.y) < 45.0 + room:
@@ -456,13 +464,19 @@ func _place_wreck(wreck: Dictionary) -> void:
 	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D"):
 		if mesh.name.contains("hull") or mesh.name.contains("rust"):
 			mesh.create_trimesh_collision()
+	var whole := MeshInstance3D.new()
+	whole.mesh = Weld.whole(model)
+	whole.visibility_range_end = 250.0
+	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D"):
+		mesh.mesh = null # картинка теперь общая, здесь остались только столкновения
+	model.add_child(whole)
 
 
-## Чёрный ящик уже на борту: убираем его из моря.
+## Чёрный ящик уже на борту: веха стоит пустой.
 func take_box(id: String) -> void:
 	for box: BlackBox in get_tree().get_nodes_in_group("boxes"):
 		if box.id == id:
-			box.queue_free()
+			box.empty()
 
 
 func _model(id: String) -> Node3D:

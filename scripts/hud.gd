@@ -109,12 +109,10 @@ func set_cabin(id: String, value: float) -> void:
 # --- лист и карта в руках ---
 
 func reading() -> bool:
-	return %Sheet.visible or %Map.visible
+	return %Sheet.visible or %Map.visible or %Book.visible
 
 
-## small: лист исписан мелко, туда влезает больше.
-func show_sheet(title: String, text: String, small := false) -> void:
-	%SheetText.add_theme_font_size_override("font_size", 24 if small else 32)
+func show_sheet(title: String, text: String) -> void:
 	%SheetTitle.text = title
 	%SheetText.text = text
 	%Sheet.visible = true
@@ -126,9 +124,17 @@ func show_map(title: String, text: String) -> void:
 	%Map.visible = true
 
 
+func show_book(shots: Dictionary, known: Dictionary) -> void:
+	%Book.shots = shots
+	%Book.known = known
+	%Book.open()
+	%Book.visible = true
+
+
 func put_away() -> void:
 	%Sheet.visible = false
 	%Map.visible = false
+	%Book.visible = false
 
 
 ## Экран буя: полоса передачи и текст под ней. Доля меньше нуля убирает экран.

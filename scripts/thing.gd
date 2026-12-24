@@ -8,6 +8,7 @@ const OUTLINE := preload("res://shaders/outline.gdshader")
 var id: String
 var node: Node3D
 var box: AABB ## габариты в координатах самой вещи
+var quiet := false ## не обводить, хоть и можно нажать
 
 var _meshes: Array[MeshInstance3D] = []
 var _plain: Array[Material] = [] ## обычные материалы
@@ -53,7 +54,7 @@ func hit(from: Vector3, way: Vector3) -> float:
 
 
 func light(on: bool) -> void:
-	if on == _lit:
+	if on == _lit or quiet:
 		return
 	_lit = on
 	for i in _meshes.size():

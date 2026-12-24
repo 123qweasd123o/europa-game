@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/arm_glass.gd" id="arm_glass"]
 [ext_resource type="Script" path="res://scripts/boat.gd" id="1"]
 [ext_resource type="PackedScene" path="res://models/module_1.glb" id="2"]
 [ext_resource type="PackedScene" path="res://models/module_2.glb" id="5"]
@@ -271,7 +272,7 @@ script = ExtResource("7")
 
 [node name="ArmView" type="SubViewport" parent="."]
 unique_name_in_owner = true
-size = Vector2i(480, 300)
+size = Vector2i(640, 400)
 render_target_update_mode = 0
 
 [node name="ArmCamera" type="Camera3D" parent="ArmView"]
@@ -281,6 +282,12 @@ current = true
 fov = 62.0
 near = 0.2
 far = 260.0
+
+[node name="ArmGlass" type="Control" parent="ArmView"]
+unique_name_in_owner = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("arm_glass")
 
 [node name="WindowView" type="SubViewport" parent="."]
 unique_name_in_owner = true

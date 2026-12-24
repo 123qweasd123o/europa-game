@@ -49,4 +49,25 @@ func _build(origin: Vector3) -> void:
 	chunk.position = origin
 	chunk.visibility_range_end = 190.0
 	add_child(chunk)
-	chunk.create_trimesh_collision()
+	if ceiling:
+		chunk.create_trimesh_collision()
+	else:
+		_harden(origin, points, n)
+
+
+## Столкновения дна это та же сетка высот: в сто раз легче, чем каждый треугольник отдельно.
+func _harden(origin: Vector3, points: PackedVector3Array, n: int) -> void:
+	var heights := PackedFloat32Array()
+	for point in points:
+		heights.append(point.y / cell)
+	var shape := HeightMapShape3D.new()
+	shape.map_width = n + 1
+	shape.map_depth = n + 1
+	shape.map_data = heights
+	var part := CollisionShape3D.new()
+	part.shape = shape
+	part.scale = Vector3.ONE * cell # у карты высот шаг всегда метр
+	var body := StaticBody3D.new()
+	body.position = origin + Vector3(CHUNK, 0, CHUNK) / 2.0
+	body.add_child(part)
+	add_child(body)

@@ -2,6 +2,7 @@ class_name Viewfinder
 extends Control
 ## Надписи поверх картинки носовой камеры: курс, куда ведёт отметка, глубина, запись.
 ## Внизу слева эхолот: какое дно впереди. Справа маленький радар, чтобы не вертеть головой.
+## Чёрный ящик рядом с лодкой взят в рамку.
 
 const PALE := Color(0.75, 0.88, 0.8, 0.75)
 const MARK := Color(0.95, 0.42, 0.28, 0.9)
@@ -9,6 +10,8 @@ const AHEAD := 150.0 ## сколько метров дна впереди пок
 const TALL := 45.0 ## сколько метров вверх и вниз помещается на нём
 const SOUNDER := Vector2(196, 84)
 const SMALL := 148.0 ## размер маленького радара
+const BOX := Color(1.0, 0.62, 0.2, 0.95)
+const BOX_SEEN := 110.0 ## с какого расстояния рамка находит чёрный ящик
 
 var target := Vector3.INF
 var radar: Texture2D ## картинка с большого радара
@@ -55,6 +58,7 @@ func _draw() -> void:
 		var off := wrapf(_boat.course_to(target.x, target.z) - course, -180.0, 180.0)
 		var x := middle + clampf(off * 7.0, -250.0, 250.0)
 		draw_colored_polygon([Vector2(x, 24), Vector2(x - 6, 13), Vector2(x + 6, 13)], MARK)
+	_draw_boxes(font)
 	_draw_sounder(font)
 	if radar:
 		draw_circle(size - Vector2(SMALL / 2.0 + 14, SMALL / 2.0 + 12), SMALL / 2.0 + 3, Color(0.0, 0.015, 0.018, 0.9))
@@ -68,7 +72,37 @@ func _draw() -> void:
 		draw_circle(Vector2(size.x - 24, 22), 6.0, Color(0.9, 0.15, 0.1))
 
 
-## Разрез дна прямо по курсу. Лодка слева на середине, красное дно выше неё, пунктир сверху: выше раздует.
+## Рамка вокруг ближнего ящика и расстояние до него. Если он сбоку, стрелка у края показывает куда.
+func _draw_boxes(font: Font) -> void:
+	var eye := _boat.camera
+	var best: BlackBox = null
+	var gap := BOX_SEEN
+	for box: BlackBox in get_tree().get_nodes_in_group("boxes"):
+		var far := box.global_position.distance_to(_boat.global_position)
+		if far < gap:
+			gap = far
+			best = box
+	if not best:
+		return
+	var words := tr("ui_v_box") % [int(Map.place(best.id).n), roundi(gap)]
+	var local := eye.global_transform.affine_inverse() * best.grip()
+	var at := eye.unproject_position(best.grip()) if local.z < 0.0 else Vector2.INF
+	if at == Vector2.INF or not Rect2(20, 50, size.x - 40, size.y - 90).has_point(at):
+		var side := signf(local.x)
+		var spot := Vector2(size.x / 2.0 + side * (size.x / 2.0 - 16.0), size.y * 0.42)
+		draw_colored_polygon([spot, spot + Vector2(-side * 14, -10), spot + Vector2(-side * 14, 10)], BOX)
+		draw_string(font, spot + Vector2(-20 - 140 if side > 0.0 else 20, 5), words, HORIZONTAL_ALIGNMENT_RIGHT if side > 0.0 else HORIZONTAL_ALIGNMENT_LEFT, 140, 15, BOX)
+		return
+	var half := clampf(900.0 / gap, 14.0, 70.0)
+	var beat := 1.0 + 0.12 * sin(Time.get_ticks_msec() * 0.005)
+	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		var tip := at + corner * half * beat
+		draw_line(tip, tip - Vector2(corner.x * half * 0.45, 0), BOX, 2.0)
+		draw_line(tip, tip - Vector2(0, corner.y * half * 0.45), BOX, 2.0)
+	draw_string(font, at + Vector2(-90, half + 24), words, HORIZONTAL_ALIGNMENT_CENTER, 180, 15, BOX)
+
+
+## Разрез дна прямо по курсу. Лодка слева на середине, красное дно выше неё. Пунктир: выше него скалы не прячут.
 func _draw_sounder(font: Font) -> void:
 	var frame := Rect2(Vector2(16, size.y - 40 - SOUNDER.y), SOUNDER)
 	var here := _boat.global_position

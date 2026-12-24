@@ -41,7 +41,7 @@ var _coming := "" ## куда вплыли
 var _here := 0.0 ## сколько секунд уже там
 var _next_song := 0.0
 var _hush := 20.0 ## сколько секунд ещё нельзя пугать
-var _geiger := AudioStreamPlayer3D.new()
+var _geiger: AudioStreamPlayer3D
 
 
 func _ready() -> void:

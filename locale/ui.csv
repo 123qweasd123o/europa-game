@@ -1,6 +1,6 @@
 keys,en,ru
 ui_title,EUROPA,ЕВРОПА
-ui_subtitle,Expedition 20. Alpha 6,Экспедиция 20. Альфа 6
+ui_subtitle,Expedition 20. Alpha 7,Экспедиция 20. Альфа 7
 ui_continue,Continue,Продолжить
 ui_new,New game,Новая игра
 ui_options,Options,Настройки
@@ -36,6 +36,7 @@ ui_do_read,Read,Прочитать
 ui_do_tray,"Open the lock, take the box","Открыть шлюз, взять ящик"
 ui_do_tape,Play the tape,Включить кассету
 ui_do_chart,Chart,Карта
+ui_do_book,Notebook about the animals,Тетрадь о животных
 ui_do_fuse,Push the fuse back in,Вставить предохранитель
 ui_do_power,Reactor power,Мощность реактора
 ui_do_buoy,Pull: launch the buoy,Потянуть: запустить буй
@@ -59,10 +60,12 @@ ui_do_arm_down,Hold: down,Держи: вниз
 ui_do_arm_out,Hold: further,Держи: дальше
 ui_do_arm_in,Hold: closer,Держи: ближе
 ui_do_arm_grip,Hold: grip,Держи: сжать
+ui_do_arm_screen,Hold: lead the claw here,Держи: вести клешню сюда
 ui_arm_far,Nothing within reach of the arm,"Рядом нет ничего, до чего достанет рука"
-ui_arm_wait,the boat is settling,лодка встаёт на место
+ui_arm_dock,the boat is settling,лодка встаёт на место
+ui_arm_unfold,the arm is reaching out,рука вытягивается
+ui_arm_home,bringing the box in,несу ящик в шлюз
 ui_arm_gap,to the box: %.1f m,до ящика: %.1f м
-ui_arm_cut,hold the grip: cutting,держи захват: режет
 ui_arm_grab,squeeze the grip,сожми захват
 ui_map_text,Black boxes: %d of %d. We are here: %s,Чёрные ящики: %d из %d. Мы здесь: %s
 ui_g_depth,"DEPTH, M","ГЛУБИНА, М"
@@ -73,13 +76,14 @@ ui_g_target,TARGET %03d°,ЦЕЛЬ %03d°
 ui_g_far,distance %d m,осталось %d м
 ui_g_hull,hull,корпус
 ui_g_battery,charge,заряд
+ui_g_strain,heating,нагрев
 ui_g_reactor,reactor: %d,реактор: %d
 ui_g_dead,reactor: off,реактор: мёртв
 ui_g_speed,speed: %.1f,ход: %.1f
 ui_do_seat,Sit at the helm,Сесть за пульт
 ui_goal_mark,"Mark on the chart: %s, square %s","Отметь на карте: %s, квадрат %s"
 ui_stand_tip,"To get up, just step away from the chair","Чтобы встать, просто шагни от кресла"
-ui_map_tip,"The red circle is roughly the place you need: click it. Dark is deep, light is high. Drag the chart with the mouse, zoom with the wheel.","Красный круг это примерно нужное место: щёлкни по нему. Тёмное глубже, светлое выше. Карту можно тащить мышью и приближать колёсиком."
+ui_map_tip,"Click the red place and the instruments will take you there. Dark is deep, light is high. Drag the chart with the mouse, zoom with the wheel.","Щёлкни по красному месту, и приборы поведут туда. Тёмное глубже, светлое выше. Карту можно тащить мышью и приближать колёсиком."
 ui_map_here,we are here,мы здесь
 ui_map_far,about %d m,примерно %d м
 ui_skip,Click to skip,Щелчок: пропустить
@@ -92,5 +96,15 @@ ui_row_d,D,Г
 ui_row_e,E,Д
 ui_row_f,F,Е
 ui_v_night,NIGHT SIGHT,НОЧНОЕ ЗРЕНИЕ
+ui_v_box,"black box %d, %d m","ящик %d, %d м"
 ui_v_ahead,bottom ahead,дно впереди
+ui_book_empty,the camera has not seen it yet,камера его ещё не видела
+ui_book_heat,Comes to our heat,Плывёт на наше тепло
+ui_book_light,Sees the lamp,Видит фару
+ui_book_ambush,Waits in the rocks,Ждёт в скалах
+ui_book_net,Spreads a net and waits,Расставил сеть и ждёт
+ui_book_walk,"Walks and does not see us, but it can step on us","Ходит и нас не видит, но может наступить"
+ui_book_calm,Harmless,Не опасен
+ui_book_reach,Keep %d metres away,Держись дальше %d метров
+ui_e_heat,they feel us: %d m,чуют: %d м
 ui_close,Put away,Убрать

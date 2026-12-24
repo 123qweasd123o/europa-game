@@ -1,11 +1,13 @@
 """Лепит дно и скалы. Берёт гладкую карту высот tools/source/seabed_base.png и добавляет к ней
-горы, уступы, ущелья вдоль пути и осыпи, а из объёмного шума вырезает камни, арки и горы с пещерами.
+горы, уступы и осыпи, а из объёмного шума вырезает камни, арки и горы с пещерами.
+Потом прокладывает маршрут 19-го экипажа по низинам от места к месту, поднимает вдоль него стены
+ущелья и ставит чёрные ящики там, откуда к обломку приплывает игрок.
 
 python3 tools/make_land.py          всё сразу (нужны numpy, scipy, pillow, scikit-image)
 python3 tools/make_land.py look     ещё и картинка build/land.png, чтобы посмотреть сверху
 
-Пишет data/seabed.png, models/rocks.glb и models/caves.glb. Места берёт из data/world.json,
-поэтому после переноса обломка или тихого места запусти ещё раз."""
+Пишет data/seabed.png, data/route.json, models/rocks.glb и models/caves.glb, а в data/world.json места ящиков.
+Места берёт оттуда же, поэтому после переноса обломка или тихого места запусти ещё раз."""
 import json
 import struct
 import sys
@@ -15,6 +17,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 from skimage import measure
+from skimage.graph import MCP_Geometric
 
 ROOT = Path(__file__).parent.parent
 WORLD = json.loads((ROOT / "data/world.json").read_text(encoding="utf8"))
@@ -23,6 +26,11 @@ BASE_HEIGHT = 119.7  # метров в исходной карте
 HEIGHT = 140.0  # метров в новой, то же число стоит в map.gd
 START = (WIDE * 0.045, LONG * 0.48)
 CAVE_FLOOR = 19.0  # середина пещеры над дном, как в ocean.gd
+GORGE = (21, 40)  # от скольких до скольких метров от маршрута поднимается стена ущелья
+WALL = 42.0  # её высота над дном ущелья
+SAFE = 27.0  # на сколько метров над дном ущелья можно подняться, чтобы скалы ещё прятали лодку
+BROAD = {"kovcheg": 0.37, "korabl": 0.25}  # половина ширины обломка в долях длины
+COARSE = 4  # во сколько раз грубее карты сетка, по которой ищем путь
 
 
 def step(a, b, x):
@@ -136,6 +144,138 @@ def land():
         inside = 1 - step(52, 92, d)
         out = out * (1 - inside) + (middle_of + small * 0.7) * inside
     return np.clip(out, 0.5, HEIGHT - 0.5), cell
+
+
+# --- маршрут ---
+
+def wreck_map(shape, cell, grow, wrecks):
+    """Где стоят обломки, чтобы путь их обходил."""
+    jj, ii = np.indices(shape)
+    busy = np.zeros(shape, bool)
+    for w in wrecks:
+        dx, dz = ii * cell - w["x"], jj * cell - w["z"]
+        turn = w.get("turn", 0.0)
+        along = dx * np.cos(turn) - dz * np.sin(turn)
+        across = dx * np.sin(turn) + dz * np.cos(turn)
+        busy |= np.hypot(along / (w["length"] * 0.5 + grow), across / (w["length"] * BROAD.get(w["model"], 0.2) + grow)) < 1
+    return busy
+
+
+def find_route(height, blue, cell):
+    """Путь по низинам от старта через все задания до Рубикона. Возвращает точки в метрах,
+    номер точки для каждого задания и места ящиков: они стоят у обломка со стороны, откуда приплываем."""
+    small = height[::COARSE, ::COARSE]
+    mark = blue[::COARSE, ::COARSE]
+    cell *= COARSE
+    low = ndimage.gaussian_filter(ndimage.percentile_filter(small, 20, size=45), 8)
+    top = ndimage.maximum_filter(small, 5)
+    cost = 1 + (np.clip(top - low, 0, None) / 7) ** 2
+    hill = (mark > 0) & (mark < 128)
+    cost += 7 * np.clip(1 - ndimage.distance_transform_edt(~hill) / 4, 0, 1)  # в пещере держимся середины
+    cost[hill] = 900
+    cost[:3], cost[-3:], cost[:, :3] = 900, 900, 900
+    cost[wreck_map(small.shape, cell, 5, WORLD["wrecks"] + [WORLD["probe"]])] = 900
+    index = lambda x, z: (min(int(round(z / cell)), small.shape[0] - 1), min(int(round(x / cell)), small.shape[1] - 1))
+
+    def leg(a, b, extra):
+        search = MCP_Geometric(cost + extra)
+        search.find_costs([a], [b])
+        return search.traceback(b)
+
+    path, stops, boxes = [index(*START)], {}, {}
+    used = np.zeros(small.shape)
+    for k, task in enumerate(WORLD["goals"]):
+        spot = place(task.get("target"))
+        if task["kind"] == "box":
+            stops[k] = len(path) - 1
+            continue
+        if not spot or task["kind"] in ("bomb", "away"):
+            continue
+        found = leg(path[-1], index(spot["x"], spot["z"]), used)
+        if "length" in spot:  # до обломка не доплываем: ящик стоит перед ним
+            near = wreck_map(small.shape, cell, 11, [spot])
+            stop = next((i for i, p in enumerate(found) if near[p]), len(found) - 1)
+            found = found[: max(stop, 1) + 1]
+            if "box" in spot:
+                last = np.array([found[-1][1] * cell, found[-1][0] * cell])
+                boxes[spot["id"]] = last
+        path += found[1:]
+        stops[k] = len(path) - 1
+        for i, j in found:  # второй раз тем же ущельем лучше не плыть
+            used[max(i - 6, 0) : i + 7, max(j - 6, 0) : j + 7] = 1.6
+    path += leg(path[-1], index(WIDE - 14, WORLD["gate"]["z"]), used)[1:]
+    line = np.array([(j * cell, i * cell) for i, j in path], float)
+    kept = {stops[k] for k in stops}
+    smooth = np.stack([ndimage.gaussian_filter1d(line[:, a], 2.2, mode="nearest") for a in (0, 1)], axis=1)
+    fixed = np.array([min((abs(i - k) for k in kept), default=9) for i in range(len(line))])
+    line = line + (smooth - line) * np.clip(fixed / 4, 0, 1)[:, None]
+    return line, stops, boxes
+
+
+def gorge(height, cell, line):
+    """Стены вдоль маршрута. Дно под ним ровняем, чтобы лодке хватало места по высоте."""
+    shape = height.shape
+    free = np.ones(shape, bool)
+    bed = np.zeros(shape)
+    for a, b in zip(line, line[1:]):
+        for t in np.linspace(0, 1, int(np.hypot(*(b - a)) / cell) + 2):
+            x, z = a + (b - a) * t
+            free[min(int(z / cell), shape[0] - 1), min(int(x / cell), shape[1] - 1)] = False
+    gap, (jj, ii) = ndimage.distance_transform_edt(free, return_indices=True)
+    gap = gap * cell
+    calm = ndimage.minimum_filter(ndimage.gaussian_filter(height, 6), 9)
+    bed = ndimage.gaussian_filter(calm[jj, ii], 14)  # высота дна ущелья, протянутая в стороны
+    wide = gap + noise(shape, cell, 55, 21, 2) * 7
+    # Стены поднимаются не везде: есть боковые проходы и низкие места.
+    closed = step(-0.42, 0.05, noise(shape, cell, 130, 22, 2))
+    rise = step(*GORGE, wide) * (1 - step(80, 135, wide)) * closed
+    crest = WALL * (0.86 + 0.22 * noise(shape, cell, 45, 23, 3))
+    ledge = 7.0
+    tall = rise * crest
+    tall = tall * 0.45 + (np.floor(tall / ledge) + step(0.5, 1.0, tall / ledge % 1)) * ledge * 0.55
+    # У обломков и пещер остаются открытые поляны.
+    x = np.arange(shape[1])[None, :] * cell
+    z = np.arange(shape[0])[:, None] * cell
+    open_here = np.ones(shape)
+    spots = [(w["x"], w["z"], w["length"] * 0.55 + 14, 26) for w in WORLD["wrecks"] + [WORLD["probe"]]] + [(p["x"], p["z"], 84, 30) for p in WORLD["pockets"]]
+    spots += [(*START, 26, 30), (WORLD["nest"]["x"], WORLD["nest"]["z"], 62, 40), (WORLD["vent"]["x"], WORLD["vent"]["z"], 32, 30)]
+    for px, pz, near, soft in spots:
+        open_here = np.minimum(open_here, step(near, near + soft, np.hypot(x - px, z - pz)))
+    open_here = np.minimum(open_here, 1 - step(2290, 2345, x))
+    walled = height + np.clip(bed + tall - height, 0, None) * step(0.0, 0.25, rise)
+    out = height + (walled - height) * open_here
+    under = np.minimum(out, bed + 3.5 + np.clip(gap - 9, 0, None) * 0.9)  # бугры прямо на пути срезаем
+    return np.clip(out + (under - out) * open_here, 0.5, HEIGHT - 0.5), bed, gap
+
+
+def clearing(height, cell, boxes):
+    """Вокруг каждого ящика ровная поляна: лодке нужно место, чтобы встать и вытянуть руку."""
+    x = np.arange(height.shape[1])[None, :] * cell
+    z = np.arange(height.shape[0])[:, None] * cell
+    calm = ndimage.gaussian_filter(height, 5)
+    for bx, bz in boxes.values():
+        level = calm[int(bz / cell), int(bx / cell)]
+        far = np.hypot(x - bx, z - bz) + noise(height.shape, cell, 24, 31, 2) * 5
+        bumps = noise(height.shape, cell, 18, 32, 2) * 0.7
+        height = height + (level + bumps - height) * (1 - step(23, 50, far))
+    return height
+
+
+def hideout(height, cell, line):
+    """Выше этой высоты скалы лодку уже не прячут. Грубая сетка с шагом 60 метров, её читает map.gd."""
+    size = 60.0
+    columns, rows = int(WIDE / size) + 2, int(LONG / size) + 2
+    small = height[::8, ::8]
+    low = ndimage.gaussian_filter(ndimage.percentile_filter(small, 25, size=23), 4)
+    at = np.clip((line / (cell * 8)).astype(int), 0, [small.shape[1] - 1, small.shape[0] - 1])
+    bottom = height[np.clip((line[:, 1] / cell).astype(int), 0, height.shape[0] - 1), np.clip((line[:, 0] / cell).astype(int), 0, height.shape[1] - 1)]
+    need = np.zeros_like(low)
+    np.maximum.at(need, (at[:, 1], at[:, 0]), ndimage.gaussian_filter1d(ndimage.maximum_filter1d(bottom, 5), 2))
+    need = ndimage.maximum_filter(need, 11)
+    level = np.maximum(low, need)
+    level = np.maximum(ndimage.gaussian_filter(level, 3), need) + SAFE
+    grid = [[float(level[min(int(j * size / cell / 8), small.shape[0] - 1), min(int(i * size / cell / 8), small.shape[1] - 1)]) for i in range(columns)] for j in range(rows)]
+    return {"step": size, "columns": columns, "values": [round(v, 1) for row in grid for v in row]}
 
 
 # --- камни из объёмного шума ---
@@ -293,9 +433,28 @@ def write_glb(path, shapes):
         file.write(struct.pack("<I4s", len(head), b"JSON") + head + struct.pack("<I4s", len(data), b"BIN\0") + data)
 
 
+def write_route(height, cell, line, stops, boxes):
+    file = ROOT / "data/route.json"
+    marks = json.loads(file.read_text(encoding="utf8")).get("marks", []) if file.exists() else []
+    limit = hideout(height, cell, line)
+    route = {"path": [[round(float(x), 1), round(float(z), 1)] for x, z in line], "stops": {str(k): int(v) for k, v in stops.items()}, "limit": limit, "marks": marks}
+    file.write_text(json.dumps(route, ensure_ascii=False), encoding="utf8")
+    for wreck in WORLD["wrecks"]:
+        if wreck["id"] in boxes:
+            wreck["box"]["x"], wreck["box"]["z"] = (round(float(v), 1) for v in boxes[wreck["id"]])
+            wreck["box"].pop("seals", None)
+    (ROOT / "data/world.json").write_text(json.dumps(WORLD, ensure_ascii=False, indent=1), encoding="utf8")
+    long = np.hypot(*np.diff(line, axis=0).T).sum()
+    print(f"  маршрут {long / 1000:.1f} км, {len(line)} точек")
+
+
 def main():
     height, cell = land()
     blue, caves = mark_caves(cell, height.shape)
+    line, stops, boxes = find_route(height, blue, cell)
+    height, bed, gap = gorge(height, cell, line)
+    height = clearing(height, cell, boxes)
+    write_route(height, cell, line, stops, boxes)
     whole = np.round(height / HEIGHT * 65535).astype(np.uint32)
     rgb = np.stack([whole >> 8, whole & 255, blue], axis=-1).astype(np.uint8)
     Image.fromarray(rgb).save(ROOT / "data/seabed.png")
@@ -305,6 +464,15 @@ def main():
         gz, gx = np.gradient(height, cell)
         light = np.clip(0.55 - gx * 0.35 - gz * 0.35, 0, 1) * (0.4 + 0.6 * height / HEIGHT)
         picture = np.stack([light + (blue > 127) * 0.3, light, light + (blue > 0) * 0.25], axis=-1)
+        size = 60 / cell
+        rows, columns = np.indices(height.shape) / size
+        values = np.array(json.loads((ROOT / "data/route.json").read_text(encoding="utf8"))["limit"]["values"]).reshape(int(LONG / 60) + 2, -1)
+        over = height > ndimage.map_coordinates(values, [rows, columns], order=1)
+        picture[over] *= [1, 0.45, 0.35]  # красным то, что выше укрытия
+        for x, z in line:
+            picture[max(int(z / cell) - 1, 0) : int(z / cell) + 2, max(int(x / cell) - 1, 0) : int(x / cell) + 2] = [1, 0.9, 0.2]
+        for x, z in boxes.values():
+            picture[int(z / cell) - 5 : int(z / cell) + 6, int(x / cell) - 5 : int(x / cell) + 6] = [0.2, 1, 0.4]
         (ROOT / "build").mkdir(exist_ok=True)
         Image.fromarray((np.clip(picture, 0, 1) * 255).astype(np.uint8)).save(ROOT / "build/land.png")
 

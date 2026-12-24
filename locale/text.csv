@@ -219,21 +219,24 @@ say_stone,Bow touched rock.,Нос коснулся скалы.
 say_decoy,Decoy away.,Приманка вышла.
 say_decoy_none,The tube is empty.,Труба пуста.
 say_decoy_first,Decoy tube loaded.,Труба заряжена.
-say_arm,Arm is awake.,Рука включена.
-say_seal,Seal cut.,Пломба срезана.
+say_arm,"The arm is out. The rest is up to you.","Рука вытянута. Дальше ведёшь ты."
 say_grip,Got it.,Захват держит.
 say_tray,Box in the lock. Take it.,Ящик в шлюзе. Забери.
 say_slot,Put the box under its number.,Поставь ящик под его номер.
 say_slot_wrong,Wrong number.,Номер не тот.
 say_box,Box connected. Playing.,Ящик подключён. Воспроизведение.
 say_cassette,There is a tape inside the box.,В ящике лежит кассета.
-say_fuse,"Fuse out. Stern, left wall.","Выбило предохранитель. Корма, левая стена."
 say_fuse_ok,Power restored.,Питание восстановлено.
+say_heat,Transformer is heating up. Lower the power.,Трансформатор греется. Сбавь мощность.
+say_fuse_heat,"Transformer overheated and the fuse is out. Stern, left wall.","Трансформатор перегрелся и выбил предохранитель. Корма, левая стена."
+say_fuse_hit,"The blow knocked the fuse out. Stern, left wall.","Удар выбил предохранитель. Корма, левая стена."
 say_leak,Leak.,Течь.
 say_patched,Leak sealed.,Течь заделана.
 say_cooling,Reactor low. Cooling.,Реактор на малом. Остывание.
-say_rise_1,Too high. Hull is swelling.,Слишком высоко. Корпус раздувает.
-say_rise_2,Seams are opening. Go down.,Швы расходятся. Вниз.
+say_rise_1,"We are too high, they can see us. Go down between the rocks.","Мы слишком высоко, нас могут заметить. Вниз, между скал."
+say_rise_2,"Something very large is close. Go down.","Рядом что-то очень большое. Вниз."
+say_kryshka_1,It is turning to us.,Оно поворачивает к нам.
+say_kryshka_2,Hull contact on all sides.,Касание корпуса со всех сторон.
 say_pocket,Quiet. Safe to rest.,Тихо. Можно отдыхать.
 say_chart,Next mark is on the chart.,Следующая отметка на карте.
 say_up_decoy,Drawing from Boat 17 loaded. Heat decoy ready.,Чертёж лодки 17 загружен. Тепловая приманка готова.
@@ -256,6 +259,7 @@ end_dead_0,Boat 20 does not answer,Лодка 20 не отвечает
 end_dead_1,They will write it down as an accident. Then they will weld the twenty-first.,Наверху запишут аварию. Потом сварят двадцать первую.
 end_dead_2,You can go back to the last quiet place.,Можно вернуться в последнее тихое место.
 end_dead_by,Last contact: %s.,Последний контакт: %s.
+end_dead_kryshka,"The boat rose above the rocks, and it saw you. Swim between them, there it cannot reach.","Лодка поднялась выше скал, и оно тебя увидело. Держись между ними, там ему не достать."
 box_18_1,"Dr. Claire Vance, biologist, Boat Eighteen. We went all the way down and came back. Almost back.","Доктор Клэр Вэнс, биолог, лодка восемнадцать. Мы дошли до конца и вернулись. Почти вернулись."
 box_18_2,They come to heat. The Maw and the Hanger come to light as well. Shut down the reactor and the lamp before you need to.,"Они идут на тепло. Зев и Висельник ещё и на свет. Гасите реактор и фару раньше, чем понадобится."
 box_18_3,I left recordings in the quiet places on the way. You can sleep there.,По дороге я оставила записи в тихих местах. Там можно спать.
@@ -347,7 +351,7 @@ note_1_2,Forty tonnes don't stop at once. Stop early.,Сорок тонн сра
 note_1_3,Don't hurry. Nobody down there is waiting for you.,Не спеши. Тебя там никто не ждёт.
 note_2_title,Depth,Глубина
 note_2_1,"Lever up, we rise. Lever down, we sink. The gauge is on the right screen.","Рычаг вверх, всплываем. Рычаг вниз, погружаемся. Датчик на правом экране."
-note_2_2,Stay near the bottom. She is pumped up for this depth. Go higher and she will burst from the inside.,"Держись у дна. Лодка накачана под эту глубину. Уйдёшь выше, и её разорвёт изнутри."
+note_2_2,"Stay below the rocks. It is empty up there, and they see you from every side. Boats that went over the top were the first to go silent.","Держись ниже скал. Наверху пусто, и тебя видно со всех сторон. Лодки, которые шли верхом, замолкали первыми."
 note_3_title,Camera,Камера
 note_3_1,"The camera is in the bow and it is always on. Sit down, the screen is right in front of you. The red button brings things closer.","Камера на носу и работает всегда. Садись, экран будет прямо перед лицом. Красная кнопка приближает."
 note_3_2,The little windows are for the soul. You can't steer by them.,Окошки для души. По ним не порулишь.
@@ -359,24 +363,16 @@ note_5_title,Shock and decoy,Разряд и приманка
 note_5_1,Lightning: a jolt through the hull. For whatever has stuck to you. Costs a lot of battery.,"Молния: разряд по обшивке. Для тех, кто прилип. Съедает много батареи."
 note_5_2,"Waves: a hot float, they chase it instead of you. The tube is ready, the drawing isn't. Somebody before us must have made one. Look in the boxes.","Волны: горячий поплавок, гонятся за ним, а не за тобой. Труба готова, чертежа нет. Кто-то до нас его точно сделал. Ищи в ящиках."
 note_6_title,Arm and lock,Рука и шлюз
-note_6_1,"Button on the left wakes the arm. Arrows move it. Out, in. The last one is the grip.","Левая кнопка включает руку. Стрелки двигают. Дальше, ближе. Последняя сжимает."
+note_6_1,"Button on the left wakes the arm. It stretches out and waits, you lead it from there. Hold the mouse on the arm screen or use the arrows. The last button is the grip.","Левая кнопка включает руку. Рука вытянется и замрёт, дальше ведёшь её ты. Держи мышь на экране руки или жми стрелки. Последняя кнопка сжимает."
 note_6_2,"Bring the box to the hull, the lock takes it. Then the red door behind you. Take the box, put it in the rack, under its own number.","Поднеси ящик к корпусу, шлюз заберёт. Потом красная дверца за спиной. Возьми ящик и поставь в стойку, под его номер."
 note_7_title,Reactor,Реактор
 note_7_1,"One is slow and cool. Two is for work. Three is fast, and everybody will know about it.","Один: медленно и прохладно. Два: рабочий ход. Три: быстро, и об этом узнают все."
 note_7_2,"She cools slowly. Lever down before you need it, not when.","Остывает долго. Опускай рычаг заранее, а не когда уже надо."
-note_7_3,"If the lights go out, it's the fuse. Opposite wall. Push it back in.","Если погас свет, выбило предохранитель. Стена напротив. Вставь обратно."
+note_7_3,"Your transformer is weak, there was no copper for a good one. On three it heats up, with the lamp faster. Let it overheat and the fuse goes. A hard blow does the same.","Трансформатор у тебя слабый, на хороший не хватило меди. На третьей он греется, с фарой ещё быстрее. Перегреется, и выбьет предохранитель. От сильного удара тоже выбьет."
 note_8_title,Chart,Карта
 note_8_1,"The circles are rough. Somewhere in there, give or take. The red one is next: click it and the instruments will take you.","Круги тут примерные. Где-то там, плюс-минус. Красный следующий: ткни в него, и приборы поведут."
 note_8_2,A cross is a boat we have found. A circle is a quiet place. You can sleep there.,Крест это найденная лодка. Круг это тихое место. Там можно спать.
 note_8_3,Our cross isn't here. Let's keep it that way.,Нашего креста тут нет. Пусть так и будет.
-note_9_title,Who lives here,Кто здесь живёт
-note_9_1,Latch: comes to heat. Reactor on one. Stuck to the hull? Lightning.,Петля: плывёт на тепло. Реактор на один. Прилипла: молния.
-note_9_2,"Maw: comes to heat and light. Lamp out, pass below or behind.","Зев: плывёт на тепло и свет. Фару погасить, обойти снизу или сзади."
-note_9_3,"Hanger: up high, sees the lamp. Lamp out, stay by the bottom.","Висельник: сидит высоко, видит фару. Погасить её и держаться дна."
-note_9_4,Lurker: grabs from the rocks. Twenty metres away.,Жилец: хватает из скал. Держаться в двадцати метрах.
-note_9_5,Snare: a net. Go around. Closed on us? Lightning.,Сачок: сеть. Обойти. Закрылся: молния.
-note_9_6,Stilt: walking pillars. Pass above the legs.,Ходуля: шагающие столбы. Пройти выше ног.
-note_9_7,Lanterns went out? Something big is close. In a cave nobody can feel us.,Фонарики погасли: рядом большой. В пещере нас не чует никто.
 fin_bomb_ready_1,"Boat 19, reactor: ready. Waiting for a charge.","Лодка 19, реактор: готов. Ждёт разряда."
 fin_bomb_lit_1,"Boat 19, reactor: 300 degrees. 600. No pumps.","Лодка 19, реактор: 300 градусов. 600. Насосов нет."
 fin_bomb_lit_2,Leave.,Уходи.

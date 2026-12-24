@@ -5,11 +5,13 @@ extends Node3D
 
 signal leaked
 signal patched
+signal struck ## удар выбил предохранитель
 
 const FRONT := -2.2 ## ближе к носу от этой черты виден большой экран
 const REACH := 1.9 ## как далеко игрок дотягивается рукой
 const PATCH_TIME := 3.0 ## сколько держать пробоину
 const LEAK_DAMAGE := 0.35 ## % корпуса в секунду от каждой
+const STRIKE := 24.0 ## такой удар выбивает предохранитель
 const LAMP := 0.0 ## потолочные лампы не горят: светят только экраны и реактор
 const SCREENS := { screen = [0.5, 3.6], screen_echo = [0.25, 1.6], screen_gauge = [0.25, 1.6], screen_arm = [0.3, 1.6] } ## свет экранов: яркость и на сколько метров
 const PUSH := 0.012 ## ход кнопки
@@ -51,13 +53,15 @@ var _box_home: Transform3D
 
 func _ready() -> void:
 	_rebuild_night_button()
-	_hang_fauna_sheet()
+	_lay_book()
 	var names := "btn_fwd btn_back btn_left btn_right lever_depth btn_camera btn_lamp btn_night btn_shock btn_decoy \
-btn_arm arm_left arm_right arm_up arm_down arm_out arm_in arm_grip lever_power fuse chart seat tape_player tray_door pull_buoy".split(" ", false)
-	for i in range(1, 10):
+btn_arm arm_left arm_right arm_up arm_down arm_out arm_in arm_grip lever_power fuse chart book seat tape_player tray_door pull_buoy".split(" ", false)
+	for i in range(1, 9):
 		names.append("note_%d" % i)
 	for i in range(1, 20):
 		names.append("slot_%d" % i)
+	_things["arm_screen"] = Thing.new("arm_screen", part("screen_arm"))
+	_things["arm_screen"].quiet = true
 	for id in names:
 		_things[id] = Thing.new(id, part(id))
 		if id.begins_with("slot_"): # целимся в передний край полки, иначе верхние полки мешают нижним
@@ -112,12 +116,18 @@ func _rebuild_night_button() -> void:
 		mesh.material_override = dead
 
 
-## Лист доктора Вэнс о животных висит на правой стене рубки. В модели его не было, берём копию соседнего.
-func _hang_fauna_sheet() -> void:
-	var sheet: Node3D = part("note_7").duplicate()
-	sheet.name = "note_9"
-	part("note_7").get_parent().add_child(sheet)
-	sheet.position = Vector3(1.55, 1.4, -2.62)
+## Тетрадь 19-го экипажа лежит на столе поверх карты. Она была в ящике лодки 18, до него её нет.
+func _lay_book() -> void:
+	var book: Node3D = load("res://models/book.glb").instantiate()
+	book.name = "book"
+	%Room.add_child(book)
+	book.position = Vector3(-0.99, 0.845, -2.88)
+	book.rotation.y = 0.35
+	book.visible = false
+
+
+func give_book(yes: bool) -> void:
+	part("book").visible = yes
 
 
 func part(id: String) -> Node3D:
@@ -127,6 +137,12 @@ func part(id: String) -> Node3D:
 ## Глаза того, кто сидит в кресле: экран прямо перед лицом.
 func helm_eye() -> Transform3D:
 	return global_transform * Transform3D(Basis(Vector3.RIGHT, -0.15), Vector3(0, 1.32, -3.87))
+
+
+## Глаза у пульта руки: экран крупно, кнопки внизу.
+func arm_eye() -> Transform3D:
+	var stand := part("eye_arm").position
+	return global_transform * Transform3D(Basis(Vector3.UP, -PI / 2) * Basis(Vector3.RIGHT, -0.42), stand + Vector3(0.0, 0.03, 0.0))
 
 
 func setup(offer: Callable) -> void:
@@ -185,13 +201,25 @@ func _point() -> void:
 		_things[hover].light(true)
 
 
+## Куда на экране руки показывает мышь, в долях экрана. Мимо экрана: INF.
+func arm_cursor() -> Vector2:
+	var glass := part("screen_arm")
+	var back := glass.global_transform.affine_inverse()
+	var from := back * player.eyes.global_position
+	var way := back.basis * player.pointing()
+	var box: AABB = _things.arm_screen.box
+	var spot := from - way * from.z / way.z
+	var share := Vector2((spot.x - box.position.x) / box.size.x, 1.0 - (spot.y - box.position.y) / box.size.y)
+	return share if Rect2(0, 0, 1, 1).has_point(share) else Vector2.INF
+
+
 func press(id: String, down: bool) -> void:
 	_down[id] = down
 
 
 func _move_parts(delta: float) -> void:
 	for id: String in _things:
-		if id.begins_with("btn_") or id.begins_with("arm_"):
+		if (id.begins_with("btn_") or id.begins_with("arm_")) and id != "arm_screen":
 			var node: Node3D = _things[id].node
 			if not node.has_meta("rest"):
 				node.set_meta("rest", node.position)
@@ -254,7 +282,7 @@ func _draw_lamps(delta: float) -> void:
 		if _blackout > 0.0:
 			light *= randf_range(0.0, 0.8)
 		lamp.light_energy = lerpf(lamp.light_energy, light + sin(t * 1.3 + lamp.position.z) * 0.03, minf(delta * 20.0, 1.0))
-	var danger := boat.hull < 30.0 or not _leaks.is_empty() or boat.swelling > 0.0
+	var danger := boat.hull < 30.0 or not _leaks.is_empty() or boat.above > 0.0
 	%Alarm.light_energy = (0.5 + 0.5 * sin(t * 3.0)) * 0.9 if danger else 0.0
 
 
@@ -277,11 +305,10 @@ func jolt(amount: float, kind: String) -> void:
 	_blackout = 0.3 + amount * 0.04
 	player.trauma = minf(player.trauma + 0.3 + amount * 0.02, 1.0)
 	%Sparks.restart()
-	if kind == "bite" and amount >= 8.0:
-		if randf() < 0.6:
-			open_leak()
-		elif randf() < 0.5:
-			fused = false
+	if amount >= STRIKE and fused:
+		struck.emit()
+	elif kind == "bite" and amount >= 8.0 and randf() < 0.6:
+		open_leak()
 
 
 # --- пробоины ---

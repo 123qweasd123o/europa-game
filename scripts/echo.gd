@@ -113,6 +113,7 @@ func _draw() -> void:
 			3:
 				draw_line(spot - Vector2(7, 0), spot + Vector2(7, 0), Color(0.9, 0.95, 0.9, glow), 3.0)
 				draw_line(spot - Vector2(0, 7), spot + Vector2(0, 7), Color(0.9, 0.95, 0.9, glow), 3.0)
+	_draw_heat(middle, full)
 	for i in 4:
 		var near: float = 1.0 - _boat.walls[i]
 		if near > 0.0:
@@ -123,6 +124,25 @@ func _draw() -> void:
 		var way := (_to_screen(goal, middle, full) - middle).normalized()
 		var tip := middle + way * (full - 3.0)
 		draw_colored_polygon([tip, tip - way.rotated(0.45) * 18.0, tip - way.rotated(-0.45) * 18.0], Color(0.85, 0.3, 0.2))
+
+
+## Кольцо, внутри которого чуют наше тепло. Растёт и сжимается вместе с реактором.
+func _draw_heat(middle: Vector2, full: float) -> void:
+	if _boat.hidden:
+		return
+	var radius := _boat.heat_radius()
+	var hot := clampf((radius - 40.0) / 100.0, 0.0, 1.0)
+	var colour := Color(0.95, 0.75, 0.3).lerp(Color(1.0, 0.3, 0.15), hot)
+	var on_glass := radius / RANGE * full
+	if on_glass < full:
+		draw_circle(middle, on_glass, Color(colour, 0.05 + 0.05 * hot))
+		var dashes := 36
+		for i in dashes:
+			draw_arc(middle, on_glass, TAU * i / dashes, TAU * (i + 0.6) / dashes, 4, Color(colour, 0.85), 2.0)
+	else: # кольцо больше экрана, показываем край
+		draw_arc(middle, full - 1.5, 0, TAU, 64, Color(colour, 0.6 + 0.4 * sin(Time.get_ticks_msec() * 0.006)), 3.0)
+	var at := middle + Vector2(0, minf(on_glass, full) - 14.0)
+	draw_string(get_theme_default_font(), at + Vector2(-60, 0), tr("ui_e_heat") % roundi(radius), HORIZONTAL_ALIGNMENT_CENTER, 120, 15, Color(colour, 0.95))
 
 
 ## Отдельная скала: пятно её настоящего размера.

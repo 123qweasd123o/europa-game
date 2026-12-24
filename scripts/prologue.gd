@@ -26,7 +26,7 @@ var _shot := -1
 var _time := 0.0
 var _set: Node3D ## всё, что построено для этого кадра
 var _things := {} ## вещи кадра по именам
-var _eye := Camera3D.new()
+var _eye: Camera3D
 var _world := Environment.new()
 var _shake := 0.0
 var _rng := RandomNumberGenerator.new()
@@ -44,6 +44,7 @@ func start(hud: Hud, sound: Sound) -> void:
 	_world.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	_world.glow_enabled = true
 	_world.glow_intensity = 0.7
+	_eye = Camera3D.new()
 	_eye.environment = _world
 	_eye.far = 1800.0
 	_eye.near = 0.2
