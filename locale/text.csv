@@ -140,49 +140,51 @@ goal_50,Get away from Boat 19,Уходи от лодки 19
 goal_51,Enter the Rubicon while it is empty,"Войди в Рубикон, пока он пуст"
 goal_52,Go through the gap. Slowly,Пройди щель. Медленно
 goal_53,Launch the buoy,Запусти буй
-beast_zev,Maw,Зев
+beast_zev,Yawn,Хлябь
 beast_zev_note,Comes to heat and to light. Bites the hull. Cool down and kill the lamp.,Идёт на тепло и на свет. Кусает корпус. Остынь и погаси фару.
-beast_petlya,Latch,Петля
+beast_petlya,Clinchworm,Обручник
 beast_petlya_note,"Comes in packs, chews insulation. A jolt shakes them off.","Приходит стаей, грызёт изоляцию. Разряд их сбрасывает."
-beast_viselnik,Hanger,Висельник
+beast_viselnik,Snuffer,Гасильник
 beast_viselnik_note,Falls from above. Sees the lamp from far away.,Падает сверху. Фару видит издалека.
-beast_zhilec,Lurker,Жилец
+beast_zhilec,Lodger,Квартирант
 beast_zhilec_note,Waits in burrows. Keep away from the walls.,Ждёт в норах. Держись дальше от стен.
-beast_sachok,Snare,Сачок
+beast_sachok,Seiner,Неводник
 beast_sachok_note,A net that closes. A jolt opens it.,"Сеть, которая закрывается. Разряд её открывает."
-beast_hodulya,Stilt,Ходуля
-beast_hodulya_note,Looks like pillars. One of them will take a step.,Похожа на столбы. Один из них сделает шаг.
-beast_chistilshchik,Scavenger,Чистильщик
+beast_hodulya,Milepost,Верстовой
+beast_hodulya_note,Looks like pillars. One of them will take a step.,Похож на столбы. Один из них сделает шаг.
+beast_chistilshchik,Sexton,Пономарь
 beast_chistilshchik_note,Eats the dead. Doesn't touch the living.,Ест мёртвых. Живых не трогает.
 beast_kochegar,The Brooder,Брудер
 beast_kochegar_note,Blind. Feels heat from three hundred metres. Sits on its eggs.,Слепой. Чует тепло за триста метров. Греет яйца.
-beast_skrebun,Scraper,Скребун
-beast_skrebun_note,Grazes on the bottom. Harmless.,Скребёт дно. Безобидный.
-beast_hvat,Grabber,Хват
+beast_skrebun,Scrivener,Писарь
+beast_skrebun_note,Writes along the bottom. Harmless. Nobody has managed to read it.,Пишет по дну. Безобидный. Прочесть никто не смог.
+beast_hvat,Cutpurse,Щипач
 beast_hvat_note,Throws out an arm at small prey.,Выбрасывает руку в мелочь.
-beast_plasch,Cloak,Плащ
+beast_plasch,Pall,Саван
 beast_plasch_note,A wing the size of a house. It only drinks the water.,Крыло размером с дом. Только цедит воду.
-beast_grebnevik,Comber,Гребневик
+beast_grebnevik,Leadlight,Витраж
 beast_grebnevik_note,Rows of light along the body.,Полосы света вдоль тела.
-beast_kupol,Dome,Купол
+beast_kupol,Belfry,Звонница
 beast_kupol_note,Hangs over the vents. The threads get into the propeller.,Висит над гейзерами. Нити наматываются на винт.
-beast_fonariki,Lanterns,Фонарики
+beast_fonariki,Votives,Лампадки
 beast_fonariki_note,All go out at once when something big is near.,"Гаснут все разом, когда рядом кто-то большой."
-beast_iney,Frost,Иней
+beast_iney,Rime,Изморозь
 beast_iney_note,Many small animals in one long line.,Много мелких животных одной длинной цепью.
-beast_pancirnik,Shellback,Панцирник
+beast_pancirnik,Rivet,Заклёпка
 beast_pancirnik_note,"If they have all curled up, look behind you.","Если все разом свернулись, посмотри назад."
-beast_ulitka,Iron Snail,Железная улитка
-beast_ulitka_note,Wears iron. Older than anything we have built.,"Носит железо. Старше всего, что мы построили."
-beast_rachki,Shrimp,Рачки
+beast_ulitka,Anvil,Наковальня
+beast_ulitka_note,Wears iron. Its kind is older than anything we have built.,"Носит железо. Её род старше всего, что мы построили."
+beast_rachki,Cinders,Окалина
 beast_rachki_note,Food for everyone else.,Еда для всех остальных.
-tip_fonariki,"Lanterns. Harmless. If they all go out at once, something big is near.","Фонарики. Безобидны. Если гаснут все разом, рядом кто-то большой."
-tip_petlya,"Latches. They come to heat: keep the reactor on one. If they stick to the hull, press the lightning.","Петли. Плывут на тепло: держи реактор на один. Прилипнут к обшивке, жми молнию."
-tip_zev,"A Maw. It comes to heat and to the lamp. Put the light out, reactor to one, pass below or behind: it is blind there.","Зев. Плывёт на тепло и на фару. Погаси свет, реактор на один и обойди снизу или сзади: там он слеп."
-tip_viselnik,A Hanger. It hangs high up and sees the lamp from far away. Put the light out and stay by the bottom.,Висельник. Висит высоко и видит фару издалека. Погаси свет и держись у самого дна.
-tip_zhilec,A Lurker. It sits in the rocks and grabs whoever comes close. Keep twenty metres away.,"Жилец. Сидит в скалах и хватает тех, кто близко. Держись от него в двадцати метрах."
-tip_sachok,"A Snare, a living net. It doesn't chase, just go around it. If it closes, press the lightning.","Сачок, живая сеть. Ни за кем не гонится, просто обойди. Если закроется, жми молнию."
-tip_hodulya,"A Stilt. It looks like pillars, and one of them walks. Go higher and keep away from the legs.","Ходуля. Похожа на столбы, и один из них шагает. Пройди выше и подальше от ног."
+beast_kryshka,Curtains,Крышка
+beast_kryshka_note,"Swims above the rocks. Anything that comes up, it takes for food.","Плавает выше скал. Всё, что поднялось к ней, считает едой."
+tip_fonariki,"Votives. Harmless. If they all go out at once, something big is near.","Лампадки. Безобидны. Если гаснут все разом, рядом кто-то большой."
+tip_petlya,"Clinchworms. They come to heat: keep the reactor on one. If they stick to the hull, press the lightning.","Обручники. Плывут на тепло: держи реактор на один. Прилипнут к обшивке, жми молнию."
+tip_zev,"A Yawn. It comes to heat and to the lamp. Put the light out, reactor to one, pass below or behind: it is blind there.","Хлябь. Плывёт на тепло и на фару. Погаси свет, реактор на один и обойди снизу или сзади: там она слепа."
+tip_viselnik,A Snuffer. It hangs high up and sees the lamp from far away. Put the light out and stay by the bottom.,Гасильник. Висит высоко и видит фару издалека. Погаси свет и держись у самого дна.
+tip_zhilec,A Lodger. It sits in the rocks and grabs whoever comes close. Keep twenty metres away.,"Квартирант. Сидит в скалах и хватает тех, кто близко. Держись от него в двадцати метрах."
+tip_sachok,"A Seiner, a living net. It doesn't chase, just go around it. If it closes, press the lightning.","Неводник, живая сеть. Ни за кем не гонится, просто обойди. Если закроется, жми молнию."
+tip_hodulya,"A Milepost. It looks like pillars, and one of them walks. Keep away from the legs.","Верстовой. Похож на столбы, и один из них шагает. Пройди подальше от ног."
 tip_kochegar,"The Brooder. Feels heat from three hundred metres. Reactor to one well in advance, and don't come close.","Брудер. Чует тепло за триста метров. Реактор на один заранее, и близко не подходи."
 up_decoy,Heat decoy,Тепловая приманка
 up_decoy_text,A hot float. They chase it for fifteen seconds.,Горячий поплавок. За ним гонятся пятнадцать секунд.
@@ -201,7 +203,7 @@ up_route_text,The way to Ark 1.,Путь к ковчегу 1.
 intro_1,Boat 20. Crew: 1. A hundred kilometres of water above us. Then thirty kilometres of ice.,Лодка 20. Экипаж: 1. Над нами сто километров воды. Потом тридцать километров льда.
 intro_2,Drop complete. Return is not planned.,Сброс завершён. Возврат не предусмотрен.
 intro_3,The crew of Boat 19 left sheets by the instruments.,У приборов листы. Их оставил экипаж лодки 19.
-say_petlya,"Latches on the hull. Press the lightning, it shakes them off.","Петли на обшивке. Жми молнию, она их сбросит."
+say_petlya,"Clinchworms on the hull. Press the lightning, it shakes them off.","Обручники на обшивке. Жми молнию, она их сбросит."
 say_shaken,They let go. They will keep away for a minute.,Отцепились. Минуту не вернутся.
 say_bite,Hull hit.,Удар по корпусу.
 say_bite2,Second hit. Leak.,Второй удар. Течь.
@@ -209,9 +211,9 @@ say_sachok,"Caught in a net. Press the lightning, it will open.","Лодка в 
 say_cold,Battery low.,Батарея садится.
 say_dark,Battery empty. Lamp and radar off.,Батарея пуста. Фара и радар отключены.
 say_hunt,Contact. Coming closer. Cool down.,Контакт. Приближается. Остывай.
-say_hunt_petlya,Latches feel our heat. Reactor to one.,Петли чуют наше тепло. Реактор на один.
-say_hunt_zev,"The Maw has felt us. Lamp out, reactor to one.","Зев нас почуял. Погаси фару, реактор на один."
-say_hunt_viselnik,"The Hanger has felt us. Lamp out, stay by the bottom.","Висельник нас почуял. Погаси фару, прижмись ко дну."
+say_hunt_petlya,Clinchworms feel our heat. Reactor to one.,Обручники чуют наше тепло. Реактор на один.
+say_hunt_zev,"The Yawn has felt us. Lamp out, reactor to one.","Хлябь нас почуяла. Погаси фару, реактор на один."
+say_hunt_viselnik,"The Snuffer has felt us. Lamp out, stay by the bottom.","Гасильник нас почуял. Погаси фару, прижмись ко дну."
 say_light,It is coming to the lamp. Put it out.,Плывёт на фару. Погаси её.
 say_blind,Not enough charge for night sight.,На ночное зрение не хватает заряда.
 say_brood,Very large contact. Cool down.,Очень крупный контакт. Остывай.
@@ -261,7 +263,7 @@ end_dead_2,You can go back to the last quiet place.,Можно вернутьс�
 end_dead_by,Last contact: %s.,Последний контакт: %s.
 end_dead_kryshka,"The boat rose above the rocks, and it saw you. Swim between them, there it cannot reach.","Лодка поднялась выше скал, и оно тебя увидело. Держись между ними, там ему не достать."
 box_18_1,"Dr. Claire Vance, biologist, Boat Eighteen. We went all the way down and came back. Almost back.","Доктор Клэр Вэнс, биолог, лодка восемнадцать. Мы дошли до конца и вернулись. Почти вернулись."
-box_18_2,They come to heat. The Maw and the Hanger come to light as well. Shut down the reactor and the lamp before you need to.,"Они идут на тепло. Зев и Висельник ещё и на свет. Гасите реактор и фару раньше, чем понадобится."
+box_18_2,They come to heat. The Yawn and the Snuffer come to light as well. Shut down the reactor and the lamp before you need to.,"Они идут на тепло. Хлябь и Гасильник ещё и на свет. Гасите реактор и фару раньше, чем понадобится."
 box_18_3,I left recordings in the quiet places on the way. You can sleep there.,По дороге я оставила записи в тихих местах. Там можно спать.
 box_17_1,"Drawing six. A heater, a float, a charge. Fire it from the tube. They follow it for fifteen seconds, sometimes twenty.","Чертёж шесть. Нагреватель, поплавок, заряд. Стрелять из трубы. Они уходят за ним секунд на пятнадцать, иногда на двадцать."
 box_17_2,It works. We had three. We needed four.,Работает. У нас было три. Нужно было четыре.
@@ -273,9 +275,9 @@ box_14_1,Orders: find out what the Arks knew. We asked what they knew. Nobody up
 box_14_2,They asked us to sign that we volunteered. The date was already filled in.,"Нас попросили подписать, что мы добровольцы. Дата уже стояла."
 box_13_1,"We stopped giving them heat. They still came to the same place, at the same hour, and waited. Two years.","Мы перестали давать им тепло. Они всё равно приходили на то же место, в тот же час, и ждали. Два года."
 box_13_2,They don't hate us. They remember us.,Они нас не ненавидят. Они нас помнят.
-box_12_1,Killed a Maw today. Killed the second one after lunch.,Сегодня убили зева. После обеда убили второго.
-box_12_2,In the evening the Latches came. Thousands. The Maws used to eat them.,Вечером пришли петли. Тысячи. Раньше их ели зевы.
-box_11_1,"From the hydrophone. Latch: quick and dry. Maw: three slow ones, then a pause. Hanger: silence, until it is above you.","У гидрофона. Петля стучит часто и сухо. Зев три раза медленно, потом пауза. Висельник молчит, пока не окажется над вами."
+box_12_1,Killed a Yawn today. Killed the second one after lunch.,Сегодня убили хлябь. После обеда убили вторую.
+box_12_2,In the evening the Clinchworms came. Thousands. The Yawns used to eat them.,Вечером пришли обручники. Тысячи. Раньше их ели хляби.
+box_11_1,"From the hydrophone. Clinchworm: quick and dry. Yawn: three slow ones, then a pause. Snuffer: silence, until it is above you.","У гидрофона. Обручник стучит часто и сухо. Хлябь три раза медленно, потом пауза. Гасильник молчит, пока не окажется над вами."
 box_11_2,One long beat every ten seconds is not a click. That is a heart.,Один долгий удар раз в десять секунд это не щелчок. Это сердце.
 box_10_1,It hung over us for six hours. While we were cold it did nothing.,"Он висел над нами шесть часов. Пока мы были холодные, он ничего не делал."
 box_10_2,The cook lit the stove at seven.,В семь кок зажёг плиту.
@@ -309,13 +311,13 @@ box_19_5,It will come to the heat. It always does. Then the way is open.,Оно 
 box_19_6,The rabbit by the door. Take it with you.,Кролик у двери. Возьми его с собой.
 box_19_7,"Owen's asleep. I'll sit here a while. It's quiet down here, did you notice? Good luck, Twenty.","Оуэн уснул. Я ещё посижу. А тут тихо, слышишь? Удачи, двадцатая."
 tape_a_1,Recording one. In here they can't tell us from the rock. We slept for nine hours. I didn't know I still could.,"Запись первая. Здесь они не отличают нас от камня. Мы проспали девять часов. Я не знала, что ещё умею."
-tape_b_1,Recording two. A Latch doesn't want to hurt you. It wants to sit on something warm. It's not to blame that we are made of wire.,"Запись вторая. Петля не хочет нам зла. Она хочет сидеть на тёплом. Она не виновата, что мы из проводов."
+tape_b_1,Recording two. A Clinchworm doesn't want to hurt us. It wants to sit on something warm. It's not to blame that we are made of wire.,"Запись вторая. Обручник не хочет нам зла. Он хочет сидеть на тёплом. Он не виноват, что мы из проводов."
 tape_k_1,"Recording three. The forest here grows on heat, the way ours used to grow on light. I have only seen ours in pictures.","Запись третья. Лес здесь растёт на тепле, как наш рос на свету. Наш я видела только на картинках."
 tape_v_1,Recording four. We listened to this buoy for an hour. Nobody wanted to be the one to turn it off.,Запись четвёртая. Мы слушали этот буй целый час. Никто не захотел его выключать.
 tape_zh_1,Recording five. I took the mask off for a minute. It smelled of stone after water. I think that is what rain smelled like.,"Запись пятая. Я сняла маску на минуту. Пахло мокрым камнем. Наверное, так пах дождь."
 tape_g_1,Recording six. Six people lived in this room for nine years after the station died. They heated nothing. Nobody came for them.,Запись шестая. Шестеро прожили в этой комнате ещё девять лет после станции. Ничего не грели. За ними никто не пришёл.
 tape_g_2,Nobody from Mars either.,С Марса тоже никто.
-tape_d_1,Recording seven. A Maw can't feel what is below and behind it. A Hanger can't feel what is straight ahead. The one at the end feels everything.,"Запись седьмая. Зев не чует снизу и сзади. Висельник не чует прямо перед собой. Тот, что в конце, чует всё."
+tape_d_1,Recording seven. A Yawn can't feel what is below and behind it. A Snuffer can't feel what is straight ahead. The one at the end feels everything.,"Запись седьмая. Хлябь не чует снизу и сзади. Гасильник не чует прямо перед собой. Тот, что в конце, чует всё."
 tape_z_1,Recording eight. My captain wants to turn back and report. I asked him to whom. We sat here for a while.,"Запись восьмая. Мой капитан хочет вернуться и доложить. Я спросила, кому. Мы тут немного посидели."
 tape_i_1,Recording nine. It sits in the gap because warm water runs out of there. It isn't guarding anything from us. It is keeping its eggs warm.,"Запись девятая. Оно лежит в проходе, потому что оттуда идёт тёплая вода. Оно ничего от нас не охраняет. Оно греет яйца."
 tape_e_1,"Recording ten, the last one. It felt us from three hundred metres with the reactor off. We are going back.","Запись десятая, последняя. Оно почуяло нас за триста метров с заглушенным реактором. Мы возвращаемся."
@@ -404,3 +406,96 @@ pro_7,Thirty kilometres of ice. The hot nose burns through it in nine days.,Тр
 pro_8,"Below it, a hundred kilometres of water.",Под ним сто километров воды.
 pro_9,Light has never been here.,Света здесь не было никогда.
 pro_10,But somebody lives here.,Но здесь кто-то живёт.
+book_cover_title,Field book,Тетрадь
+book_torn_title,A torn page,Вырванная страница
+book_cover_1,"The book of Clare Vance, Boat Eighteen. Half of these names came from the crews before us. There won't be any Latin ones, there is nobody left to approve them.","Тетрадь Клэр Вэнс, лодка восемнадцать. Половину имён придумали экипажи до нас. Латинских не будет, их некому утвердить."
+book_cover_2,Owen and I wrote in the margins. The jokes are mine.,Мы с Оуэном дописали на полях. Шутки мои.
+book_cover_3,Read it before you meet them. There won't be time after.,"Прочти до того, как встретишь. Потом будет некогда."
+book_petlya_1,"Forty centimetres, swims in packs, feels a warm hull.","Сорок сантиметров, плавает стаей, чует тёплый корпус."
+book_petlya_2,"First it sticks, then it snaps a ring of bone shut and starts to turn. Eats rubber and copper.","Сначала присасывается, потом защёлкивает костяной обод и начинает проворачиваться. Ест резину и медь."
+book_petlya_3,"Reactor to one. If they stick, use the jolt.",Реактор на один. Прилипли: разряд.
+book_petlya_4,Took one off my sleeve. It kept the sleeve.,Снял одного с рукава. Рукав остался у него.
+book_zev_1,"Twelve metres, and nearly all of it is mouth.","Двенадцать метров, и почти всё это пасть."
+book_zev_2,"There is a warm light on the lower jaw, and small things swim to it by themselves. To her we are the same kind of light.","На нижней челюсти тёплый огонёк, мелочь приплывает к нему сама. Мы для неё такой же огонёк."
+book_zev_3,Feels heat and light. Feels nothing below or behind.,Чует тепло и свет. Снизу и сзади не чует.
+book_zev_4,Lamp out at once. Not after you've had a look.,"Фару гаси сразу. Не после того, как посмотрел."
+book_viselnik_1,Up to eighty metres. Hangs head down and waits. Only the whiskers glow.,До восьмидесяти метров. Висит вниз головой и ждёт. Светятся только усы.
+book_viselnik_2,Sees the lamp from far away. Hardly notices heat.,Видит фару издалека. Тепла почти не замечает.
+book_viselnik_3,Put the light out and stay right by the bottom.,Погасить свет и идти у самого дна.
+book_viselnik_4,"First your light goes out, then you do. Hence the name.","Сначала гаснет твой свет, потом ты. Отсюда имя."
+book_zhilec_1,"A worm, nine metres. Lives in cracks and puts five small lights outside.","Червь, девять метров. Живёт в щелях и выставляет наружу пять огоньков."
+book_zhilec_2,The lights look like small fry. But small fry don't sit in neat fives.,Огоньки похожи на мелочь. Но мелочь не сидит ровно по пять.
+book_zhilec_3,Twenty metres from the wall is enough.,Двадцати метров от стены достаточно.
+book_zhilec_4,Pays no rent. Takes the neighbours.,За жильё не платит. Соседей забирает.
+book_sachok_1,"Twenty-five metres of net. No head, no arms, no malice either.","Двадцать пять метров сети. Головы нет, рук нет, злости тоже."
+book_sachok_2,Hangs over a stream of gas and strains whatever it brings. Takes years to digest.,"Висит над струёй газа и цедит всё, что она принесла. Переваривает годами."
+book_sachok_3,"Go around. If it has closed, a jolt opens it.","Обойти. Если закрылся, разряд его раскрывает."
+book_sachok_4,Two inside. In suits. We couldn't get them out.,Внутри двое. В скафандрах. Достать не смогли.
+book_hodulya_1,"Eight legs, each as long as a mast. In the dark they are just pillars.","Восемь ног, каждая с мачту. В темноте это просто столбы."
+book_hodulya_2,Follows the Sextons and drinks them as it walks.,Ходит за Пономарями и пьёт их прямо на ходу.
+book_hodulya_3,Don't touch the legs.,Не задевать ноги.
+book_hodulya_4,Counted the pillars to stay awake. Got eight. Then seven.,"Считал столбы, чтобы не уснуть. Насчитал восемь. Потом семь."
+book_chistilshchik_1,A ball of gas with a brain inside. The stomach drags behind like a trawl.,"Шар с газом, внутри мозг. Желудок тащится сзади, как трал."
+book_chistilshchik_2,First to come to the dead. Doesn't touch the living.,Приходит к мёртвым первым. Живых не трогает.
+book_chistilshchik_3,"If it's circling, somebody is lying there. That's how we found Fifteen.","Кружит, значит, кто-то лежит. Так мы нашли пятнадцатую."
+book_skrebun_1,Rolls its stomach in front of it like a ball and leaves neat lines on the bottom.,"Катит желудок перед собой, как шар, и оставляет на дне ровные строчки."
+book_skrebun_2,"Harmless. If the herd goes quiet, there is a hunter near.","Безобиден. Если стадо замолчало, рядом хищник."
+book_skrebun_3,Read it for half an hour. I think it's a complaint.,"Читал полчаса. По-моему, это жалоба."
+book_hvat_1,"One metre. Two arms in front, the mouth underneath, lights running down the sides.","Метр. Две лапы спереди, рот снизу, по бокам бегут огоньки."
+book_hvat_2,No danger to the boat. Grabs anything that sticks out.,"Лодке не опасен. Хватает всё, что торчит."
+book_hvat_3,Took a screwdriver. Brought it back an hour later.,Унёс отвёртку. Через час принёс обратно.
+book_plasch_1,A wing twenty metres wide. Strains Cinders and looks at nobody.,Крыло в двадцать метров. Цедит Окалину и ни на кого не смотрит.
+book_plasch_2,"It may cover the boat. Wait, it will leave by itself.","Может накрыть лодку. Подождать, уйдёт сам."
+book_plasch_3,Covered us for an hour. I could have stayed longer.,Накрыл нас на час. Я бы ещё полежал.
+book_grebnevik_1,"Forty centimetres, transparent. All the colours run along its eight rows of combs at once.","Сорок сантиметров, прозрачный. По восьми рядам гребешков бегут все цвета сразу."
+book_grebnevik_2,Goes dark when a hunter is near.,"Гаснет, когда рядом хищник."
+book_grebnevik_3,Owen turned off the lamp and watched. Ten minutes. I timed it.,Оуэн выключил фару и смотрел. Десять минут. Я засёк.
+book_kupol_1,"Hangs over a vent, up to three metres. You can see from far away where the heat is.","Висит над гейзером, до трёх метров. По ней издалека видно тепло."
+book_kupol_2,The threads wind around the propeller. Keep well clear.,Нити наматываются на винт. Обходить стороной.
+book_kupol_3,Cleaned the propeller by hand. The one on the boat. Forty minutes.,"Чистил винт рукой. Той, что на лодке. Сорок минут."
+book_fonariki_1,"Five centimetres each, and there are thousands. They flash when something swims past.","Пять сантиметров каждая, а их тысячи. Вспыхивают, когда мимо кто-то плывёт."
+book_fonariki_2,All gone out at once: something big is near.,Погасли все разом: рядом большой.
+book_fonariki_3,"While they're lit, I sleep.","Пока горят, я сплю."
+book_iney_1,"Forty metres. Not one animal but hundreds: some swim, some eat, some hold the rest together.","Сорок метров. Это не одно животное, а сотни: одни плывут, другие едят, третьи держат остальных."
+book_iney_2,Grows where the water is warmer.,"Растёт там, где вода теплее."
+book_iney_3,A crew.,Экипаж.
+book_pancirnik_1,Thirty centimetres. Sits in rows on rock and on wrecks.,Тридцать сантиметров. Сидит рядами на камне и на обломках.
+book_pancirnik_2,"If they have all curled up at once, look behind you.","Если все разом свернулись, посмотри назад."
+book_pancirnik_3,"From a distance, looks like a good seam.",Издали похоже на хороший шов.
+book_ulitka_1,A snail the size of a palm. Builds its shell from the iron the vent brings up.,"Улитка с ладонь. Строит панцирь из железа, которое выносит гейзер."
+book_ulitka_2,"Lives right at the mouth of the vent, where nothing else can.","Живёт у самого жерла, где больше не живёт никто."
+book_ulitka_3,I'd weld hulls out of it.,Варил бы из неё корпуса.
+book_rachki_1,"Ten-centimetre shrimp, each with a warm spot inside. They move in clouds, and everything eats them.","Рачки в десять сантиметров, в каждом тёплая точка. Ходят тучами, их едят все."
+book_rachki_2,A hole in the cloud means there is somebody in it.,"Дыра в туче значит, что внутри кто-то есть."
+book_rachki_3,Very pretty. Then you notice the hole.,Очень красиво. Потом замечаешь дыру.
+book_kryshka_1,"Seen once, above the rocks. Ninety metres. Maybe more.","Видела один раз, выше скал. Девяносто метров. Может, больше."
+book_kryshka_2,"A row of lights along the side. I took them for stars, then remembered there is ice above us.","Ряд огней вдоль бока. Я приняла их за звёзды, потом вспомнила, что над нами лёд."
+book_kryshka_3,"Doesn't come down between the rocks: it doesn't fit. Anything that rises above them, it takes for food.","Между скал не заходит: не помещается. Всё, что поднялось выше, считает едой."
+book_kryshka_4,"You go up, and it's curtains. Let's write it down like that.","Всплывёшь, и крышка. Так и запишем."
+book_kryshka_5,Not funny.,Не смешно.
+book_torn_1,"I tore it out. You'd read it and turn back, and you have to get there. I'll give it to you at the end. Marcus.","Вырвал я. Прочтёшь и повернёшь назад, а тебе надо дойти. Отдам в конце. Маркус."
+book_kochegar_1,The Brooder. A hundred and fifty metres. Blind.,Брудер. Сто пятьдесят метров. Слепой.
+book_kochegar_2,"Feels heat from three hundred metres. It used to drag hot stones to its eggs. To it, a reactor is one more stone.",Чует тепло за триста метров. Раньше таскал к кладке горячие камни. Реактор для него ещё один камень.
+book_kochegar_3,Lies in the passage because warm water comes from there. Will only turn away to something warmer than us.,"Лежит в проходе, потому что оттуда идёт тёплая вода. Отвернётся только на то, что теплее нас."
+book_kochegar_4,Here is your page. Now you will see for yourself.,Вот твоя страница. Дальше увидишь своими глазами.
+mark_top,Never go above the rocks. Not anywhere. Not ever.,Выше скал не ходи. Нигде. Никогда.
+mark_a,"Votives. While they're lit, nothing big is near.","Лампадки. Пока горят, рядом никого крупного."
+mark_b,A Sexton. Circles over Fifteen. Doesn't touch the living.,Пономарь. Кружит над пятнадцатой. Живых не трогает.
+mark_c,Clinchworms. Power one only here.,Обручники. Тут только на первой мощности.
+mark_d,Eight pillars. They are not pillars.,Восемь столбов. Это не столбы.
+mark_e,Two more. Go wide.,Ещё двое. Обходи широко.
+mark_f,A Snuffer. Hangs over Ten. Stay right on the bottom.,Гасильник. Висит над десятым. Иди по самому дну.
+mark_g,"A Yawn. Lamp out before this point, not after.","Хлябь. Фару гаси до этой точки, а не после."
+mark_h,"One hangs here too. We passed without light. Didn't breathe, though that doesn't help.","И здесь висит. Мы прошли без света. Не дышали, хотя это не помогает."
+mark_i,A Seiner. It doesn't chase. Just don't swim in.,Неводник. Не гонится. Просто не заплыви.
+mark_j,A buoy. Don't switch it off.,Буй. Не выключай его.
+mark_k,Five small lights by the wall. No closer than twenty metres.,Пять огоньков у стены. Ближе двадцати метров не надо.
+mark_l,They took a tank from us here.,Здесь забрали баллон.
+mark_m,"A second Seiner. Somebody inside, in a suit.",Второй Неводник. Внутри кто-то в скафандре.
+mark_n,Clinchworms. Keep a charge for the jolt.,Обручники. Держи заряд на молнию.
+mark_o,The first probe. Look at the holes and draw your own conclusion.,Первый зонд. Посмотри на дырки и делай выводы.
+mark_p,"The belt of life. Very pretty, and everybody is eating.","Пояс жизни. Очень красиво, и все едят."
+mark_q,A second Yawn. They can hear each other.,Вторая Хлябь. Они слышат друг друга.
+mark_r,Clinchworms. Many.,Обручники. Много.
+mark_s,The last Yawn. There are none after this. We think something eats them.,"Последняя Хлябь. Дальше их нет. Думаем, их кто-то ест."
+mark_t,The corner of the map is torn off. That was me. Not now.,Угол карты оторван. Это я оторвал. Не сейчас.

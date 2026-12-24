@@ -92,7 +92,7 @@ func _show() -> void:
 		var image := Image.load_from_file(shots[page.beast])
 		if image:
 			_picture.texture = ImageTexture.create_from_image(image)
-	_empty.visible = not beast.is_empty() and not _picture.texture
+	_empty.visible = page.beast and not _picture.texture
 	_signs.text = _habits(beast)
 	for old in _notes.get_children():
 		_notes.remove_child(old)
@@ -140,7 +140,7 @@ func _habits(beast: Dictionary) -> String:
 		"walk" when beast.has("dmg"): signs.append(tr("ui_book_walk"))
 		_: signs.append(tr("ui_book_calm"))
 	if beast.has("reach") and beast.mode != "hunt" and beast.has("dmg"):
-		signs.append(tr("ui_book_reach") % roundi(beast.reach + 6.0))
+		signs.append(tr("ui_book_reach") % ceili((beast.reach + 6.0) / 5.0) * 5)
 	return "\n".join(signs)
 
 

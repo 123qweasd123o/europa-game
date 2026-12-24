@@ -338,13 +338,13 @@ func _draw_mark(mark: Dictionary) -> void:
 		draw_string(HAND, at + Vector2(-8, 9), "!", HORIZONTAL_ALIGNMENT_CENTER, 16, 28, Color(colour, 0.9))
 
 
-## Подпись от руки. На самой карте только кто там живёт, целиком она видна под курсором.
+## Подпись от руки. На самой карте только кто там живёт или первая фраза, целиком она видна под курсором.
 func _words(mark: Dictionary, brief := false) -> String:
 	var beast := tr(Map.data.beasts[mark.beast].name) if mark.beast else ""
 	var words := tr(mark.text)
 	if words == mark.text or (brief and beast):
 		return beast
-	return words
+	return words.get_slice(".", 0) if brief else words
 
 
 ## Кольцо, внутри которого чуют тепло лодки.
