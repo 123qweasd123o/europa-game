@@ -140,7 +140,7 @@ func _habits(beast: Dictionary) -> String:
 		"walk" when beast.has("dmg"): signs.append(tr("ui_book_walk"))
 		_: signs.append(tr("ui_book_calm"))
 	if beast.has("reach") and beast.mode != "hunt" and beast.has("dmg"):
-		signs.append(tr("ui_book_reach") % ceili((beast.reach + 6.0) / 5.0) * 5)
+		signs.append(tr("ui_book_reach") % (ceili((beast.reach + 6.0) / 5.0) * 5))
 	return "\n".join(signs)
 
 
